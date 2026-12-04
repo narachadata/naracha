@@ -304,6 +304,18 @@
   .refDay:hover { border-color:var(--blue); color:var(--blue); }
   .refDay.on { background:var(--red); border-color:var(--red); color:#fff; }
   .refDay.gone { background:#F1EFE9; color:#B5AFA5; border-style:dashed; }
+  /* [4492] 일정 변경 달력 */
+  .chgCal { width:100%; border-collapse:separate; border-spacing:3px; table-layout:fixed; }
+  .chgCal th { font-size:11px; color:var(--sub); font-weight:700; }
+  .chgDay { width:100%; border:1.5px solid var(--line); background:#fff; border-radius:7px; padding:4px 2px; font-size:11.5px;
+            font-weight:700; color:var(--sub); cursor:pointer; font-family:inherit; display:block; text-align:center; line-height:1.25; }
+  .chgDay i { display:block; font-style:normal; font-size:9.5px; font-weight:800; }
+  .chgDay.keep { background:var(--blueSoft); border-color:#9FB0D6; color:var(--blue); }
+  .chgDay.rm { background:var(--redSoft); border-color:var(--red); color:var(--red); text-decoration:line-through; }
+  .chgDay.rm i { text-decoration:none; }
+  .chgDay.add { background:var(--greenSoft); border-color:var(--green); color:var(--green); }
+  .chgDay.hol { background:#F1EFE9; color:#B5AFA5; border-style:dashed; cursor:default; }
+  .chgDay.lock { border-width:2.5px; }
 
   /* ══ 알림 토스트 (동시 수정 안내 등) ══ */
   .toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:2100;
@@ -489,7 +501,8 @@
   .attBarSpacer { flex:1 1 auto; }
   /* [4491] 출석부 상단 한 줄 */
   .attBar.one { gap:6px; padding:6px 10px; }
-  .attBar.one .attSrch { position:relative; flex:1 1 150px; min-width:120px; }
+  .attBar.one .attSrch { position:relative; flex:1 1 100px; min-width:100px; }   /* [4492] 오후 2시 «🌙 기준» 배지가 붙어도 1600폭 한 줄 */
+  .attBar.one .rollTag { padding:3px 7px; font-size:11px; }
   .attBar.one .attFoldBtn { min-width:0; padding:6px 10px; font-size:12.5px; }
   .attBar.one .fitBtn { min-width:104px; padding:6px 9px; }
   .attBar.one .attGrp { padding:3px 7px; gap:4px; }
@@ -1031,7 +1044,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261204.4491";   /* 4491: 신청 «포기»(접수·숨긴 목록에서 빠지고 «포기한 신청»에서 되돌리기, st:"drop") · 출석부 «✓ 배치 확인» 안내는 «확인» 체크하면 숨김(인원·일수·배치 바뀌면 다시, 이 기기만) · 출석부 상단(검색·일일 출석부·인쇄)을 한 줄로 · 남은 일수 달력을 머리 띠 캠프 이름 배지 오른쪽으로 · A·B반 표 상자 높이 제한 없앰(안쪽 세로 스크롤 없음) · 반 정원 20명 표시(초과 빨강). 
+var APP_VER = "v20261204.4492";   /* 4492: 환불·추가 내역 창에 «📅 일정 변경» 탭(처음 열림) — 달력에서 날짜를 빼고(빨강)·더하면(초록)(기간 빼기·더하기) 바뀐 일수로 캠프비 다시 계산, 낸 금액과 비교해 환불/추가 입금 안내 문구(환불 계좌 알려 달라는 말 포함) · 기준일 미만이 되면 할인 빠짐, 기준일을 새로 채우면 처음 등록한 날까지 할인(할인율 «없음»이면 도장 재원생·직전 캠프·형제 기준으로 대상 확인해 체크 적용), 특별 할인은 그 할인율 그대로 · 저장하면 출석부 배치·등록 일수·내역 한 줄(청구 기준 일수는 그대로) — 내역 ↩︎로 날짜·일수·할인까지 되돌림 · 납부 창: 더 낸 금액 «환불 N» 표시·[💸 환불 보냄 기록]·[📋 환불 안내 복사] · 등록생 표 납부 칸에 «환불 N» · 출석부 상단 한 줄이 오후 2시 이후(«🌙 다음 캠프일 기준» 배지)에 두 줄로 밀리던 것 — 검색칸 기본 폭 줄임 · 학적부 일정 변경 안내: 특별 할인 학생에게 «할인 다시 계산» 문장 빼고, 기준일 미만이 되면 «할인이 빠진 금액» 설명, 환불 계좌 문구 보강. 
+   4491: 신청 «포기»(접수·숨긴 목록에서 빠지고 «포기한 신청»에서 되돌리기, st:"drop") · 출석부 «✓ 배치 확인» 안내는 «확인» 체크하면 숨김(인원·일수·배치 바뀌면 다시, 이 기기만) · 출석부 상단(검색·일일 출석부·인쇄)을 한 줄로 · 남은 일수 달력을 머리 띠 캠프 이름 배지 오른쪽으로 · A·B반 표 상자 높이 제한 없앰(안쪽 세로 스크롤 없음) · 반 정원 20명 표시(초과 빨강). 
    4490: 하원 노선이 등원을 따라감 — 하원을 한 번 저장한 뒤로는 등원 노선을 저장할 때마다 하원을 자동으로 다시 맞춤(같은 정류장·차수, 거꾸로, 하원 시간 재계산, 도로 경로 불러오면 시간 다듬기). 하원만 타는 학생·따로 정한 하원 장소·차수는 유지(앞 정류장 뒤/맨 끝 자리). 하원 창 [🔄 등원에 맞추기]. 4489: 특별 할인 — 기준 일수(겨울 20·여름 10일) 미만이어도 관장님이 «★ 특별 할인 적용»에 체크하면 할인 적용(s.discForce, 새 칸). 등록·분리 결제 안내에 «(지정일 이하 등록시 할인대상이 아니지만, 특별히 할인 적용해 드립니다.)» 문장. 학적부·신청 수정 창에 칸, 환불·추가 계산도 특별 할인 유지. 4488: 하원 초안(등원 거꾸로 이어받기)에서 지도 위치가 아직 없는 정류장이 앞에 와 시간 순서가 뒤섞이던 문제 — 위치 있는 정류장만 뒤집고 위치 없는 곳은 맨 뒤로. 4487: 차량 동선 도우미에 «하원» 추가 — [🚌 등원 | 🏠 하원] 전환, 하원은 도장 출발 → 가까운 곳부터 내림(도로 경로·시간 계산·추천 동선·카톡 공지 모두 방향 반영), 하원 노선이 없으면 등원 노선을 거꾸로 이어받은 초안. 하원 차수 시간은 CAMP.busPlanWavesBack(새 칸). 편도 학생은 «등원만/하원만» 방향(s.busDir, 새 칸 — 금액 무관)을 정해 그 방향 동선·노선 점검에만 들어감, 방향 미정이면 양쪽에 보이고 경고. 운행표 «노선에 없는 캠프생»·«편도 방향과 다른 노선» 점검. 4486: 등록·분리 결제 안내의 «N% 할인 적용» 표시를 기준 일수 미달로 할인이 빠진 학생에게는 붙이지 않음(금액은 원래도 할인 없이 계산 — 표시만 잘못). 4485: 쿠폰 직접 적용 — 지난 캠프 쿠폰이 있는데 이번 등록 일수가 기준(겨울 20일)에 못 미치면 신청 수정 창·학적부 창에 «🎟 기준 일수 미달이지만 쿠폰 적용» 칸(s.cpForce, 신청 단계는 m.ed.cpForce) — 체크하면 청구에서 차감·등록 안내에 «지난 캠프 쿠폰을 반영» · 기준을 채우면 지금처럼 자동 · 쿠폰은 여전히 발행 바로 다음 캠프에서 한 번만 · 안내 문자의 «N% 할인 적용» 표시를 기준 일수 미달(할인 빠짐) 학생에게는 붙이지 않음 · 신청 «등록 안내» 창에 [💳 분리 결제 안내로](수업료 성남사랑·결제선생 / 식사비·차량비 계좌, 신청 일정 포함). 4484: 납부 창 — «이번에 들어온 금액»에 숫자를 하나 넣으면 창이 다시 그려져 커서가 빠지고 다음 숫자가 안 찍히던 문제(한 글자마다 famPayRender) → 나눔 표시만 바꿈(famPayAmtIn) · 형제는 총액만 넣으면 첫째부터 자동으로 나눈 금액을 «표시»(학생별 입금 후 남은 금액/완납), 직접 고칠 때만 [✎ 직접 나누기]로 입력칸. 4483: 형제 함께 납부·나누어 입금 — 형제(같은 학부모 코드)의 납부 칸을 누르면 «💳 납부 — 👪 형제 함께» 창: 형제 캠프비 합계·낸 금액·남은 금액, 이번 입금액을 넣으면 첫째부터 남은 금액을 채워 나눔(학생별 칸 직접 수정 가능), 한 번의 입금은 묶음(grp)으로 기록·취소도 형제 함께, [남은 금액 모두 완납], 입금 기록 목록, «📋 남은 금액 안내 복사»(캠프비·입금 확인·남은 금액·계좌) · 표 납부 칸 3단계 ✓ 완납/◐ 일부(남은 금액)/○ 미납 + 👪 가정 남은 금액, 위 요약에 일부 수 · 일부만 낸 학생의 [미납] 단추가 기록을 지우고 전액으로 덮던 것을 납부 창으로 · 신청 [입금 확인]에서 들어온 금액을 적게 함(일부면 일부 입금으로 등록) · 형제가 아닌 학생도 납부 칸 → 같은 납부 창(전액 완납 또는 일부 입금) · 표 아래 «납부 완료» → «납부 확인»(일부 입금도 납부 의사로 셈, 완납·일부 나눠 표시). 4482: 추가 등록으로 할인 기준 일수(여름 10·겨울 20일)를 채우면 처음 등록한 날까지 포함해 전체를 할인 금액으로 다시 계산한 차액을 추가 납부로 안내 — [추가 계산] 내역 추가 때 청구 기준 일수를 바뀌기 전 그대로 두어(환불과 같은 방식) 캠프비가 새 일수로 한 번 더 계산되던 이중 청구를 막음 · 안내 문구에 «할인 다시 계산»(처음 캠프비·다시 계산한 캠프비)과 «차량비는 처음 금액 그대로·추가 없음» · 학적부 일정 변경 안내에도 같은 설명 · 할인율이 «할인 없음»이면 미리보기에 확인 안내 · 내역을 지우면 청구 기준도 되돌림. 4481: 차량 편도 — 이용 여부에 「편도(등원 또는 하원만)」(저장값 "one") = 캠프 차량비 절반, 편도는 형제 할인 없음(형제 할인은 왕복끼리만, 신청 검토의 자동 제안도 편도 제외) · 신청서 차량 칸에 편도·등원만·하원만이면 편도로 · 등록생 표 「편도」·안내 문자 「(편도)」·규정 제11조 문장(미래 캠프만) · 지난 캠프엔 "one"이 없어 금액 그대로. 4480: 동선 도우미 노란버스식 운영 — ① 정류장 관리(DB.busStops: 관장님이 이름·위치를 확정해 고정 보관, 모든 캠프 공통, 지우기는 묘비) → ② 노선(호차)에 확정 정류장 넣기(같은 정류장을 여러 호차에) → ③ 탑승자를 정류장에 배치 · 학부모가 적은 픽업 장소는 참고만(정류장 자동 생성 안 함, 신청서 장소 보고 등록은 이름을 직접 정함) · 옛 노선의 신청서 이름 정류장은 미확정 — 확정 단추 또는 저장 때 확인 · 맨 위 미배정 이름 배지 끌어 놓기·이름으로 찾기 · 위치는 정류장 이름 하나에 하나 · 노선 출발·복귀 시간 바꾸면 정류장 시간 다시 계산 · 노선 잠금 중 저장이 짧은 알림만 뜨고 안 되던 문제 — 분명히 묻고 관리자는 잠금 풀고 저장 · 빈 노선 정류장 보관(CAMP.busPlanPool) · 4479: 동선 도우미 차수 머리에 [⤵ 앞에 새 차수] — 그 자리에 빈 차수를 넣고 뒤 차수 정류장을 한 칸씩 미룸(1차→2차→3차→4차, 이름·시간은 자리에 그대로, 옮긴 정류장 시간은 새 자리로 다시 계산) · 되돌리기가 차수 추가·삭제·끼워 넣기까지 복원 · 저장 확인이 1·2차만 보던 것을 모든 차수로 · 지도 아래 차수 색 안내도 바로 갱신 · 4478: 환불 창에 [🚪 그만둠 환불] — 도장 환불 원칙(납부 방법 그대로 전액 환불 + 이용한 날 캠프비·위약금(체육·레크 수업료 10%, 개시 7일 전까지·캠프팀 사정이면 없음, 영어 없음)·취소 안 되는 식사비는 재청구), 한꺼번에 기록·한꺼번에 되돌리기, 학부모 안내 문구 · 규정 제17조를 같은 원칙으로 · 신청 내용 수정 창에 «설문 답변(참고)» — 참여 원하는 날짜·식사 주의 메모 원문 · 4477: 주석 속 보호자 실명 예시를 ○○○로 가림(공개 저장소 개인정보 정리, 동작 변경 없음) · 4476: 동선 도우미 — [닫기]·창 바깥 클릭·Esc가 저장 안 된 배정을 묻지 않고 버려 «미배정»으로 돌아가던 문제: 저장 안 된 수정이 있으면 저장/버리기 확인, Esc는 옮기기·위치 지정만 취소, 저장 단추에 «저장 안 된 수정 N»(저장하면 사라짐) · 4475: 등록생 표 학교·생일·보호자·연락처 열을 처음에 접힌 채로(열 접기 단추로 펼침) · 4474: 분리 결제 안내 — 수업료 합계 위에 분리선 · 4473: 학적부 창 «💳 분리 결제 안내 복사» — 요청 가정만, 수업료(성남사랑·결제선생)와 식사비·차량비(계좌 입금)를 나눈 안내, 형제 함께·합계=캠프 총액 · 4472: 규정 — 차량은 신고된 어린이통학버스·안전교육 이수 명시, 식사는 개시 전 일괄 주문(확정 뒤엔 취소 안 되는 식사비만 공제), 영어=등록 학원 · 신청 [등록] 창의 참석일 달력이 «전 일정» 신청에서 모두 풀려 있던 문제 — 판정대로 전체 운영일 선택(저장하면 출석부 배치) · 4471: ①동선 요약 배지(1호차 N분·km)를 경로 위에서 지도 오른쪽 위 구석으로 — 길을 가리지 않게(클릭 통과), 구간 N분 라벨은 유지 ②표 끌어서 순서 바꾸기 개선 — 놓을 위치를 행 위/아래 절반으로 구분(파란 줄 표시)·놓으면 양쪽 차수 시간 자동 재계산 ③≡ 칸에 ▲▼ 한 칸 이동 단추(끌기 어려울 때) */   /* 4470: 규정 환불 조항을 항목별로(영어=학원법 반환 기준·달 단위, 체육·레크=소비자분쟁해결기준 10%, 식사=남은 날 실비, 차량=1/2 기준)·5일 이내 반환 · 차량 안전 조항을 실제 확인 절차(안전띠·승하차·잔류 확인)로 · 4469: 계절별 기준(2027 겨울부터) — 할인 기준 일수 여름 10일·겨울 20일, 차량비 여름 3만·겨울 4만(설정 > 요금에 계절별 칸) · 규정: 대상(여름 초1부터·겨울 그 해 초2 올라가는 학생부터), 결제는 계좌이체만, 우선 접수 일수=할인 기준 · 지난 캠프는 예전 값 그대로 · 4468: 규정 탭(설정 오른쪽, 관리자·선생님 공통) — 캠프 운영규정(장·조·항, 설정값 자동 반영, 검색·차례·인쇄) · 4467: 임시 날짜(planTmp) — 달력 확정/임시 선택·출석부 «?» 표시·확정 필요 목록·안내 문자 · 출석부 날짜 우클릭 메뉴(일일 출석부·인쇄·모두 출석·임시 확정·차량·식사·휴일·접기) · 4466: 차량 동선표 이미지 — 학생 이름은 한 줄(줄바꿈 없음), 긴 정류장 이름만 줄바꿈, 폭은 내용만큼 · 4465: 동선 도우미 차수(차량) 체계 — 보기 전환(전체/차수별 지도·표)·차수 추가 최대 4개(＋차수)·차량 이름(1호차·사범·관장 등)과 출발~복귀 시간 직접 수정(저장 시 보존)·📢 카톡 공지(날짜 고르면 그날 배치·결석 반영 명단, 문구 복사=한 줄 원칙+동선표 이미지 저장) */   /* 4464: 동선 표 시간 칸에 출발부터의 경과 시간(출발·＋N분) 표시 — 구간 분(↓앞에서)과 함께 누적도 한눈에 */   /* 4463: 동선 도우미 — ↩ 되돌리기(모든 편집 30단계·Ctrl+Z) · 네이버식 부드러움(핀 제자리 갱신·선은 바뀐 차수만 교체·새 경로 계산 중 직전 도로선 반투명 유지+«경로 계산 중» 표시·요청 350ms 디바운스) · 구간(핀→핀)마다 «N분» 라벨(지도·표 모두, 도로 구간시간×혼잡 계수) */   /* +도로 주행: 핀 사이를 실제 도로 경로로 계산·표시(OSRM), 요일·시간대 혼잡 계수로 시간 산정, 복귀 예상·경고도 도로 기준 · 추천 동선 ①굵게/②연하게 — 연한 선·버튼 누르면 채택, 직접 끌면 «내 동선» · 검색 결과는 도장 반경 6km 안만(지방 동명 방지) */   /* 4462: 동선 도우미 지도 조작 — 핀 모양 마커(끝점=정확 위치+이름 꼬리표)·핀 우클릭(이름 변경/핀 삭제/정류장 삭제)·빈 지도 우클릭 «여기에 정류장 추가»·표 ≡ 끌어서 순서 변경(시간 자동 재계산)·핀 클릭=행 강조, 행 번호 클릭=지도 이동·차수별 주행거리·검색 후보 임시 핀 · 검색 개편: 카카오 장소(키 연결 시)+네이버 주소 동시 병합, 입력 멈추면 자동 검색 */   /* 4461: 동선 도우미 전면 개편 — 전체화면·지도 주소/건물 검색(네이버 주소→보조→실패 표기)·표에서 시간/정류장명 직접 수정(시간 바꾸면 자동 재정렬)·탑승자 이동·정류장 추가/삭제·위치 전체 자동 찾기(설문 장소→핀→자동 추천)·신청 명단 전원 확인 배지·운행 모델(20km/h+정차 0.6분, 시간창 초과·300m 미만 경고)·저장=도우미 노선 교체(스냅샷), 다시 열면 이어서 수정 */   /* 4460: 동선 도우미 본지도를 네이버 지도로(ncpKeyId 공개키, 도메인 잠금) — 핀·동선·클릭 지정·끌기 동일, [🔎]는 네이버 주소 검색 우선 · 인증 실패/오프라인이면 보조 지도(OSM)로 자동 전환 */   /* 4459: ①등록생 표 할인 오른쪽 «할인 이유» 열 — 원생·지인·이전·특별 칩, 클릭하면 종류·자세한 내용 입력(이전 캠프 참가·형제 자동 감지로 미리 채움, 고르면 할인율 함께 저장) ②차량 «동선 도우미» — 지도(OSM)에 정류장 핀(수동 클릭·주소 자동 찾기·끌어서 보정, DB.stopGeo 재사용)·1차 09:15~35 먼 곳/2차 09:40~55 도장 근처 자동 분배·먼 곳부터 순서/시간 배치·정류장별 캠프생 묶음·지난 캠프 패턴(사용 횟수·보통 시간) 참고·장소 미입력자는 이전 캠프 정류장 추천·[노선 만들기]=추가만(스냅샷) */   /* 4458: 학적부 창에 참석일 달력(저장하면 출석부 배치 반영, 출결 기록 있는 날은 못 뺌)·일정 변경 안내 문자(변경 전후 일수·결석일·캠프비·추가 입금/환불) · 4457: 출석부 가로 이동 — 좌우 화살표 버튼·← → 키(한 주씩, Shift=한 화면), 끝에서는 화살표 숨김 · 4456: 지난 캠프 레벨에 «(지난 캠프 레벨)» 표시·[수정]은 레벨을 바꿨을 때만 저장(빈 값이 이어받은 레벨을 지우지 않음) · 신청 수정 창에 참석일 달력(기간 선택·개별 날짜) · [등록]을 누르면 학적부 창으로 등록(미납), 입금은 명단에서 완납 처리 · 4455: 지인 소개는 자동 할인하지 않음 — 친구와 함께 등록(동반)일 때만 관장님이 [수정]에서 판단, 소개 정보는 확인 표시 · 4454: 등록 안내 문자에 신청서의 일정 문구(결석일 등)와 참석일 · 연락처에 번호를 여러 개 적어도 하나라도 같으면 한 가정(형제) · 신청 문구에 날짜만 있으면 결석 날짜로 판정(설문이 결석일을 묻기 때문) — 요일만 있으면 확인 · 4453: 퇴관생도 원생 할인 대상 아님(설문 답변과 무관) · 4452: 휴관생은 원생 할인 대상 아님(설문 답변과 무관) · 4451: 신청 할인 대상 판정 — 도장 명단과 대조(재원 자동 20%·휴관/퇴관/명단 없음 확인 표시), 연속 할인은 직전 캠프 참석만 · 4450: 쿠폰 차감을 학생이 속한 캠프 기준으로 — 비교표에서 지난 캠프 수입이 줄어 보이던 문제 · 4449: 2027 겨울 이전 캠프 잠금 — 저장 직전 원본과 비교해 되돌림·삭제 금지·요금 고정 · 4448: 할인 기준 일수를 캠프별로(CAMP.set.minDays, 설정>캠프) — 비면 공통값·다른 캠프 학생은 그 캠프 기준으로 계산 · 4447: 판정 근거 문구 정리·휴대폰 세로 화면의 신청 알림 안내 · 4446: 신청 문구에서 참석일수 판정(결석·참석·요일·기간, 날짜만 있으면 판정 보류)·판정 날짜를 출석 배치에 반영·영어 레벨 추출·신청 문구 그대로 표시·식사 주의/학부모 메모/소개 학생/설문 등록 기준 표시 · 4445: 구글폼 신청을 캠프등록생 «신청 접수»에 자동 표시 — 등록비 계산·안내 문자·입금 확인 후 정식 등록, 응답 시트를 캠프마다 보관 · 4444: [보안] 캠프 학부모 코드 새로 만들 때 12자리 안전한 난수(기존 코드 유지) · 4443: [보안] 외부 라이브러리 SRI(html2canvas·leaflet) · 4442: 키가 서버에서 거절되면 저장본 대신 접속키 입력 화면(새로고침해도 유지, 자료는 그대로) · 4441: [보안] 주석 실명 익명화·noindex · 4440: [보안] 실제 캠프 명단·노선(SEED_*)을 공개 파일에서 삭제 — 자료는 캠프 서버에만, 검사용 사본은 비공개 저장소 · 4439: 등록·공지 설문 링크를 «캠프마다» 따로 보관(CAMP.set.surveyUrl) — 새 캠프 시작 창에 링크 입력칸 추가 · 지난 캠프 링크가 따라오지 않음 · 옛 링크 하드코딩 제거(비면 안내) · 운영 탭에 현재 캠프명과 복사 단추 · 예전 캠프는 DB.surveyUrl 그대로 사용 */   /* 4438: 인성 교육 경고는 다음 캠프일이 3일 이내일 때만 — 캠프 시작 전 준비 기간에는 조용히 (금→월 주말 안내는 유지) */   /* 4437: 달력 단추를 출석부 도구줄(리본) 오른쪽 끝으로(가로형) · 휴일 전면 적용 — 식사(행·합계·자동채움)/차량(stopRunsOn 관문·셀·합계·모바일)/기준일(campToday)/배치(추가 금지·회색 칸)/기본 등록일수·통계·레벨테스트 = 운영일(campOpDays) 기준 · 자동 새로고침에 입력 중 보호 */   /* 4436: 방학 표 겨울방학을 앞으로(1월=겨울, 겨울 칸에도 캠프 겹침 배지) · 설정>캠프에 휴일 입력칸(기간 중 운영 안 하는 날 지정, 출석부 우클릭과 같은 자료) · 출석부 상단 오른쪽 달력 단추(남은 일수 크게 + 전체 일수, 휴일 제외) */   /* 4435: 쿠폰 1일 수업료를 «실제 등록 금액» 기준으로 — 수업료·총액 직접 지정 학생도 정확히 (할인율·패키지는 기존대로) */   /* 4429: 쿠폰 자동 차감 — 다음 캠프 등록이 기준 일수를 채우면 청구에서 자동 차감·등록 안내에 표기·발행 목록에 사용됨 (+문구 ※·직계 조항·합계·콤마·원, 학부모앱 v.9) */
 
 var NARACHA_LOGO = "data:image/png;base64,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";
@@ -3345,7 +3359,8 @@ function famPayRender(){
   var s=stuById(f.id); if(!s){ closeFamPay(); return; }
   var ks=famKidsOf(s), lk=campLocked(CAMP);
   var T=0,P=0; ks.forEach(function(k){ var st=payStateOf(k); T+=st.total; P+=st.paid; });
-  var B=T-P;
+  var B=T-P, RF=0;
+  ks.forEach(function(k){ var b0=payStateOf(k).bal; if(b0<0) RF+=-b0; });   /* [4492] 더 낸 금액(환불할 금액) */
   if(f.amt==="" && B>0) f.amt=B;
   if(!f.split) famPayFill(f.amt);
   var fam=ks.length>1;
@@ -3354,7 +3369,7 @@ function famPayRender(){
     return '<tr><td class="lft"><b>'+esc(k.name||"")+'</b></td>'+
       '<td style="text-align:right">'+won(st.total)+'</td>'+
       '<td style="text-align:right;color:var(--navy)">'+(st.paid?won(st.paid):'—')+'</td>'+
-      '<td style="text-align:right;font-weight:800;color:'+(st.bal>0?'#8A5A00':'var(--green)')+'">'+(st.bal>0?won(st.bal):'완납')+'</td>'+
+      '<td style="text-align:right;font-weight:800;color:'+(st.bal>0?'#8A5A00':(st.bal<0?'var(--red)':'var(--green)'))+'">'+(st.bal>0?won(st.bal):(st.bal<0?'환불 '+won(-st.bal):'완납'))+'</td>'+
       '<td style="text-align:right">'+((f.manual && !lk)
         ? '<input class="input" type="number" min="0" id="fp_v_'+k.id+'" value="'+(Number((f.split||{})[k.id])||0)+'" '+
           'style="width:118px;margin:0;text-align:right" oninput="famPayChk()">'
@@ -3387,7 +3402,7 @@ function famPayRender(){
       ((fam && !lk)?' <a href="javascript:void 0" onclick="famPayManual()" style="font-weight:500;font-size:11px;color:var(--blue)">'+(f.manual?'↺ 자동으로':'✎ 직접 나누기')+'</a>':'')+'</th></tr></thead><tbody>'+rows+
     '<tr style="font-weight:800;background:#FAF8F3"><td class="lft">합계</td><td style="text-align:right">'+won(T)+'</td>'+
       '<td style="text-align:right;color:var(--navy)">'+(P?won(P):'—')+'</td>'+
-      '<td style="text-align:right;color:'+(B>0?'#8A5A00':'var(--green)')+'">'+(B>0?won(B):'완납')+'</td>'+
+      '<td style="text-align:right;color:'+(B>0?'#8A5A00':(B<0?'var(--red)':'var(--green)'))+'">'+(B>0?won(B):(B<0?'환불 '+won(-B):'완납'))+'</td>'+
       '<td style="text-align:right" id="fp_sum"></td></tr></tbody></table>'+
     (lk?'':'<div class="row" style="margin-top:10px;align-items:flex-end;flex-wrap:wrap">'+
       '<div style="flex:0 0 140px"><span class="label">입금한 날</span><input class="input" type="date" id="fp_d" value="'+esc(f.d)+'" oninput="UI.famPay.d=this.value"></div>'+
@@ -3398,7 +3413,12 @@ function famPayRender(){
     '<div class="row" style="margin-top:8px;flex-wrap:wrap">'+
       '<button class="btn full" onclick="famPaySave()">💾 입금 기록</button>'+
       (B>0?'<button class="btn line full" onclick="famPayAll()">✓ 남은 '+won(B)+' 모두 완납</button>':'')+
-    '</div>')+
+    '</div>'+
+    (RF>0?'<div style="margin-top:8px;background:var(--redSoft);border-radius:9px;padding:8px 11px">'+
+      '<div class="small" style="line-height:1.6;margin-bottom:6px">일정이 줄어 캠프비보다 <b style="color:var(--red)">'+won(RF)+'</b>을 더 내셨습니다. '+
+      '학부모께 환불 계좌를 받아 보내 드린 뒤 아래 단추로 기록해 주세요.</div>'+
+      '<div class="row" style="flex-wrap:wrap"><button class="btn line full" onclick="copyFamRefundMsg()">📋 환불 안내 복사</button>'+
+      '<button class="btn red full" onclick="famPayRefund()">💸 환불 보냄 기록 (−'+won(RF)+')</button></div></div>':''))+
     '<div style="margin-top:12px"><b style="font-size:13px">입금 기록</b>'+hist+'</div>'+
     '<div class="row" style="margin-top:12px;flex-wrap:wrap">'+
       (B>0?'<button class="btn line full" onclick="copyFamDueMsg()">📋 남은 금액 안내 복사</button>':'')+
@@ -3923,6 +3943,334 @@ function addPlusAdj(){
   showNotice("add", keep);
 }
 
+/* ══════════ [4492] 📅 일정 변경 — 날짜를 빼고 더해 캠프비를 다시 계산 · 환불/추가 안내 ══════════
+   등록한 캠프생의 참석 날짜가 줄거나(제외) 늘면(추가) 바뀐 일수로 캠프비를 다시 계산합니다.
+   · 할인 기준 일수(겨울 20일·여름 10일) 이상이면 할인율 그대로, 미만이 되면 할인을 빼고 계산합니다(규정).
+   · 기준 일수 미만으로 등록했다가 날짜를 더해 기준을 넘으면, 처음 등록한 날까지 모두 할인으로 다시 계산합니다.
+     할인율이 «할인 없음»이면 할인 기준(도장 재원생 20% · 직전 캠프 참석 10% · 형제 함께 10%)으로 대상인지 확인해 적용합니다.
+   · 특별 할인(discForce)을 받은 학생은 그 할인율 그대로 계산합니다.
+   기록 방식은 [환불 계산]·[추가 계산]과 같습니다 — 청구 기준 일수는 바뀌기 전 그대로 두고,
+   «다시 계산한 캠프비 − 지금 캠프비(내역 포함)»를 내역 한 줄(환불 −/추가 +)로 남깁니다. 내역을 지우면 날짜·일수·할인도 되돌립니다. */
+function discEligibleOf(s){
+  var cand=[], C=campOfStu(s);
+  var ro=null; try{ ro=dojoRoster(); }catch(e){}
+  var st=""; try{ st=ro?dojoStatusOf(s,ro):""; }catch(e){}
+  if(st==="재원") cand.push({ rate:0.2, label:DISC[0][1], k:"원생", why:"도장 재원생 명단에서 확인" });
+  var hist=[]; try{ hist=historyOf(s).filter(function(x){ return x.camp!==C; }); }catch(e){}
+  if(hist.some(function(x){ return isPrevCamp(x.camp); }))
+    cand.push({ rate:0.1, label:DISC[2][1], k:"이전", why:"직전 캠프 참석 확인" });
+  var sib=false;
+  try{
+    sib = famKidsOf(s).length>1 || (function(){
+      var ph=phonesOf(s); if(!ph.length) return false;
+      return (C.students||[]).some(function(x){ return x!==s && x.id!==s.id && x.name!==s.name && phonesMeet(phonesOf(x),ph); });
+    })();
+  }catch(e){}
+  if(sib) cand.push({ rate:0.1, label:DISC[1][1], k:"지인", why:"형제·자매 함께 등록 확인" });
+  cand.sort(function(a,b){ return b.rate-a.rate; });
+  return cand[0]||null;
+}
+function schedPlanBase(s){
+  var cd=campDates();
+  return planOf(s).filter(function(d){ return cd.indexOf(d)>=0; }).slice().sort();
+}
+function schedCalc(s, newPlan, useElig){
+  var op=campOpDays(), base=schedPlanBase(s), seen={};
+  var np=(newPlan||base).filter(function(d){ if(seen[d]||op.indexOf(d)<0) return false; seen[d]=1; return true; }).sort();
+  var removed=base.filter(function(d){ return np.indexOf(d)<0; });
+  var added=np.filter(function(d){ return base.indexOf(d)<0; });
+  var curDays=Number(s.days)||0, newDays=Math.max(0, curDays-removed.length+added.length);
+  var min=minDaysOf(s), disc0=Number(s.disc)||0;
+  /* 할인율이 «할인 없음»인데 이번 변경으로 기준 일수를 처음 채우면 → 할인 기준으로 대상 확인 */
+  var elig=(!disc0 && !s.discForce && curDays<min && newDays>=min) ? discEligibleOf(s) : null;
+  var useE=!!(elig && useElig!==false);
+  var disc=useE ? elig.rate : disc0;
+  var fp=function(days,d){ return feeParts({ pkg:s.pkg, days:days, billDays:"", disc:d, bus:"", busHalf:false, discForce:s.discForce }); };
+  var oq=fp(curDays,disc0), nq=fp(newDays,disc);
+  var target=nq.tuition+nq.meal;
+  /* 저장했을 때와 똑같이 사본에 먼저 적용해 봅니다 (쿠폰·차량비·이전 내역까지 그대로 반영) */
+  var x=JSON.parse(JSON.stringify(s));
+  if(x.billDays===undefined || x.billDays==="") x.billDays=billDaysOf(s);
+  x.days=newDays; x.plan=np.slice(); if(useE) x.disc=disc;
+  var bx=billOf(x);
+  var diff=target-(bx.charge+bx.adj);
+  var oldTotal=billOf(s).total, newTotal=bx.total+diff, paid=paidTotalOf(s);
+  var kind = useE ? "new"
+           : nq.forced ? "force"
+           : (oq.discApplied>0 && nq.discApplied>0) ? (oq.forced?"force":"keep")
+           : (oq.discApplied>0) ? "lost"
+           : (nq.discApplied>0) ? "back"
+           : (!disc0 && curDays<min && newDays>=min) ? "noelig" : "none";
+  return { base:base, plan:np, removed:removed, added:added, changed:(removed.length+added.length)>0,
+           curDays:curDays, newDays:newDays, min:min, disc0:disc0, disc:disc, elig:elig, useElig:useE,
+           oldApplied:oq.discApplied, newApplied:nq.discApplied, kind:kind,
+           target:target, diff:diff, oldTotal:oldTotal, newTotal:newTotal, paid:paid, due:newTotal-paid,
+           bus:!!s.bus, manual:!!(s.chargeSet || s.tuitionSet!==undefined || s.mealSet!==undefined),
+           opTotal:op.length, started:!!(CAMP.set.start && todayStr()>=CAMP.set.start) };
+}
+function schedCalcNow(){
+  var s=stuById(UI.adjFor); if(!s) return null;
+  if(!UI.chgPlan) UI.chgPlan=schedPlanBase(s);
+  return schedCalc(s, UI.chgPlan, UI.chgElig!==false);
+}
+function schedPct(a){ return a ? Math.round(a*100)+"% 할인" : "할인 없음"; }
+/* 할인 설명 한두 줄 (미리보기·안내 문자 공용) */
+function schedDiscLines(c){
+  var p=Math.round((c.disc||0)*100)+"%";
+  if(c.kind==="new") return [c.min+"일 이상이 되어 할인 기준("+c.elig.why.replace(/ 확인$/,"")+")에 따라",
+                             "처음 등록하신 날까지 모두 "+p+" 할인으로 다시 계산했습니다."];
+  if(c.kind==="back") return [c.min+"일 이상이 되어 처음 등록하신 날까지 모두 "+p+" 할인으로 다시 계산했습니다."];
+  if(c.kind==="lost") return ["참석일이 "+c.min+"일 미만이 되어 규정에 따라 할인("+Math.round((c.disc0||0)*100)+"%)이 빠진 금액입니다."];
+  if(c.kind==="force") return ["처음 적용해 드린 할인("+p+")을 그대로 적용했습니다."];
+  return [];
+}
+function schedCalHtml(s){
+  var base=schedPlanBase(s), sel=UI.chgPlan||base, rows=[], row=null, prevW=9;
+  campDates().forEach(function(d){
+    var w=new Date(d+"T00:00:00").getDay(); if(w<1||w>5) return;
+    if(!row || w<=prevW){ row=[null,null,null,null,null]; rows.push(row); }
+    row[w-1]=d; prevW=w;
+  });
+  var h='<table class="chgCal"><tr>'+["월","화","수","목","금"].map(function(x){ return '<th>'+x+'</th>'; }).join("")+'</tr>';
+  rows.forEach(function(r){
+    h+='<tr>'+r.map(function(d){
+      if(!d) return '<td></td>';
+      var lb=fmtD(d).replace(/\(.\)/,"");
+      if(isHol(d)) return '<td><span class="chgDay hol" title="휴일">'+lb+'<i>휴일</i></span></td>';
+      var inB=base.indexOf(d)>=0, inS=sel.indexOf(d)>=0, lk=inB && attState(s.id,d)!==0;
+      var cls=inB ? (inS?"keep":"rm") : (inS?"add":"off");
+      var tag=cls==="rm"?"빠짐":(cls==="add"?"추가":"");
+      var tt=lk?"출결 기록이 있어 뺄 수 없습니다":(cls==="keep"?"참석 — 누르면 뺍니다":cls==="rm"?"뺄 날 — 다시 누르면 참석":cls==="add"?"더할 날 — 다시 누르면 취소":"참석 안 함 — 누르면 더합니다");
+      return '<td><button class="chgDay '+cls+(lk?' lock':'')+'" onclick="schedToggle(\''+d+'\')" title="'+tt+'">'+lb+(tag?'<i>'+tag+'</i>':'')+'</button></td>';
+    }).join("")+'</tr>';
+  });
+  return h+'</table>';
+}
+function chgTabHtml(s){
+  var C=campOfStu(s), lock=campLocked(C), c=schedCalcNow();
+  return '<div class="small" style="background:#fff;border-radius:8px;padding:8px 11px;line-height:1.7;margin-bottom:9px">'+
+      '<b>참석 날짜가 바뀌었을 때</b> 쓰는 계산입니다. 날짜를 눌러 <b style="color:var(--red)">빼거나</b> <b style="color:var(--green)">더하면</b> '+
+      '바뀐 일수로 캠프비를 다시 계산하고, 낸 금액과 비교해 <b>환불 또는 추가 입금</b> 안내 문구를 만들어 드립니다.'+
+      '<br><span style="color:var(--sub)">기준일 <b>'+c.min+'일</b> 이상이면 할인 그대로, 미만이 되면 할인을 빼고 계산합니다. '+
+      '기준일을 새로 채우면 처음 등록한 날까지 할인으로 다시 계산합니다. 캠프를 아예 그만두면 [🚪 그만둠 환불]을 쓰세요.</span></div>'+
+    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'+
+      '<input class="input" id="sc_from" type="date" style="width:auto;margin:0" min="'+esc(CAMP.set.start)+'" max="'+esc(CAMP.set.end)+'" value="'+esc(CAMP.set.start)+'">'+
+      '<span class="small">~</span>'+
+      '<input class="input" id="sc_to" type="date" style="width:auto;margin:0" min="'+esc(CAMP.set.start)+'" max="'+esc(CAMP.set.end)+'" value="'+esc(CAMP.set.end)+'">'+
+      '<button class="btn line" style="padding:6px 10px;font-size:12px;color:var(--red)" onclick="schedRange(false)">이 기간 빼기</button>'+
+      '<button class="btn line" style="padding:6px 10px;font-size:12px;color:var(--green)" onclick="schedRange(true)">이 기간 더하기</button>'+
+      '<button class="btn gray" style="padding:6px 10px;font-size:12px" onclick="schedReset()">처음대로</button></div>'+
+    '<div id="chgSum" class="small" style="background:#fff;border-radius:7px;padding:5px 9px;margin-bottom:5px"></div>'+
+    '<div id="chgCalBox">'+schedCalHtml(s)+'</div>'+
+    '<div id="chgElig"></div>'+
+    '<div id="chgOut" style="margin-top:9px;background:#fff;border-radius:8px;padding:9px 11px"></div>'+
+    (lock?'<div class="small" style="color:var(--sub);margin-top:9px">지난 캠프는 잠겨 있어 계산만 볼 수 있습니다.</div>':
+    '<div class="row" style="margin-top:9px"><button class="btn full" id="chgSaveBtn" onclick="schedSave()">📅 일정 변경 저장 — 출석부·캠프비에 반영</button></div>')+
+    '<div id="chgNotice"></div>';
+}
+function schedToggle(d){
+  var s=stuById(UI.adjFor); if(!s) return;
+  if(!UI.chgPlan) UI.chgPlan=schedPlanBase(s);
+  var i=UI.chgPlan.indexOf(d), inB=schedPlanBase(s).indexOf(d)>=0;
+  if(i>=0){
+    if(inB && attState(s.id,d)!==0){ showToast("출결 기록이 있는 날은 뺄 수 없습니다 — 출석부에서 먼저 지워 주세요"); return; }
+    UI.chgPlan.splice(i,1);
+  } else UI.chgPlan.push(d);
+  UI.chgPlan.sort();
+  schedRedraw();
+}
+function schedRange(on){
+  var s=stuById(UI.adjFor); if(!s) return;
+  var a=(document.getElementById("sc_from")||{}).value||"", b=(document.getElementById("sc_to")||{}).value||"";
+  if(!a||!b){ alert("기간을 넣어 주세요."); return; }
+  if(a>b){ var t=a; a=b; b=t; }
+  if(!UI.chgPlan) UI.chgPlan=schedPlanBase(s);
+  var base=schedPlanBase(s), skip=0;
+  campOpDays().forEach(function(d){
+    if(d<a||d>b) return;
+    var i=UI.chgPlan.indexOf(d);
+    if(on){ if(i<0) UI.chgPlan.push(d); }
+    else if(i>=0){
+      if(base.indexOf(d)>=0 && attState(s.id,d)!==0){ skip++; return; }
+      UI.chgPlan.splice(i,1);
+    }
+  });
+  UI.chgPlan.sort();
+  if(skip) showToast("출결 기록이 있는 "+skip+"일은 빼지 않았습니다");
+  schedRedraw();
+}
+function schedReset(){ UI.chgPlan=null; UI.chgElig=true; schedRedraw(); }
+function schedEligSet(v){ UI.chgElig=!!v; schedPreview(); }
+function schedRedraw(){
+  var s=stuById(UI.adjFor); if(!s) return;
+  var box=document.getElementById("chgCalBox"); if(box) box.innerHTML=schedCalHtml(s);
+  schedPreview();
+}
+function schedPreview(){
+  var s=stuById(UI.adjFor); if(!s) return;
+  var out=document.getElementById("chgOut"); if(!out) return;
+  var c=schedCalcNow(); UI.chgLast=c;
+  var sum=document.getElementById("chgSum");
+  if(sum) sum.innerHTML = c.changed
+    ? '지금 <b>'+c.curDays+'일</b>'+(c.removed.length?' − <b style="color:var(--red)">'+c.removed.length+'일 빠짐</b>':'')+
+      (c.added.length?' + <b style="color:var(--green)">'+c.added.length+'일 추가</b>':'')+
+      ' → 모두 <b style="color:var(--blue)">'+c.newDays+'일</b> <span style="color:var(--sub)">(운영 '+c.opTotal+'일 중)</span>'
+    : '지금 <b>'+c.curDays+'일</b> 참석 <span style="color:var(--sub)">— 파란 날을 누르면 빠지고, 흰 날을 누르면 더해집니다</span>';
+  var el=document.getElementById("chgElig");
+  if(el){
+    if(c.elig) el.innerHTML='<label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;background:var(--greenSoft);border:1.5px solid var(--green);border-radius:8px;padding:8px 11px;cursor:pointer">'+
+      '<input type="checkbox" id="sc_elig"'+(UI.chgElig!==false?' checked':'')+' onchange="schedEligSet(this.checked)" style="margin-top:3px">'+
+      '<span class="small" style="line-height:1.6"><b>할인 기준 '+c.min+'일을 채웠습니다 — '+esc(c.elig.label)+' 적용</b><br>'+
+      '<span style="color:var(--sub)">'+esc(c.elig.why)+'. 처음 등록한 날까지 모두 할인으로 계산합니다. 대상이 아니면 체크를 풀어 주세요.</span></span></label>';
+    else if(c.kind==="noelig") el.innerHTML='<div class="small" style="margin-top:8px;color:#8A5A00;background:var(--amberSoft);border-radius:8px;padding:7px 11px;line-height:1.6">'+
+      '※ '+c.min+'일을 채웠지만 할인 대상(도장 재원생·직전 캠프 참석·형제 함께)이 확인되지 않아 <b>할인 없이</b> 계산했습니다.'+
+      '<br>할인 대상이면 등록생 표의 «할인 이유»에서 할인을 먼저 정한 뒤 다시 계산해 주세요.</div>';
+    else el.innerHTML='';
+  }
+  if(!c.changed){
+    out.innerHTML='<span class="small" style="color:var(--sub)">날짜를 빼거나 더하면 금액이 자동으로 계산됩니다.</span>';
+    if(!UI.noticeData){ var nh=document.getElementById("chgNotice"); if(nh) nh.innerHTML=""; }
+    return;
+  }
+  var row=function(l,v,color,bold){
+    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0">'+
+      '<span class="small">'+l+'</span><b style="white-space:nowrap;'+(color?'color:'+color+';':'')+(bold?'font-size:15px':'')+'">'+won(v)+'</b></div>';
+  };
+  var h='';
+  h+=row('변경 전 캠프비 — '+c.curDays+'일 · '+schedPct(c.oldApplied), c.oldTotal);
+  h+=row('변경 후 캠프비 — '+c.newDays+'일 · '+schedPct(c.newApplied), c.newTotal, 'var(--blue)');
+  h+=row('차이 (내역에 남는 금액)', c.diff, c.diff<0?'var(--red)':'var(--navy)');
+  h+=row('지금까지 낸 금액', c.paid);
+  h+='<div style="border-top:1px solid var(--line);margin-top:5px;padding-top:5px">'+
+     (c.paid>0
+       ? row(c.due<0?'환불할 금액':(c.due>0?'추가로 받을 금액':'추가·환불 없음'), Math.abs(c.due), c.due<0?'var(--red)':'var(--navy)', true)
+       : row('입금받을 금액 (아직 미납)', c.newTotal, 'var(--navy)', true))+'</div>';
+  var dl=schedDiscLines(c);
+  if(dl.length) h+='<div class="small" style="margin-top:6px;border-radius:7px;padding:6px 9px;line-height:1.55;font-weight:700;'+
+     (c.kind==="lost"?'color:var(--red);background:var(--redSoft)':'color:var(--green);background:var(--greenSoft)')+'">※ '+esc(dl.join(" "))+'</div>';
+  if(c.bus) h+='<div class="small" style="color:var(--sub);margin-top:6px;line-height:1.5">※ 차량비는 캠프 1회 정액이라 처음 금액 그대로입니다.</div>';
+  if(c.manual) h+='<div class="small" style="color:#8A5A00;margin-top:6px;line-height:1.5">※ 이 학생은 금액을 <b>직접 지정</b>해 두었습니다. 자동 계산한 변경 후 금액이 맞는지 확인해 주세요.</div>';
+  if(c.started && c.removed.length) h+='<div class="small" style="color:#8A5A00;margin-top:6px;line-height:1.5">※ 캠프가 이미 시작되었습니다. 남은 날을 모두 그만두는 경우라면 [🚪 그만둠 환불](제17조)을 써 주세요.</div>';
+  out.innerHTML=h;
+  if(!UI.noticeEdited) showNotice("chg");
+}
+function schedSave(){
+  if(!isAdmin()) return;
+  var s=stuById(UI.adjFor); if(!s) return;
+  if(campLocked(campOfStu(s))){ alert("지난 캠프는 잠겨 있어 바꿀 수 없습니다."); return; }
+  var c=schedCalcNow();
+  if(!c || !c.changed){ alert("바뀐 날짜가 없습니다.\n달력에서 날짜를 눌러 빼거나 더해 주세요."); return; }
+  var dd=function(a){ return a.map(function(d){ return fmtD(d).replace(/\(.\)/,""); }).join(", "); };
+  if(!confirm(s.name+" 학생의 일정을 바꿀까요?\n\n"+
+     "· "+c.curDays+"일 → "+c.newDays+"일\n"+
+     (c.removed.length?"· 빠지는 날 "+c.removed.length+"일 : "+calRanges(c.removed)+"\n":"")+
+     (c.added.length?"· 더하는 날 "+c.added.length+"일 : "+calRanges(c.added)+"\n":"")+
+     (c.useElig?"· 할인 적용 : "+c.elig.label+"\n":"")+
+     "· 캠프비 "+won(c.oldTotal)+" → "+won(c.newTotal)+"\n"+
+     (c.paid>0?(c.due<0?"· 환불할 금액 "+won(-c.due)+"\n":(c.due>0?"· 추가로 받을 금액 "+won(c.due)+"\n":"")):"")+
+     "\n출석부 배치와 캠프비 내역에 함께 반영됩니다. (내역의 ↩︎로 되돌릴 수 있습니다)")) return;
+  var u={ days:Number(s.days)||0, billDays:(s.billDays===undefined?null:s.billDays),
+          addedDates:c.added.slice(), removedDates:c.removed.slice(),
+          removedTmp:(s.planTmp||[]).filter(function(d){ return c.removed.indexOf(d)>=0; }) };
+  if(c.useElig){ u.disc=Number(s.disc)||0; u.discLabel=s.discLabel||""; u.discWhy=(s.discWhy===undefined?null:s.discWhy); u.discWhyD=(s.discWhyD===undefined?null:s.discWhyD); }
+  /* 청구 기준 일수는 바뀌기 전 그대로 — 차액은 아래 내역 한 줄로 받습니다([환불 계산]·[추가 계산]과 같은 방식) */
+  if(s.billDays===undefined || s.billDays==="") s.billDays=billDaysOf(s);
+  s.days=c.newDays;
+  s.plan=planOf(s).filter(function(d){ return c.removed.indexOf(d)<0; }).concat(c.added).sort();
+  if(s.planTmp){ s.planTmp=s.planTmp.filter(function(d){ return c.removed.indexOf(d)<0; }); if(!s.planTmp.length) delete s.planTmp; }
+  if(c.useElig){ s.disc=c.elig.rate; s.discLabel=c.elig.label; s.discWhy=c.elig.k; s.discWhyD=c.elig.why.replace(/ 확인$/,""); }
+  var v=c.target-(billOf(s).charge+adjTotal(s));
+  var tag = c.kind==="new" ? " · 할인 적용" : c.kind==="back" ? " · 할인 복원" : c.kind==="lost" ? " · 할인 미적용" : "";
+  var rec={ t:(v<0?"환불":(v>0?"추가 등록":"일정 변경")),
+            n:"일정 변경 "+c.curDays+"일 → "+c.newDays+"일"+(c.removed.length?" ("+c.removed.length+"일 빠짐)":"")+
+              (c.added.length?" ("+c.added.length+"일 추가)":"")+tag,
+            v:v, d:todayStr(), sched:1, undo:u };
+  ADJ(s).push(rec);
+  s.paid=(balanceOf(s)<=0);
+  UI.chgPlan=null; UI.chgElig=true; UI.noticeEdited=false;
+  var keep={ calc:c };
+  saveLocal(); render(); renderAdjModal();
+  showNotice("chg", keep);
+  showToast("📅 일정 변경을 저장했습니다 — 아래 안내 문구를 복사해 보내 주세요");
+}
+/* 학부모 안내 문자 */
+function buildSchedMsg(s, c){
+  var camp=(CAMP.set.name||"방학캠프"), L=[];
+  L.push("["+camp+"] 일정 변경 안내"); L.push("");
+  L.push((s.name||"")+" 학부모님, 안녕하세요.");
+  L.push("요청하신 일정 변경을 반영하여 캠프비를 다시 계산해 안내해 드립니다."); L.push("");
+  L.push("< 변경된 일정 >");
+  L.push("● 참석 일수 : "+c.curDays+"일 → "+c.newDays+"일 (전체 "+c.opTotal+"일 중)");
+  if(c.removed.length) L.push("   빠지는 날 : "+calRanges(c.removed)+" ("+c.removed.length+"일)");
+  if(c.added.length) L.push("   더하는 날 : "+calRanges(c.added)+" ("+c.added.length+"일)");
+  L.push(""); L.push("< 캠프비 >");
+  L.push("● 변경 전 : "+won(c.oldTotal)+" ("+c.curDays+"일 · "+schedPct(c.oldApplied)+")");
+  L.push("● 변경 후 : "+won(c.newTotal)+" ("+c.newDays+"일 · "+schedPct(c.newApplied)+")");
+  schedDiscLines(c).forEach(function(x,i){ L.push((i?"   ":"   ※ ")+x); });
+  if(c.bus) L.push("   (차량비는 처음 금액 그대로입니다)");
+  if(c.paid>0) L.push("● 납부하신 금액 : "+won(c.paid));
+  L.push("--------------------------");
+  var acct="☆ 입금 계좌 — "+(bankInfo()||"(계좌번호를 설정 → 요금 탭에서 넣어 주세요)");
+  if(c.paid>0 && c.due<0){
+    L.push("환불해 드릴 금액 : "+won(-c.due)); L.push("");
+    L.push("환불은 계좌이체로 보내 드립니다.");
+    L.push("※ 환불받으실 계좌(은행 · 계좌번호 · 예금주)를");
+    L.push("   캠프 카카오톡으로 알려 주세요.");
+    L.push("   확인하는 대로 바로 보내 드리겠습니다.");
+  } else if(c.paid>0 && c.due>0){
+    L.push("추가로 입금하실 금액 : "+won(c.due)); L.push(""); L.push(acct);
+    L.push(""); L.push("※ 입금하신 뒤 캠프 카카오톡으로 말씀해 주시면 확인해 드리겠습니다.");
+  } else if(c.paid>0){
+    L.push("추가 입금이나 환불은 없습니다.");
+  } else {
+    L.push("입금하실 금액 : "+won(c.newTotal)); L.push(""); L.push(acct);
+  }
+  L.push(""); L.push("※ 문의하실 내용이 있으시면 언제든 캠프 카카오톡으로 말씀해 주세요.");
+  L.push(""); L.push("- "+camp+" 팀 드림 -");
+  return L.join("\n");
+}
+/* 납부 창 — 더 낸 금액(환불) 기록·안내 */
+function famPayRefund(){
+  var f=UI.famPay; if(!f) return;
+  if(campLocked(CAMP)){ alert("지난 캠프는 잠겨 있어 바꿀 수 없습니다."); return; }
+  var ks=famKidsOf(stuById(f.id)), R=0, parts=[];
+  ks.forEach(function(k){ var b=payStateOf(k).bal; if(b<0){ R+=-b; parts.push(k.name+" "+won(-b)); } });
+  if(!(R>0)) return;
+  var d=(document.getElementById("fp_d")||{}).value||f.d||todayStr();
+  if(!confirm(won(R)+"을 환불해 드렸다고 기록할까요?\n· "+parts.join("\n· ")+
+     "\n\n납부 기록에 −"+won(R)+"으로 남고, 낸 금액이 캠프비와 같아집니다.")) return;
+  var grp="r"+Date.now().toString(36);
+  ks.forEach(function(k){ var b=payStateOf(k).bal; if(b<0){ PAYS(k).push({ d:d, v:b, n:"환불(더 낸 금액)", grp:grp }); k.paid=(balanceOf(k)<=0); } });
+  saveLocal(); render(); famPayRender();
+  showToast("💸 "+won(R)+" 환불을 기록했습니다");
+}
+function buildFamRefundMsg(ks){
+  var camp=(CAMP.set.name||"방학캠프"), L=[], T=0, P=0, R=0;
+  ks.forEach(function(k){ var st=payStateOf(k); T+=st.total; P+=st.paid; if(st.bal<0) R+=-st.bal; });
+  L.push("["+camp+"] 캠프비 환불 안내"); L.push("");
+  L.push(ks.map(function(k){ return k.name; }).join(" · ")+" 학부모님, 안녕하세요.");
+  L.push("일정 변경으로 캠프비가 바뀌어 더 내신 금액을 돌려 드립니다."); L.push("");
+  L.push("< 캠프비 >");
+  ks.forEach(function(k){ L.push("● "+k.name+" : "+won(payStateOf(k).total)+" ("+(Number(k.days)||0)+"일)"); });
+  if(ks.length>1) L.push("● 합계 : "+won(T));
+  L.push("● 납부하신 금액 : "+won(P));
+  L.push("--------------------------");
+  L.push("환불해 드릴 금액 : "+won(R)); L.push("");
+  L.push("환불은 계좌이체로 보내 드립니다.");
+  L.push("※ 환불받으실 계좌(은행 · 계좌번호 · 예금주)를");
+  L.push("   캠프 카카오톡으로 알려 주세요.");
+  L.push("   확인하는 대로 바로 보내 드리겠습니다.");
+  L.push(""); L.push("- "+camp+" 팀 드림 -");
+  return L.join("\n");
+}
+function copyFamRefundMsg(){
+  var f=UI.famPay; if(!f) return;
+  var t=buildFamRefundMsg(famKidsOf(stuById(f.id)));
+  try{ navigator.clipboard.writeText(t).then(function(){ showToast("📋 환불 안내를 복사했습니다 — 카카오톡에 붙여 넣으세요"); },
+         function(){ prompt("아래 내용을 복사해 사용하세요", t); }); }
+  catch(e){ prompt("아래 내용을 복사해 사용하세요", t); }
+}
+
 /* ══════════ 학부모 안내 문구 ══════════ */
 var BANK_DEF = "농협 302-1501-9046-21 임미화";
 function bankInfo(){
@@ -3936,6 +4284,10 @@ function buildNotice(mode, data){
   if(mode==="quit"){
     var qc=(data&&data.quit) || UI.quitLast;
     return (qc && qc.T>0) ? buildQuitNotice(s, qc) : "__NOAMT__";
+  }
+  if(mode==="chg"){   /* [4492] 일정 변경 */
+    var sc=(data&&data.calc) || schedCalcNow();
+    return (sc && sc.changed) ? buildSchedMsg(s, sc) : "__NOAMT__";
   }
   var camp=(CAMP.set.name||"방학캠프");
   var reason, amt;
@@ -4005,13 +4357,13 @@ function buildNotice(mode, data){
   return L.join("\n");
 }
 function showNotice(mode, data){
-  var host=document.getElementById(mode==="add"?"addNotice":(mode==="quit"?"quitNotice":"refNotice"));
+  var host=document.getElementById(mode==="add"?"addNotice":(mode==="quit"?"quitNotice":(mode==="chg"?"chgNotice":"refNotice")));
   if(!host) return;
   var txt=buildNotice(mode, data);
   if(!txt){ host.innerHTML=""; return; }
   if(txt==="__NOAMT__"){ host.innerHTML=""; return; }   /* 계산 전이면 조용히 비웁니다 */
   UI.noticeData = data || null;
-  var warn=(!bankInfo() && (txt.indexOf("추가 납부")>=0 || txt.indexOf("다시 받을 금액")>=0))
+  var warn=(!bankInfo() && (txt.indexOf("추가 납부")>=0 || txt.indexOf("다시 받을 금액")>=0 || txt.indexOf("입금하실 금액")>=0))
     ? '<div class="small" style="color:var(--red);margin-top:6px;line-height:1.6">'+
       '⚠ <b>입금 계좌가 아직 비어 있습니다.</b> 설정 → 💰 요금 탭에서 한 번만 넣어 두시면 계속 쓰입니다.</div>' : '';
   host.innerHTML='<div style="margin-top:10px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px">'+
@@ -4096,6 +4448,7 @@ function openAdj(id){
   if(!isAdmin()) return;
   var s=stuById(id); if(!s) return;
   UI.adjFor=id; UI.refDates=[]; UI.addDates=[];   /* 지난번 고른 날짜는 지우고 새로 시작 */
+  UI.chgPlan=null; UI.chgElig=true;               /* [4492] 일정 변경 달력도 새로 */
   renderAdjModal();
 }
 function quitTabHtml(s){
@@ -4166,14 +4519,14 @@ function renderAdjModal(){
     (function(){
       var cd=billDaysOf(s), cc=billOf(s).charge, per=cd>0?Math.round(cc/cd):0;
       var minD=minDaysOf(s), dsc=Number(s.disc)||0;
-      var ct=(UI.calcTab==="add"||UI.calcTab==="quit")?UI.calcTab:"ref";
+      var ct=(UI.calcTab==="add"||UI.calcTab==="quit"||UI.calcTab==="ref")?UI.calcTab:"chg";   /* [4492] 처음은 «일정 변경» */
       var tb=function(k,label){
         var on=(ct===k);
         return '<button class="btn'+(on?'':' line')+'" style="padding:6px 14px;font-size:13px;font-weight:800'+
           (on?'':';background:#fff;color:var(--sub)')+'" onclick="setCalcTab(\''+k+'\')">'+label+'</button>';
       };
       return '<div style="margin-top:12px;border:1.5px solid #CBD8F0;background:var(--blueSoft);border-radius:10px;padding:11px 12px">'+
-      '<div style="display:flex;gap:6px;margin-bottom:10px">'+tb("ref","🧮 환불 계산")+tb("add","➕ 추가 계산")+tb("quit","🚪 그만둠 환불")+'</div>'+
+      '<div style="display:flex;gap:6px;margin-bottom:10px">'+tb("chg","📅 일정 변경")+tb("ref","🧮 환불 계산")+tb("add","➕ 추가 계산")+tb("quit","🚪 그만둠 환불")+'</div>'+
       /* ① 지금 등록 상태를 창 안에서 바로 확인 */
       '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 10px">'+
         [['등록 일수', (Number(s.days)||0)+'일'],
@@ -4187,7 +4540,7 @@ function renderAdjModal(){
             '<b style="font-size:13.5px;color:var(--blue)">'+x[1]+'</b></div>'; }).join("")+
       '</div>'+
       /* ② 환불할 일수 — 직접 넣거나 날짜를 눌러서 */
-      (ct==="quit" ? quitTabHtml(s) : ct==="add" ? (
+      (ct==="chg" ? chgTabHtml(s) : ct==="quit" ? quitTabHtml(s) : ct==="add" ? (
         '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">'+
           '<div style="flex:0 0 150px"><span class="label">추가할 일수</span>'+
           '<input class="input" id="ad_add" type="number" min="0" placeholder="예: 1" oninput="addByPlus()"></div>'+
@@ -4271,8 +4624,9 @@ function renderAdjModal(){
     '<b>총금액</b><b style="font-size:17px;color:var(--blue)">'+won(b.total)+'</b></div></div>'+
     '<div class="row" style="margin-top:12px"><button class="btn full" onclick="closeModal()">닫기</button></div></div></div>';
   document.getElementById("modalHost").innerHTML=h;
-  if(UI.calcTab==="add") renderAddDays(); else if(UI.calcTab==="quit") quitPreview(); else renderRefDays();   /* 날짜 버튼 그리기 */
   if(UI.noticeKeep){ UI.noticeKeep=false; } else { UI.noticeEdited=false; UI.noticeData=null; }
+  if(UI.calcTab==="add") renderAddDays(); else if(UI.calcTab==="quit") quitPreview(); else if(UI.calcTab==="ref") renderRefDays();   /* 날짜 버튼 그리기 */
+  else schedPreview();   /* [4492] 일정 변경 */
 }
 function setCharge(){
   if(!isAdmin()) return;
@@ -4304,6 +4658,8 @@ function delAdj(i){
   if(u){
     if(u.days!==undefined && u.days!==(Number(s.days)||0)) back.push("등록 일수 "+(Number(s.days)||0)+"일 → "+u.days+"일");
     if(u.addedDates && u.addedDates.length) back.push("배치에서 "+u.addedDates.map(function(d){ return fmtD(d).replace(/\(.\)/,""); }).join(", ")+" 제거");
+    if(u.removedDates && u.removedDates.length) back.push("출석부에 "+u.removedDates.length+"일 다시 배치");   /* [4492] 일정 변경 */
+    if(u.disc!==undefined) back.push("할인 "+Math.round((Number(s.disc)||0)*100)+"% → "+(u.disc?Math.round(u.disc*100)+"%":"할인 없음"));
   }
   if(!back.length){
     if(!confirm(msg)) return;
@@ -4314,6 +4670,19 @@ function delAdj(i){
     if(u.billDays===null) delete s.billDays; else if(u.billDays!==undefined) s.billDays=u.billDays;
     if(u.addedDates && u.addedDates.length){
       s.plan=planOf(s).filter(function(d){ return u.addedDates.indexOf(d)<0; });
+    }
+    if(u.removedDates && u.removedDates.length){   /* [4492] 뺀 날 다시 배치 */
+      var rp=planOf(s).slice();
+      u.removedDates.forEach(function(d){ if(rp.indexOf(d)<0) rp.push(d); });
+      s.plan=rp.sort();
+      if(u.removedTmp && u.removedTmp.length){
+        var tp=(s.planTmp||[]).slice(); u.removedTmp.forEach(function(d){ if(tp.indexOf(d)<0) tp.push(d); }); s.planTmp=tp.sort();
+      }
+    }
+    if(u.disc!==undefined){
+      s.disc=u.disc; s.discLabel=u.discLabel||"";
+      if(u.discWhy===null) delete s.discWhy; else if(u.discWhy!==undefined) s.discWhy=u.discWhy;
+      if(u.discWhyD===null) delete s.discWhyD; else if(u.discWhyD!==undefined) s.discWhyD=u.discWhyD;
     }
   }
   ADJ(s).splice(i,1); s.paid=(balanceOf(s)<=0); saveLocal(); render(); renderAdjModal();
@@ -5532,6 +5901,7 @@ function vStu(){
         ? '<button class="payBtn" style="border-color:var(--amber);color:#8A5A00" onclick="togglePaid(\''+s.id+'\',event)" title="일부만 냈습니다 — 눌러서 입금 기록·남은 금액">◐ 일부</button>'+
           '<div class="small" style="color:#8A5A00;font-weight:700;white-space:nowrap">남은 '+won(bal)+'</div>'
         : '<button class="payBtn" onclick="togglePaid(\''+s.id+'\',event)" title="'+(fks.length>1?'형제 함께 납부 창을 엽니다':'납부 창 — 전액 완납 또는 일부 입금')+'">○ 미납</button>')+
+        (bal<0?'<div class="small" style="color:var(--red);font-weight:700;white-space:nowrap" title="캠프비보다 더 냈습니다 — 납부 창에서 환불 안내·기록">환불 '+won(-bal)+'</div>':'')+
         (fks.length>1?'<div class="small" style="color:var(--blue);white-space:nowrap" title="같은 가정 형제 '+fks.length+'명">👪 '+(famB>0?'가정 남은 '+won(famB):'형제 '+fks.length+'명')+'</div>':'');
       h+='<td class="wk" style="text-align:right;font-weight:700">'+won(b.charge)+
          (s.chargeSet?'<div class="small" style="color:var(--amber)">지정</div>'
@@ -13859,7 +14229,8 @@ function buildChgMsg(newKids, oldKids){
     if(tmx) L.push("   ⏳ 임시 날짜 : "+tmx+" — 일정이 확정되면 알려 주세요");
     /* [4482] 기준 일수를 새로 채우면 처음 등록한 날까지 할인 */
     var mn=minDaysOf(x), dsx=Number(x.disc)||0, xb=billDaysOf(x), ob=billDaysOf(o);
-    if(dsx>0 && ob<mn && xb>=mn) L.push("   ※ "+mn+"일 이상이 되어 처음 등록하신 날까지 모두 "+Math.round(dsx*100)+"% 할인으로 다시 계산했습니다.");
+    if(dsx>0 && ob<mn && xb>=mn && !o.discForce && !x.discForce) L.push("   ※ "+mn+"일 이상이 되어 처음 등록하신 날까지 모두 "+Math.round(dsx*100)+"% 할인으로 다시 계산했습니다.");
+    else if(dsx>0 && ob>=mn && xb<mn && !x.discForce) L.push("   ※ 참석일이 "+mn+"일 미만이 되어 규정에 따라 할인("+Math.round(dsx*100)+"%)이 빠진 금액입니다.");   /* [4492] */
   });
   var busKeep=newKids.some(function(x,i){ var o=oldKids[i]||{}; return x.bus && o.bus && busFeeOf(x)===busFeeOf(o) && billDaysOf(x)!==billDaysOf(o); });
   L.push(""); L.push("< 캠프비 >");
@@ -13872,7 +14243,7 @@ function buildChgMsg(newKids, oldKids){
   if(paid>0){
     var diff=newTot-paid;
     if(diff>0){ L.push("추가로 입금하실 금액 : "+won(diff)); L.push(""); L.push(acct); }
-    else if(diff<0){ L.push("환불해 드릴 금액 : "+won(-diff)); L.push(""); L.push("※ 환불받으실 계좌를 캠프 카카오톡으로 알려 주세요."); }
+    else if(diff<0){ L.push("환불해 드릴 금액 : "+won(-diff)); L.push(""); L.push("환불은 계좌이체로 보내 드립니다."); L.push("※ 환불받으실 계좌(은행 · 계좌번호 · 예금주)를"); L.push("   캠프 카카오톡으로 알려 주세요."); L.push("   확인하는 대로 바로 보내 드리겠습니다."); }
     else L.push("추가 입금이나 환불은 없습니다.");
   } else {
     L.push("입금하실 금액 : "+won(newTot)); L.push(""); L.push(acct);
