@@ -1044,7 +1044,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261207.4494";   /* 4494: 차량 — 노선 미배정 캠프생이 있으면 안내 칸이 화면 맨 위에 고정(차량 운행표에서 아래로 내려도 «⚠ 노선 미배정 N명»이 계속 보임 · 동선 도우미 오른쪽 «🚸 미배정» 줄도 위에 고정, 이름이 많으면 그 칸 안에서만 스크롤) · 미배정이 없으면 예전처럼 고정 안 함
+var APP_VER = "v20261207.4495";   /* 4495: ① 식사·레크레이션 제외 신청 — 패키지 «영어+체육 (식사·레크 제외)»(저장값 program 그대로, 이름만 쉽게) · 신청 수정 창에도 패키지 고르기 · 식사 인원(식단표·급식 달력·식사 기록)에서 식사 안 하는 학생 뺌(출석률 통계의 배치 연인원은 그대로) · 이름 옆 «🍽✕» 표시 · 등록·나누어 결제 안내 문구에 «영어 + 체육 수업료 — 식사·레크레이션 제외» ② 등원·하원 차량 기간 따로(예: 등원 2월부터, 하원 1월부터) — 학적부·신청 수정 창 «탑승 기간» 등원/하원 시작~끝(비우면 캠프 전체, 새 칸 busGoFrom·busGoTo·busBackFrom·busBackTo) · 기간 밖 날은 그 방향 차량표 칸 «기간외»·인원·휴대폰 차량·엑셀·카톡 공지에서 뺌 · 차량표 이름 옆 기간 표시 · 차량비는 그대로(왕복) · 지난 캠프는 모두 풀패키지·기간 없음이라 바뀌는 것 없음
+   4494: 차량 — 노선 미배정 캠프생이 있으면 안내 칸이 화면 맨 위에 고정(차량 운행표에서 아래로 내려도 «⚠ 노선 미배정 N명»이 계속 보임 · 동선 도우미 오른쪽 «🚸 미배정» 줄도 위에 고정, 이름이 많으면 그 칸 안에서만 스크롤) · 미배정이 없으면 예전처럼 고정 안 함
    4493: 환불 예정·환불 완료 — 캠프비보다 더 낸 금액(낸 금액 − 최종 청구)을 «환불 예정»으로 계산해 등록생 표 납부 칸에 «환불 N원 ☐ 환불함» 체크(체크하면 납부 기록에 −N «환불 완료»(refund:1), 다시 누르면 취소 — «✓ 환불 완료 N (날짜)»), 위 합계를 최종 청구·실제 납부(환불 뺀 금액)·미수(덜 낸 학생만)·환불 예정·환불 완료로 나눔(예전엔 더 낸 돈이 다른 학생 미수를 깎아 보였음), 정산 탭 수입 표에도 실제 납부(환불 반영)·미납·환불 예정·환불 완료 줄 · 납부 창 [💸 환불 보냄 기록]도 같은 표시 · 학적부에서 일정을 줄여 저장해 환불이 생기면 알림. 
    4492: 환불·추가 내역 창에 «📅 일정 변경» 탭(처음 열림) — 달력에서 날짜를 빼고(빨강)·더하면(초록)(기간 빼기·더하기) 바뀐 일수로 캠프비 다시 계산, 낸 금액과 비교해 환불/추가 입금 안내 문구(환불 계좌 알려 달라는 말 포함) · 기준일 미만이 되면 할인 빠짐, 기준일을 새로 채우면 처음 등록한 날까지 할인(할인율 «없음»이면 도장 재원생·직전 캠프·형제 기준으로 대상 확인해 체크 적용), 특별 할인은 그 할인율 그대로 · 저장하면 출석부 배치·등록 일수·내역 한 줄(청구 기준 일수는 그대로) — 내역 ↩︎로 날짜·일수·할인까지 되돌림 · 납부 창: 더 낸 금액 «환불 N» 표시·[💸 환불 보냄 기록]·[📋 환불 안내 복사] · 등록생 표 납부 칸에 «환불 N» · 출석부 상단 한 줄이 오후 2시 이후(«🌙 다음 캠프일 기준» 배지)에 두 줄로 밀리던 것 — 검색칸 기본 폭 줄임 · 학적부 일정 변경 안내: 특별 할인 학생에게 «할인 다시 계산» 문장 빼고, 기준일 미만이 되면 «할인이 빠진 금액» 설명, 환불 계좌 문구 보강. 
    4491: 신청 «포기»(접수·숨긴 목록에서 빠지고 «포기한 신청»에서 되돌리기, st:"drop") · 출석부 «✓ 배치 확인» 안내는 «확인» 체크하면 숨김(인원·일수·배치 바뀌면 다시, 이 기기만) · 출석부 상단(검색·일일 출석부·인쇄)을 한 줄로 · 남은 일수 달력을 머리 띠 캠프 이름 배지 오른쪽으로 · A·B반 표 상자 높이 제한 없앰(안쪽 세로 스크롤 없음) · 반 정원 20명 표시(초과 빨강). 
@@ -1179,7 +1180,7 @@ function busFeeOf(s){
 
 var PKG = {
   full:    { label:"풀패키지 (영어+체육+레크+점심)",   parts:["eng","pe","rec"], meal:true  },
-  program: { label:"프로그램 (영어+체육)",             parts:["eng","pe"],       meal:false },
+  program: { label:"영어+체육 (식사·레크 제외)",       parts:["eng","pe"],       meal:false },   /* [4495] 이름만 쉽게 — 저장값 program 그대로 */
   single:  { label:"단과+점심 (체육or영어+레크+점심)", parts:["eng","rec"],      meal:true  },
   only:    { label:"단과만 (체육 or 영어)",            parts:["eng"],            meal:false }
 };
@@ -1198,6 +1199,45 @@ var BUS = [
   ["one","편도 (등원 또는 하원만) — 차량비 절반"]
 ];
 /* [4481] 편도 = 차량비 절반 · 형제 할인 없음 (2026-12-01 관장님). 저장값 "one" — 지난 캠프엔 이 값이 없어 금액이 그대로 */
+/* [4495] 식사 안 하는 패키지(영어+체육·단과만) — 식사 인원에서 빼고 이름 옆에 표시 */
+function mealEats(s){ var p=PKG[s&&s.pkg]; return !p || !!p.meal; }
+function pkgNoRec(s){ var p=PKG[s&&s.pkg]; return !!p && p.parts.indexOf("rec")<0; }
+function mealOffIcon(s){ return mealEats(s) ? "" : ' <span title="식사'+(pkgNoRec(s)?'·레크레이션':'')+' 제외 신청 — 점심을 먹지 않습니다" style="color:#B0452A;font-size:10.5px;font-weight:800;white-space:nowrap">🍽✕</span>'; }
+/* 안내 문구의 캠프비 구성 — 풀패키지·단과+점심은 예전 문구 그대로 */
+function pkgCompTxt(s){
+  var p=PKG[s&&s.pkg];
+  if(!p || (p.meal && p.parts.indexOf("rec")>=0)) return "수업료 + 식비 + 레크레이션";
+  var ex=[]; if(!p.meal) ex.push("식사"); if(p.parts.indexOf("rec")<0) ex.push("레크레이션");
+  var inc = (s.pkg==="program") ? "영어 + 체육 수업료" : "체육 또는 영어 수업료"+(p.meal?" + 식비":"");
+  return inc+(ex.length?" — "+ex.join("·")+" 제외":"");
+}
+/* [4495] 등원·하원 차량 기간 따로 — 비우면 캠프 전체. 차량비는 그대로(왕복 금액) */
+function busPeriodOf(s,dir){ s=s||{}; return dir==="하원" ? {from:s.busBackFrom||"", to:s.busBackTo||""} : {from:s.busGoFrom||"", to:s.busGoTo||""}; }
+function busPeriodOn(s,dir,d){ if(!s || !dir || !d) return true; var p=busPeriodOf(s,dir); if(p.from && d<p.from) return false; if(p.to && d>p.to) return false; return true; }
+function busMD(d){ var m=String(d||"").match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? Number(m[1])+"/"+Number(m[2]) : ""; }
+function busPeriodTag(s,dir){ var p=busPeriodOf(s,dir); if(!p.from && !p.to) return ""; return (p.from?busMD(p.from):"처음")+"~"+(p.to?busMD(p.to):""); }
+function busPeriodTxt(s){ return ["등원","하원"].map(function(dv){ var t=busPeriodTag(s,dv); return t? dv+" "+t : ""; }).filter(Boolean).join(" · "); }
+/* 입력 칸 → 학생 자료 (빈 칸은 지움, 시작>끝이면 바꿔 넣음) */
+function busPeriodPut(o, gf, gt, bf, bt){
+  var put=function(kf,kt,a,b){ a=a||""; b=b||""; if(a && b && a>b){ var x=a; a=b; b=x; }
+    if(a) o[kf]=a; else delete o[kf]; if(b) o[kt]=b; else delete o[kt]; };
+  put("busGoFrom","busGoTo",gf,gt); put("busBackFrom","busBackTo",bf,bt);
+  if(!o.bus){ delete o.busGoFrom; delete o.busGoTo; delete o.busBackFrom; delete o.busBackTo; }
+}
+function busPeriodInputs(o, pre){
+  var C=CAMP.set||{}, mn=C.start||"", mx=C.end||"";
+  var din=function(id,v){ return '<input class="input" type="date" id="'+id+'" value="'+esc(v||"")+'"'+(mn?' min="'+mn+'"':'')+(mx?' max="'+mx+'"':'')+' style="margin:0;width:142px;padding:4px 6px;font-size:12.5px">'; };
+  var row=function(dv,kf,kt,col){ var p=busPeriodOf(o,dv);
+    return '<span style="display:inline-flex;gap:5px;align-items:center;white-space:nowrap"><b style="color:'+col+'">'+(dv==="등원"?"🚌 등원":"🏠 하원")+'</b>'+din(pre+kf,p.from)+'~'+din(pre+kt,p.to)+'</span>'; };
+  return '<div class="small" id="'+pre+'perBox" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;line-height:1.6">'+
+    '<b>탑승 기간</b><span style="color:var(--sub)">등원·하원 시작이 다를 때만 (비우면 캠프 전체 · 차량비는 그대로)</span>'+
+    row("등원","gF","gT","var(--blue)")+row("하원","bF","bT","var(--green)")+'</div>';
+}
+function busPeriodRead(o, pre){
+  var g=function(id){ var el=document.getElementById(pre+id); return el? el.value : undefined; };
+  if(g("gF")===undefined) return;
+  busPeriodPut(o, g("gF"), g("gT"), g("bF"), g("bT"));
+}
 function busIsOne(s){ return !!(s && s.bus==="one"); }
 function busHalfOn(s){ return !!(s && s.bus && s.bus!=="one" && s.busHalf); }
 function busKindTxt(s){ return !s||!s.bus ? "" : (s.bus==="one" ? "편도" : "왕복"); }
@@ -2764,7 +2804,7 @@ function buildRegMsg(code, kidsOverride){
   /* 형제가 모두 «같은 일수·같은 금액»이면 한 줄로 묶습니다 */
   var f0=feeParts(kids[0]), same=kids.every(function(s){
     var f=feeParts(s);
-    return (f.tuition+f.meal)===(f0.tuition+f0.meal) && billDaysOf(s)===billDaysOf(kids[0]) &&
+    return (f.tuition+f.meal)===(f0.tuition+f0.meal) && billDaysOf(s)===billDaysOf(kids[0]) && pkgCompTxt(s)===pkgCompTxt(kids[0]) &&
            (Number(s.disc)||0)===(Number(kids[0].disc)||0);
   });
 
@@ -2782,13 +2822,13 @@ function buildRegMsg(code, kidsOverride){
   L.push("< 캠프 비용 >  "+dayTxt);
   if(kids.length===1){
     var f1=feeParts(kids[0]);
-    L.push("● 캠프비 : "+won(f1.tuition+f1.meal)+"  (수업료 + 식비 + 레크레이션)");
+    L.push("● 캠프비 : "+won(f1.tuition+f1.meal)+"  ("+pkgCompTxt(kids[0])+")");   /* [4495] */
     var d1=discLabelOf(kids[0]);
     if(d1) L.push("   (수업료에서 "+d1+" 적용)");
     if(discForcedOf(kids[0])) L.push("   "+DISC_FORCE_TXT);   /* [4489] */
   } else if(same){
     var c0=f0.tuition+f0.meal;
-    L.push("● 캠프비 : "+won(c0)+" × "+kids.length+"명  (수업료 + 식비 + 레크레이션)");
+    L.push("● 캠프비 : "+won(c0)+" × "+kids.length+"명  ("+pkgCompTxt(kids[0])+")");
     var dl=discLabelOf(kids[0]);
     if(dl) L.push("   (수업료에서 "+dl+" 적용)");
     if(discForcedOf(kids[0])) L.push("   "+DISC_FORCE_TXT);
@@ -2796,10 +2836,10 @@ function buildRegMsg(code, kidsOverride){
     kids.forEach(function(x){
       var f=feeParts(x), dx=discLabelOf(x);
       L.push("● "+(x.name||"")+" ("+billDaysOf(x)+"일) : "+won(f.tuition+f.meal)+
-             (dx?"  ("+dx+" 적용)":""));
+             (dx?"  ("+dx+" 적용)":"")+(pkgCompTxt(x)!==pkgCompTxt({})?"  ("+pkgCompTxt(x)+")":""));
       if(f.forced) L.push("   "+DISC_FORCE_TXT);
     });
-    L.push("   * 수업료 + 식비 + 레크레이션");
+    if(kids.some(function(x){ return pkgCompTxt(x)===pkgCompTxt({}); })) L.push("   * 수업료 + 식비 + 레크레이션");
   }
   if(busSum>0){
     L.push("● 차량비 : "+won(busSum)+busFeeNoteOf(kids));
@@ -2883,11 +2923,11 @@ function buildSplitMsg(kids){
   L.push("");
   L.push("< 1. 수업료 > 성남사랑상품권 또는 결제선생");
   rows.forEach(function(r){
-    L.push("● "+(multi?(r.s.name||"")+" ":"수업료 ")+"("+r.days+"일) : "+won(r.tu)+(r.dl?"  ("+r.dl+" 적용)":""));
+    L.push("● "+(multi?(r.s.name||"")+" ":"수업료 ")+"("+r.days+"일) : "+won(r.tu)+(r.dl?"  ("+r.dl+" 적용)":"")+(multi&&pkgNoRec(r.s)?"  (영어 + 체육 — 레크레이션 제외)":""));
     if(r.cpn>0) L.push("   (쿠폰 "+won(r.cpn)+" 차감)");
     if(discForcedOf(r.s)) L.push("   "+DISC_FORCE_TXT);   /* [4489] */
   });
-  L.push("   * 영어 + 체육 + 레크레이션");
+  L.push(rows.some(function(r){ return !pkgNoRec(r.s); }) ? "   * 영어 + 체육 + 레크레이션" : "   * 영어 + 체육 (식사·레크레이션 제외)");   /* [4495] */
   if(multi){ L.push("--------------------------"); L.push("● 수업료 합계 : "+won(tu)); }
   L.push("※ 결제선생은 청구서를 카카오톡(문자)으로 보내 드립니다.");
   L.push("   청구서를 누르시면 바로 결제하실 수 있습니다.");
@@ -5907,7 +5947,7 @@ function vStu(){
     var _find=((s.name||"")+(s.school||"")+(s.phone||"")+(s.rlid||"")+(s.guardian||"")).replace(/\s/g,"").toLowerCase();
     h+='<tr'+(ri%2?' class="stripe"':'')+' data-find="'+esc(_find)+'" style="background:'+rowBg+'">'+
       '<td class="lft" data-sid="'+s.id+'" style="position:sticky;left:0;background:'+rowBg+';cursor:pointer;font-weight:700;z-index:1" onclick="openStu(\''+s.id+'\')">'+
-      esc(s.name)+busIcon(s)+(hist.length?' <span class="tag" style="background:var(--greenSoft);color:var(--green)">'+(hist.length+1)+'회</span>':'')+'</td>'+
+      esc(s.name)+busIcon(s)+mealOffIcon(s)+(hist.length?' <span class="tag" style="background:var(--greenSoft);color:var(--green)">'+(hist.length+1)+'회</span>':'')+'</td>'+
       '<td>'+esc(s.cls||"—")+'</td><td>'+esc((s.grade||"").replace("초등 ",""))+'</td>'+
       (H.sc?'':'<td>'+esc(s.school||"")+'</td>')+
       '<td>'+esc(s.gender||"")+'</td>'+
@@ -6217,7 +6257,7 @@ function renderStuModal(){
       '<select class="input" id="f_busDir">'+
         [["","방향 미정 (확인 필요)"],["등원","등원만 (아침에 차량)"],["하원","하원만 (오후에 차량)"]].map(function(o){
           return '<option value="'+o[0]+'"'+(busDirOf(f)===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join("")+'</select></div>'+
-  '</div></div>'+
+  '</div>'+busPeriodInputs(f,"f_")+'</div>'+   /* [4495] 등원·하원 탑승 기간 */
 
   /* ══ 영어도서관 · 메모 ══ */
   '<div class="recSec"><span class="st">영어도서관 · 메모</span>'+
@@ -6334,6 +6374,7 @@ function onBusChange(){
   });
   var hn=document.getElementById("bx_halfOne"); if(hn) hn.style.display = one?"":"none";
   var bd=document.getElementById("bx_dir"); if(bd) bd.style.display = one?"":"none";   /* [4487] 편도 방향 */
+  var bpx=document.getElementById("f_perBox"); if(bpx) bpx.style.opacity = on?1:.4;   /* [4495] */
   feePrev();
 }
 function formDraft(){
@@ -6467,6 +6508,7 @@ function saveStu(){
   if(document.getElementById("f_cpForce")){ if(document.getElementById("f_cpForce").checked) f.cpForce=true; else delete f.cpForce; }   /* [4485] */
   if(f.bus==="one" && document.getElementById("f_busDir")){ var bdv=document.getElementById("f_busDir").value; if(bdv) f.busDir=bdv; else delete f.busDir; }   /* [4487] */
   else if(f.bus!=="one") delete f.busDir;
+  busPeriodRead(f,"f_");   /* [4495] 등원·하원 탑승 기간 */
   f.vehicle=!!f.bus;   /* 차량 탭 연동용 */
   f.stop=g("f_stop"); f.time=g("f_time"); f.memo=g("f_memo");
   f.level=g("f_level"); f.rlid=g("f_rlid");
@@ -7299,7 +7341,7 @@ function attWarnHtml(){
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+
     noCls.map(function(s){
       return '<span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:5px 8px">'+
-        '<b style="font-size:13px">'+busIcon(s)+esc(s.name)+'</b>'+
+        '<b style="font-size:13px">'+busIcon(s)+mealOffIcon(s)+esc(s.name)+'</b>'+
         '<span class="small">'+esc(s.grade||"")+' · '+(Number(s.days)||0)+'일</span>'+
         '<button class="btn" style="padding:4px 10px;font-size:12px" onclick="setStuCls(\''+s.id+'\',\'A\')">A반</button>'+
         '<button class="btn" style="padding:4px 10px;font-size:12px" onclick="setStuCls(\''+s.id+'\',\'B\')">B반</button>'+
@@ -8078,7 +8120,7 @@ function clsSheet(c){
        '<td class="idc fx1" style="font-weight:700;color:'+accent+'">'+esc(s.cls||"")+'</td>'+
        '<td class="idc fx2">'+(s.no||"")+'</td>'+
        '<td class="idc lft nameCell" data-sid="'+s.id+'" style="cursor:pointer;font-weight:700" onclick="openPlan(\''+s.id+'\')">'+
-       esc(s.name)+busIcon(s)+
+       esc(s.name)+busIcon(s)+mealOffIcon(s)+
        (u>0?' <span class="tag" style="background:var(--amberSoft);color:var(--amber)" title="등록보다 '+u+'일 적게 배치됨">+'+u+'</span>':'')+
        (u<0?' <span class="tag" style="background:var(--redSoft);color:var(--red)" title="등록보다 '+(-u)+'일 많이 배치됨 — 환불 후 날짜를 빼지 않으셨는지 확인해 주세요">−'+(-u)+'</span>':'')+'</td>'+
        (slim?'':(A.a_bd?'':'<td class="idc small">'+esc((s.birth||"").slice(2))+'</td>')+
@@ -8212,7 +8254,7 @@ function clsMgRow(s){
            : (u<0 ? '<span style="color:var(--red);font-weight:700">'+pl+'/'+dy+'일 · 초과</span>'
                   : '<span style="color:var(--green);font-weight:700">'+pl+'/'+dy+'일 ✓</span>'));
   return '<tr'+(!cls?' style="background:var(--redSoft)"':'')+'>'+
-    '<td class="lft"><b>'+busIcon(s)+esc(s.name)+'</b> <span class="small">'+esc(s.grade||"")+'</span></td>'+
+    '<td class="lft"><b>'+busIcon(s)+mealOffIcon(s)+esc(s.name)+'</b> <span class="small">'+esc(s.grade||"")+'</span></td>'+
     '<td style="white-space:nowrap">'+btn("A","A반")+' '+btn("B","B반")+' '+btn("","해제")+'</td>'+
     '<td style="width:74px"><input class="input" type="number" style="padding:4px 6px;font-size:12px;text-align:center" '+
       'value="'+(s.no||"")+'" onblur="setStuNo(\''+s.id+'\',this.value);renderClsManage()" '+
@@ -8273,7 +8315,7 @@ function renderPlan(){
   if(!s) return;
   var ds=campDates(), u=unplaced(s), m=makeupCnt(s), today=campToday();
   var h='<div class="modalBg" onclick="if(event.target===this)closePlan()"><div class="modal">'+
-    '<h2>'+esc(s.name)+busIcon(s)+' <span class="small">'+esc(s.grade||"")+' · '+(s.cls||"미배치")+'반</span></h2>'+
+    '<h2>'+esc(s.name)+busIcon(s)+mealOffIcon(s)+' <span class="small">'+esc(s.grade||"")+' · '+(s.cls||"미배치")+'반</span></h2>'+
     '<div class="row" style="margin-bottom:12px">'+
     '<div class="card" style="margin:0;padding:11px;text-align:center"><div class="small">등록</div><b>'+s.days+'일</b></div>'+
     '<div class="card" style="margin:0;padding:11px;text-align:center"><div class="small">배치</div><b style="color:'+(u>0?'var(--amber)':'var(--ink)')+'">'+plannedCnt(s)+'일</b></div>'+
@@ -8511,8 +8553,9 @@ function dowOf(d){ return new Date(d+"T00:00:00").getDay(); }
 var DOW_KO = ["일","월","화","수","목","금","토"];
 /* 정류장의 '태우는 요일': st.days = [1,3,4] 처럼 요일번호 배열.
    비어 있으면(=지정 안 함) 모든 요일에 태우는 것으로 간주(기존 동작 유지). */
-function stopRunsOn(st, d){
+function stopRunsOn(st, d, dir){
   if(isHol(d)) return false;                     /* 휴일은 차량 운행 없음 (모든 집계·표시의 공통 관문) */
+  if(dir && st && st.sid && !busPeriodOn(stuById(st.sid), dir, d)) return false;   /* [4495] 등원·하원 탑승 기간 밖 */
   if(!st.days || !st.days.length) return true;   /* 요일 지정 없음 → 매일 */
   return st.days.indexOf(dowOf(d)) >= 0;
 }
@@ -8657,7 +8700,7 @@ function vBus(){
   var _goIds={}, _backIds={}, _absIds={};
   rts.forEach(function(rt){
     rt.stops.forEach(function(st){
-      if(!st.sid || !stopRunsOn(st,selDay)) return;
+      if(!st.sid || !stopRunsOn(st,selDay,rt.dir)) return;
       var s0=stuById(st.sid); if(!s0 || planOf(s0).indexOf(selDay)<0) return;
       if(attState(st.sid,selDay)===2) return;
       if(isBusSkip(st.sid,selDay,st)) return;
@@ -8665,7 +8708,7 @@ function vBus(){
     });
     /* 결석 때문에 빠진 사람 — 한 학생이 등원·하원 양쪽에 있어도 1명으로 셉니다 */
     rt.stops.forEach(function(st){
-      if(!st.sid || !stopRunsOn(st,selDay)) return;
+      if(!st.sid || !stopRunsOn(st,selDay,rt.dir)) return;
       var s=stuById(st.sid); if(!s || planOf(s).indexOf(selDay)<0) return;
       if(attState(st.sid,selDay)===2) _absIds[st.sid]=1;
     });
@@ -8763,7 +8806,7 @@ function vBus(){
       var sKey = stopKey(st);                 /* 정류장 고유 번호 — 중복 학생도 따로 체크됨 */
       var multi = st.sid && isMultiStop(st.sid, rt.dir);
       ds.forEach(function(d){
-        var runs = stu && stopRunsOn(st, d) && planOf(stu).indexOf(d)>=0;  /* 이 정류장이 그날 태우는 대상인가 */
+        var runs = stu && stopRunsOn(st, d, rt.dir) && planOf(stu).indexOf(d)>=0;  /* 이 정류장이 그날 태우는 대상인가 */
         var aState = st.sid ? attState(st.sid, d) : 0;   /* 출결: 1출석 2결석 0미체크 */
         var skip = st.sid && isBusSkip(st.sid, d, st);   /* 이 정류장 기준 차량 제외 */
         var bn = busNoteOf(sKey+"|"+(st.sid||""), d);    /* 이 칸의 메모 */
@@ -8776,6 +8819,8 @@ function vBus(){
           cls='cNoRun'; inner='<span title="이 코스는 이 요일에 운행하지 않습니다">/</span>';
         } else if(!comesToday){                    /* 아예 안 오는 날 (배치되지 않음) — 짙은 회색 */
           cls='cNoCamp'; inner='<span title="이 날은 캠프에 오지 않습니다">－</span>';
+        } else if(!busPeriodOn(stu, rt.dir, d)){   /* [4495] 이 방향 탑승 기간 밖 (예: 등원은 2월부터) */
+          cls='cOther'; inner='<span style="font-size:10px;letter-spacing:-.5px" title="'+rt.dir+' 차량 탑승 기간이 아닙니다 ('+esc(busPeriodTag(stu,rt.dir))+')">기간외</span>';
         } else if(!runs){                   /* 캠프는 오지만 이 정류장은 그날 해당 없음 */
           cls='cOther'; inner='<span title="캠프에는 오지만 이 정류장에서는 안 탑니다">·</span>';
         } else if(aState===2){              /* 출석부에서 결석 → 원래 타는 날이지만 안 탐 */
@@ -8809,7 +8854,8 @@ function vBus(){
              'title="이 학생의 모든 배치일을 이 정류장으로 지정합니다">전체 날짜에 적용</button>':'')+'</td>'+
          '<td class="lft"'+(st.sid?' data-sid="'+st.sid+'"':'')+' style="position:sticky;left:0;background:#fff;font-weight:700;z-index:1">'+esc(st.name)+
          (dupN>1?'<span class="dupBadge" title="요일별로 위치가 다른 학생 (여러 정류장에 표시됨)">중복</span>':'')+
-         (stu?'':' <span class="small" style="color:var(--red)">(미연결)</span>')+'</td>'+
+         (stu?'':' <span class="small" style="color:var(--red)">(미연결)</span>')+
+         (stu&&busPeriodTag(stu,rt.dir)?' <span class="tag" style="background:var(--amberSoft);color:#8A5A00;font-size:10.5px" title="'+rt.dir+' 차량 탑승 기간">'+rt.dir+' '+esc(busPeriodTag(stu,rt.dir))+'</span>':'')+'</td>'+   /* [4495] */
          '<td>'+esc(st.grade||"")+'</td>'+cells+
          '<td class="hdrSum" style="font-weight:800">'+cnt+
            (absN?'<div class="small" style="color:var(--red);font-weight:700;font-size:9.5px;line-height:1.2">결석 '+absN+'</div>':'')+'</td>'+
@@ -8821,7 +8867,7 @@ function vBus(){
       /* 일별 합계 — 한 학생이 여러 정류장에 있어도 1명으로만 셉니다 */
       var _ride={}, _abs={};
       rt.stops.forEach(function(st){
-        if(!st.sid || !stopRunsOn(st,d)) return;
+        if(!st.sid || !stopRunsOn(st,d,rt.dir)) return;
         var s1=stuById(st.sid); if(!s1 || planOf(s1).indexOf(d)<0) return;
         if(attState(st.sid,d)===2){ _abs[st.sid]=1; return; }
         if(isBusSkip(st.sid,d,st)) return;
@@ -10096,6 +10142,7 @@ function bpRidersOn(o,date){
   return o.riders.filter(function(sid){
     var st=bpStuOf(sid); if(!st) return false;
     if(planOf(st).indexOf(date)<0) return false;
+    if(!busPeriodOn(st, bpDir(), date)) return false;   /* [4495] 탑승 기간 밖 */
     if(attState(sid,date)===2) return false;
     return true;
   });
@@ -11060,7 +11107,7 @@ function mBus(){
   var _mg={}, _mb={};
   rts.forEach(function(rt){
     rt.stops.forEach(function(st){
-      if(!st.sid || !stopRunsOn(st,d)) return;
+      if(!st.sid || !stopRunsOn(st,d,rt.dir)) return;
       var s0=stuById(st.sid); if(!s0 || planOf(s0).indexOf(d)<0) return;
       if(attState(st.sid,d)===2) return;
       if(isBusSkip(st.sid,d,st)) return;
@@ -11093,7 +11140,7 @@ function mBus(){
     /* 그날 타는 사람만, 시간순 */
     var riders=sortedStops(rt).filter(function(o){
       var st=o.st;
-      if(!st.sid || !st.name || !stopRunsOn(st,d)) return false;
+      if(!st.sid || !st.name || !stopRunsOn(st,d,rt.dir)) return false;
       var s=stuById(st.sid); if(!s||planOf(s).indexOf(d)<0) return false;
       /* 타는 곳이 여러 군데인 학생은 «그날 고른 정류장»에서만 보여 드립니다.
          이 검사가 빠져 있어 모바일에서만 여러 정류장에 중복으로 떴습니다
@@ -11306,7 +11353,7 @@ function routeRideCount(rt, d){
   /* 같은 학생이 여러 정류장에 있어도 1명으로만 셉니다 */
   var ids={};
   rt.stops.forEach(function(st){
-    if(!st.sid || !stopRunsOn(st,d)) return;
+    if(!st.sid || !stopRunsOn(st,d,rt.dir)) return;
     var s=stuById(st.sid); if(!s || planOf(s).indexOf(d)<0) return;
     if(attState(st.sid,d)===2) return;          /* 결석 */
     if(isBusSkip(st.sid,d,st)) return;          /* 차량 제외 (정류장별) */
@@ -11669,6 +11716,9 @@ function mealPeople(){ var t=0; campDates().forEach(function(d){ if(isHol(d)) re
 /* 그날 배치된(오기로 한) 총 인원 — 식사 인원은 이 값을 자동 사용. 휴일은 0명 */
 function planCntAll(d){ if(isHol(d)) return 0; return CAMP.students.filter(function(s){ return planOf(s).indexOf(d)>=0; }).length; }
 function planPeopleAll(){ var t=0; campDates().forEach(function(d){ t+=planCntAll(d); }); return t; }
+/* [4495] 식사 인원 — 식사 안 하는 패키지는 뺌 (출석률 통계는 planCntAll 그대로) */
+function mealCntAll(d){ if(isHol(d)) return 0; return CAMP.students.filter(function(s){ return mealEats(s) && planOf(s).indexOf(d)>=0; }).length; }
+function mealPeopleAll(){ var t=0; campDates().forEach(function(d){ t+=mealCntAll(d); }); return t; }
 function campMealTotal(c,d){
   var m=c.meals[d]; if(!m) return 0;
   if(m.cost!==undefined && m.cost!=="" && m.cost!==null) return Number(m.cost)||0;
@@ -11725,7 +11775,7 @@ function mealCalendar(){
       }
       h+='<div class="mcalCell'+(d===today?' today':'')+((d===UI.date&&!UI.mealClosed)?' sel':'')+'" onclick="mealEdit(\''+d+'\')" title="누르면 이 날짜 주문 편집">'+
          '<div class="mcalDate">'+head+
-         (planCntAll(d)?'<span class="mcalCnt">'+planCntAll(d)+'명</span>':'')+'</div>'+body+'</div>';
+         (mealCntAll(d)?'<span class="mcalCnt">'+mealCntAll(d)+'명</span>':'')+'</div>'+body+'</div>';
     });
     h+='</div>';
   });
@@ -11742,7 +11792,7 @@ function mealReportData(C){
   var rows=[], use={}, cmts=[], kcSum=0, kcN=0, cost=0, ppl=0, days=0, sp=0;
   ds.forEach(function(d){
     var m=(C.meals||{})[d]; if(!m) m={};
-    var pplD=Number(m.people)||((C.students||[]).filter(function(x){ return (x.plan||[]).indexOf(d)>=0; }).length);
+    var pplD=Number(m.people)||((C.students||[]).filter(function(x){ return mealEats(x) && (x.plan||[]).indexOf(d)>=0; }).length);   /* [4495] 식사 제외 학생 뺌 */
     var items=[], kc=0, unk=0;
     if(m.special){ sp++; }
     else SLOTS.forEach(function(sl){
@@ -11997,6 +12047,7 @@ function vMeal(){
     '<span class="small">왼쪽 표의 <b>편집</b> 버튼이나 급식표 칸을 누르면 오른쪽 편집창이 그 날짜로 바뀝니다 · '+
       '<b>편집 중</b> 버튼을 다시 누르면 편집이 끝납니다</span>'+
     '<span class="small">캠프 '+campOpDays().length+'일 · 배치 연인원 <b>'+people+'명</b>'+
+    (mealPeopleAll()!==people?' · 식사 연인원 <b>'+mealPeopleAll()+'명</b> <span title="식사 제외 신청 학생은 식사 인원에서 뺐습니다">(식사 제외 '+CAMP.students.filter(function(x){ return !mealEats(x); }).length+'명)</span>':'')+
     (canSeeMealCost()?' · 식비 누계 <b style="color:var(--red)">'+won(total)+'</b>':'')+'</span>'+
     '<button class="btn line" style="margin-left:auto;padding:7px 12px;font-size:12.5px" onclick="openMealReport()" '+
       'title="인원·급식표·코멘트를 정리해 봅니다 (지난 캠프도 볼 수 있습니다)">📋 식사 기록</button></div>';
@@ -12035,7 +12086,7 @@ function vMeal(){
     } else {
       h+=SLOTS.map(function(sl){ return '<td class="lft">'+cell(sl.key)+'</td>'; }).join("");
     }
-    h+='<td style="font-weight:700">'+(planCntAll(d)||"")+'</td>'+
+    h+='<td style="font-weight:700">'+(mealCntAll(d)||"")+'</td>'+
        (canSeeMealCost()?'<td style="text-align:right;font-weight:700">'+(mealTotal(d)?won(mealTotal(d)):"")+'</td>':'')+
        '<td class="lft small" style="max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(m.note||"")+'">'+esc(m.note||"")+'</td>'+
        '<td class="lft small" style="max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer'+
@@ -12044,7 +12095,7 @@ function vMeal(){
        '<td><button class="btn line'+(isSel?' btnEditing':'')+'" style="padding:4px 9px;font-size:11px;white-space:nowrap" onclick="mealEdit(\''+d+'\')">'+(isSel?'✎ 편집 중':'편집')+'</button></td></tr>';
   });
   h+='<tr><td class="lft" style="font-weight:800;background:#FBFAF7">합계</td><td colspan="'+SLOTS.length+'" style="background:#FBFAF7"></td>'+
-     '<td style="font-weight:800;background:#FBFAF7">'+people+'</td>'+
+     '<td style="font-weight:800;background:#FBFAF7">'+mealPeopleAll()+'</td>'+
      (canSeeMealCost()?'<td style="text-align:right;font-weight:800;color:var(--red);background:#FBFAF7">'+won(total)+'</td>':'')+
      '<td colspan="3" style="background:#FBFAF7"></td></tr>';
   h+='</tbody></table></div></div>';
@@ -12559,7 +12610,7 @@ function exportCSV(){
       if(!st.name){ R.push([st.t,st.place]); return; }
       var dl=daysLabel(st);
       var marks=ds.map(function(d){
-        if(!(st.sid && stopRunsOn(st,d))) return "";        /* 태우는 요일 아님 */
+        if(!(st.sid && stopRunsOn(st,d,rt.dir))) return "";        /* 태우는 요일·탑승 기간 아님 */
         var a=attState(st.sid,d);
         if(a===2) return "결";                               /* 결석 */
         if(isBusSkip(st.sid,d)) return "제외";               /* 차량 제외 */
@@ -12570,7 +12621,7 @@ function exportCSV(){
     });
     R.push(["","","","탑승인원"].concat(ds.map(function(d){
       return rt.stops.filter(function(st){
-        return st.sid && stopRunsOn(st,d) && attState(st.sid,d)===1 && !isBusSkip(st.sid,d); }).length; })));
+        return st.sid && stopRunsOn(st,d,rt.dir) && attState(st.sid,d)===1 && !isBusSkip(st.sid,d); }).length; })));
     R.push([]);
   });
   R.push([]); R.push(["[식단표 · 식비]"]);
@@ -13913,7 +13964,8 @@ function applyDroppedOf(list){
 function applyEff(o){
   var s={}, k=applyKeyOf(o.d), m=APPLYM()[k]||{}, ed=m.ed||{};
   Object.keys(o.d).forEach(function(x){ s[x]=o.d[x]; });
-  ["days","disc","discLabel","bus","busHalf","level","plan","planTmp","cpForce","busDir","discForce"].forEach(function(x){ if(ed[x]!==undefined) s[x]=ed[x]; });
+  ["days","disc","discLabel","bus","busHalf","level","plan","planTmp","cpForce","busDir","discForce","pkg","busGoFrom","busGoTo","busBackFrom","busBackTo"].forEach(function(x){ if(ed[x]!==undefined) s[x]=ed[x]; });
+  ["busGoFrom","busGoTo","busBackFrom","busBackTo"].forEach(function(x){ if(!s[x] || !s.bus) delete s[x]; });   /* [4495] */
   if(s.discForce===false) delete s.discForce;
   if(s.busDir==="" || s.bus!=="one") delete s.busDir;   /* [4487] */
   /* 빈 레벨이 저장돼 있어도 지난 캠프·신청서의 레벨을 지우지 않습니다 */
@@ -14072,6 +14124,8 @@ function applyEdit(fi,ki){
   (s.lvCarried?'<div class="small" style="color:var(--green);line-height:1.6;margin-bottom:4px">지난 캠프 레벨을 이어받았습니다</div>':'')+
   (k.o.lvRaw&&k.o.lvRaw!==s.level?'<div class="small" style="color:var(--sub);line-height:1.6;margin-bottom:4px">신청서 : '+esc(k.o.lvRaw)+'</div>':'')+
   '<input class="input" id="ap_level" value="'+esc(s.level||"")+'">'+
+  '<div class="label" style="margin-top:10px">패키지 <span style="font-weight:400;color:var(--sub)">— 식사·레크레이션을 빼고 신청하면 «영어+체육 (식사·레크 제외)»</span></div>'+   /* [4495] */
+  '<select class="input" id="ap_pkg">'+Object.keys(PKG).map(function(k){ return '<option value="'+k+'"'+((s.pkg||"full")===k?' selected':'')+'>'+esc(PKG[k].label)+'</option>'; }).join("")+'</select>'+
   '<div class="label" style="margin-top:10px">할인</div><select class="input" id="ap_disc">'+opts+'</select>'+
   discForceHtml(s,"ap_dforce")+
   '<label class="small" style="display:flex;gap:7px;align-items:center;margin-top:11px"><input type="checkbox" id="ap_bus"'+(s.bus?' checked':'')+'> 차량 이용</label>'+
@@ -14080,6 +14134,7 @@ function applyEdit(fi,ki){
     [["등원","등원만"],["하원","하원만"],["","미정"]].map(function(o){
       return '<label style="display:flex;gap:4px;align-items:center"><input type="radio" name="ap_dir" value="'+o[0]+'"'+(busDirOf(s)===o[0]?' checked':'')+'> '+o[1]+'</label>'; }).join("")+'</div>'+
   '<label class="small" style="display:flex;gap:7px;align-items:center;margin-top:6px"><input type="checkbox" id="ap_half"'+(busHalfOn(s)?' checked':'')+'> 차량비 형제 할인 '+busHalfPct()+'% <span style="color:var(--sub)">(왕복만)</span></label>'+
+  busPeriodInputs(s,"ap_")+   /* [4495] 등원·하원 탑승 기간 */
   cpForceHtml(s,"ap_cpf")+
   '<div class="row" style="margin-top:13px"><button class="btn full" onclick="applyEditSave()">저장</button>'+
   '<button class="btn line full" onclick="closeModal()">취소</button></div></div></div>';
@@ -14110,6 +14165,9 @@ function applyEditSave(){
   var m=applyMarkOf(UI.applyEditKey);
   var lvIn=document.getElementById("ap_level").value.trim(), lvWas=(m.ed&&m.ed.level!==undefined)?m.ed.level:undefined;
   m.ed={ days:days, disc:dx[0], discLabel:dx[1], bus:bus?(one?"one":"b1"):"", busHalf:bus&&!one&&half };   /* [4481] 편도 */
+  var pkEl=document.getElementById("ap_pkg"); if(pkEl && PKG[pkEl.value]) m.ed.pkg=pkEl.value;   /* [4495] 패키지 */
+  var bp={bus:m.ed.bus}; busPeriodRead(bp,"ap_");   /* [4495] 탑승 기간 — 빈 칸도 «없음»으로 저장해 신청서 값보다 앞섬 */
+  ["busGoFrom","busGoTo","busBackFrom","busBackTo"].forEach(function(x){ m.ed[x]=bp[x]||""; });
   var dirEl=document.querySelector('input[name="ap_dir"]:checked'); m.ed.busDir=(bus&&one&&dirEl)?dirEl.value:"";   /* [4487] 편도 방향 */
   var cpEl=document.getElementById("ap_cpf"); if(cpEl) m.ed.cpForce=!!cpEl.checked;   /* [4485] 쿠폰 직접 적용 */
   var dfEl=document.getElementById("ap_dforce"); if(dfEl) m.ed.discForce=!!dfEl.checked;   /* [4489] 특별 할인 */
