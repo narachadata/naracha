@@ -132,6 +132,14 @@
                border-radius:7px; padding:1px 7px; font-size:11px; font-weight:700; color:var(--ink);
                box-shadow:0 1px 3px rgba(20,30,60,.18); }
   .bpPinLbl b { color:var(--blue); }
+  /* 4496: 검색한 위치 = 분홍 큰 핀 + 이름표(고른 후보는 더 크게·물결) */
+  .bpSrchPin { position:relative; width:34px; height:46px; cursor:pointer; filter:drop-shadow(0 2px 4px rgba(20,30,60,.45)); }
+  .bpSrchPin .bpSrchLbl { position:absolute; left:36px; top:4px; white-space:nowrap; max-width:190px; overflow:hidden; text-overflow:ellipsis;
+               background:#E0218A; color:#fff; border:2px solid #fff; border-radius:8px; padding:1px 8px; font-size:12px; font-weight:800; }
+  .bpSrchPin.sel { transform:scale(1.18); transform-origin:50% 100%; }
+  .bpSrchPin.sel::before { content:""; position:absolute; left:3px; bottom:-14px; width:28px; height:28px; border-radius:99px;
+               background:rgba(224,33,138,.35); animation:bpSrchPing 1.4s ease-out infinite; pointer-events:none; }
+  @keyframes bpSrchPing { 0%{ transform:scale(.3); opacity:1; } 100%{ transform:scale(2.2); opacity:0; } }
   .bpCandPin { display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:99px;
                background:#6B6355; color:#fff; font-size:12px; font-weight:800; border:2px solid #fff;
                box-shadow:0 1px 4px rgba(20,30,60,.35); cursor:pointer; }
@@ -1044,7 +1052,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261207.4495";   /* 4495: ① 식사·레크레이션 제외 신청 — 패키지 «영어+체육 (식사·레크 제외)»(저장값 program 그대로, 이름만 쉽게) · 신청 수정 창에도 패키지 고르기 · 식사 인원(식단표·급식 달력·식사 기록)에서 식사 안 하는 학생 뺌(출석률 통계의 배치 연인원은 그대로) · 이름 옆 «🍽✕» 표시 · 등록·나누어 결제 안내 문구에 «영어 + 체육 수업료 — 식사·레크레이션 제외» ② 등원·하원 차량 기간 따로(예: 등원 2월부터, 하원 1월부터) — 학적부·신청 수정 창 «탑승 기간» 등원/하원 시작~끝(비우면 캠프 전체, 새 칸 busGoFrom·busGoTo·busBackFrom·busBackTo) · 기간 밖 날은 그 방향 차량표 칸 «기간외»·인원·휴대폰 차량·엑셀·카톡 공지에서 뺌 · 차량표 이름 옆 기간 표시 · 차량비는 그대로(왕복) · 지난 캠프는 모두 풀패키지·기간 없음이라 바뀌는 것 없음
+var APP_VER = "v20261207.4496";   /* 4496: 동선 도우미 검색 위치 표시 — 검색 결과를 분홍 큰 핀(A·B…)+이름표로 지도에 표시 · 고른 후보(첫 결과 또는 «지도 이동»)는 더 크게·물결로 강조, 목록 줄도 분홍 바탕 · 네이버 지도·보조 지도 모두
+   4495: ① 식사·레크레이션 제외 신청 — 패키지 «영어+체육 (식사·레크 제외)»(저장값 program 그대로, 이름만 쉽게) · 신청 수정 창에도 패키지 고르기 · 식사 인원(식단표·급식 달력·식사 기록)에서 식사 안 하는 학생 뺌(출석률 통계의 배치 연인원은 그대로) · 이름 옆 «🍽✕» 표시 · 등록·나누어 결제 안내 문구에 «영어 + 체육 수업료 — 식사·레크레이션 제외» ② 등원·하원 차량 기간 따로(예: 등원 2월부터, 하원 1월부터) — 학적부·신청 수정 창 «탑승 기간» 등원/하원 시작~끝(비우면 캠프 전체, 새 칸 busGoFrom·busGoTo·busBackFrom·busBackTo) · 기간 밖 날은 그 방향 차량표 칸 «기간외»·인원·휴대폰 차량·엑셀·카톡 공지에서 뺌 · 차량표 이름 옆 기간 표시 · 차량비는 그대로(왕복) · 지난 캠프는 모두 풀패키지·기간 없음이라 바뀌는 것 없음
    4494: 차량 — 노선 미배정 캠프생이 있으면 안내 칸이 화면 맨 위에 고정(차량 운행표에서 아래로 내려도 «⚠ 노선 미배정 N명»이 계속 보임 · 동선 도우미 오른쪽 «🚸 미배정» 줄도 위에 고정, 이름이 많으면 그 칸 안에서만 스크롤) · 미배정이 없으면 예전처럼 고정 안 함
    4493: 환불 예정·환불 완료 — 캠프비보다 더 낸 금액(낸 금액 − 최종 청구)을 «환불 예정»으로 계산해 등록생 표 납부 칸에 «환불 N원 ☐ 환불함» 체크(체크하면 납부 기록에 −N «환불 완료»(refund:1), 다시 누르면 취소 — «✓ 환불 완료 N (날짜)»), 위 합계를 최종 청구·실제 납부(환불 뺀 금액)·미수(덜 낸 학생만)·환불 예정·환불 완료로 나눔(예전엔 더 낸 돈이 다른 학생 미수를 깎아 보였음), 정산 탭 수입 표에도 실제 납부(환불 반영)·미납·환불 예정·환불 완료 줄 · 납부 창 [💸 환불 보냄 기록]도 같은 표시 · 학적부에서 일정을 줄여 저장해 환불이 생기면 알림. 
    4492: 환불·추가 내역 창에 «📅 일정 변경» 탭(처음 열림) — 달력에서 날짜를 빼고(빨강)·더하면(초록)(기간 빼기·더하기) 바뀐 일수로 캠프비 다시 계산, 낸 금액과 비교해 환불/추가 입금 안내 문구(환불 계좌 알려 달라는 말 포함) · 기준일 미만이 되면 할인 빠짐, 기준일을 새로 채우면 처음 등록한 날까지 할인(할인율 «없음»이면 도장 재원생·직전 캠프·형제 기준으로 대상 확인해 체크 적용), 특별 할인은 그 할인율 그대로 · 저장하면 출석부 배치·등록 일수·내역 한 줄(청구 기준 일수는 그대로) — 내역 ↩︎로 날짜·일수·할인까지 되돌림 · 납부 창: 더 낸 금액 «환불 N» 표시·[💸 환불 보냄 기록]·[📋 환불 안내 복사] · 등록생 표 납부 칸에 «환불 N» · 출석부 상단 한 줄이 오후 2시 이후(«🌙 다음 캠프일 기준» 배지)에 두 줄로 밀리던 것 — 검색칸 기본 폭 줄임 · 학적부 일정 변경 안내: 특별 할인 학생에게 «할인 다시 계산» 문장 빼고, 기준일 미만이 되면 «할인이 빠진 금액» 설명, 환불 계좌 문구 보강. 
@@ -10054,7 +10063,7 @@ function bpQKey(){
 function bpSearch(){
   var inp=document.getElementById("bpQ"); if(!inp) return;
   var q=bpNorm(inp.value); if(!q){ inp.focus(); return; }
-  UI.bp.search={ q:q, res:null };
+  UI.bp.search={ q:q, res:null, sel:0 };
   bpSearchBox();
   bpGeoQuery(q, function(res){
     if(!UI.bp.search || UI.bp.search.q!==q) return;
@@ -10071,6 +10080,7 @@ function bpSearchPick(i){
     if(nm){ bpSnap(); bpGeoByName(nm,r.lat,r.lng); showToast("📍 «"+nm+"» ← "+r.n); }
     bpSearchClose(); bpRe(); return;
   }
+  UI.bp.search.sel=i; bpSearchBox(); bpMapRefresh();   /* 4496: 고른 후보를 크게 표시 */
   bpPan(r.lat,r.lng);
 }
 function bpSearchAdd(i){
@@ -10096,8 +10106,9 @@ function bpSearchBox(){
     return;
   }
   box.innerHTML=s.res.map(function(r,i){
-    return '<div style="display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px dashed var(--line)">'+
-      '<span class="bpCandNo">'+String.fromCharCode(65+i)+'</span>'+
+    var on=(i===bpSrchSel());   /* 4496: 지도에서 크게 보이는 후보 = 목록에서도 표시 */
+    return '<div style="display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px dashed var(--line)'+(on?';background:#FDE7F2;border-radius:6px':'')+'">'+
+      '<span class="bpCandNo" style="background:'+BP_SRCH_COLOR+'">'+String.fromCharCode(65+i)+'</span>'+
       '<span class="small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>'+esc(r.n)+'</b> <span style="color:var(--sub)">'+r.src+'</span></span>'+
       '<button class="btn line" style="padding:3px 8px;font-size:11px" onclick="bpSearchPick('+i+')">'+(UI.bp.pick?'이 정류장 위치로':'지도 이동')+'</button>'+
       '<button class="btn" style="padding:3px 8px;font-size:11px" onclick="bpSearchAdd('+i+')">＋ 정류장</button></div>';
@@ -10532,6 +10543,18 @@ function bpPan(lat,lng){
     if(_bpMap){ _bpMap.setView([lat,lng], 16); }
   }catch(e){}
 }
+/* 4496: 검색한 위치 핀 — 분홍 큰 핀(끝점=정확한 위치)·후보 글자·이름표. 고른 후보(sel)는 크게+물결 */
+var BP_SRCH_COLOR="#E0218A";
+function bpSrchSel(){ var s=UI.bp && UI.bp.search; return s && s.sel!=null ? s.sel : 0; }
+function bpSrchPinHtml(r,i){
+  var sel=(i===bpSrchSel()), L=String.fromCharCode(65+i), nm=String(r.n||"").split(" · ")[0];
+  return '<div class="bpSrchPin'+(sel?' sel':'')+'" onclick="bpSearchPick('+i+')" title="'+esc(r.n)+' · 누르면 이 위치로">'+
+    '<svg width="34" height="46" viewBox="0 0 34 46" style="display:block;position:relative">'+
+      '<path d="M17 45C17 45 2.5 26 2.5 15a14.5 14.5 0 1 1 29 0c0 11-14.5 30-14.5 30z" fill="'+BP_SRCH_COLOR+'" stroke="#fff" stroke-width="2.5"/>'+
+      '<circle cx="17" cy="15" r="9.5" fill="#fff"/>'+
+      '<text x="17" y="19.5" text-anchor="middle" font-size="13" font-weight="900" fill="'+BP_SRCH_COLOR+'">'+L+'</text></svg>'+
+    '<span class="bpSrchLbl">🔎 '+esc(nm)+'</span></div>';
+}
 /* 핀 모양(끝점 = 정확한 위치) + 작은 이름 꼬리표 */
 function bpPinHtml(o,i,color){
   return '<div class="bpPinWrap" onclick="bpPinClick(\''+o.k+'\')" '+
@@ -10684,9 +10707,8 @@ function bpNvSync(P){
   _bpSearchMk.forEach(function(m){ try{m.setMap(null);}catch(e){} }); _bpSearchMk=[];
   if(UI.bp.search && UI.bp.search.res){
     UI.bp.search.res.forEach(function(r,i){
-      _bpSearchMk.push(new naver.maps.Marker({ map:_bpNMap, position:new naver.maps.LatLng(r.lat,r.lng), zIndex:900,
-        icon:{ content:'<span class="bpCandPin" onclick="bpSearchPick('+i+')">'+String.fromCharCode(65+i)+'</span>',
-               size:new naver.maps.Size(22,22), anchor:new naver.maps.Point(11,11) }}));
+      _bpSearchMk.push(new naver.maps.Marker({ map:_bpNMap, position:new naver.maps.LatLng(r.lat,r.lng), zIndex:(i===bpSrchSel()?1100:950),
+        icon:{ content:bpSrchPinHtml(r,i), size:new naver.maps.Size(34,46), anchor:new naver.maps.Point(17,45) }}));   /* 4496 */
     });
   }
   if(!_bpDojangMk){
@@ -10782,8 +10804,8 @@ function bpDrawMap(box){
     });
     if(UI.bp.search && UI.bp.search.res){
       UI.bp.search.res.forEach(function(r,i){
-        L.marker([r.lat,r.lng],{icon:L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],
-          html:'<span class="bpCandPin" onclick="bpSearchPick('+i+')">'+String.fromCharCode(65+i)+'</span>'})}).addTo(map);
+        L.marker([r.lat,r.lng],{zIndexOffset:(i===bpSrchSel()?1100:950), icon:L.divIcon({className:"",iconSize:[34,46],iconAnchor:[17,45],
+          html:bpSrchPinHtml(r,i)})}).addTo(map);   /* 4496 */
       });
     }
     L.marker([DOJANG.lat,DOJANG.lng],{icon:L.divIcon({className:"",iconSize:[0,0],iconAnchor:[0,0],
