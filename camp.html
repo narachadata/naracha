@@ -1054,7 +1054,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261208.4498";   /* 4498: 차량 정원 11명 · 그날만 다른 차 — 날짜별 노선 탑승 인원이 정원(busCap, 기본 11)을 넘으면 차량표 인원 칸 빨강·위에 «정원 넘는 날» 목록·노선 머리 «정원 초과»·동선 도우미 경고 · 인원 칸(또는 목록)을 누르면 그날 탑승자마다 «원래 차 / 다른 호차 / 따로 픽업·하원»을 그날만 지정(새 칸 CAMP.busMove[날짜][학생@방향], 차량 제외와 같은 방식) · 원래 차 칸 «→2호차/따로»·인원에서 빠짐, 옮겨 간 차엔 «그날만» 줄·인원 더함 · 휴대폰 차량·엑셀·카톡 공지(«이날만 다른 차» 줄)에도 반영 · 노선 구성·다른 날은 그대로
+var APP_VER = "v20261208.4499";   /* 4499: 탑승 장소 추천 — 동선 도우미 «🧭 탑승 장소 추천»: 미배정 학생의 신청 장소를 보고 ① 관장님이 만든 정류장(이름 같음·250m 안)이면 그 정류장(고치지 않음) ② 탑승 지점(정문·후문·앞·대로변)을 적었고 대로변(120m 안 버스 다니는 길)이면 바로 탑승 ③ 아파트 동·호수·건물이면 카카오 «○○ 정문/후문» 중 대로에 가까운 문, 없으면 «○○ 대로변 쪽» — 대로 판단은 오픈스트리트맵 버스정류장 위치(도장 7km, 기기에 30일 보관) · [넣기]/[모두 넣기·동선 추천]: 기존 정류장 순서는 그대로, 거리가 가장 덜 늘어나는 호차·자리에 끼움(정원 찬 호차 피함) · 노선 저장 전 초안
+   4498: 차량 정원 11명 · 그날만 다른 차 — 날짜별 노선 탑승 인원이 정원(busCap, 기본 11)을 넘으면 차량표 인원 칸 빨강·위에 «정원 넘는 날» 목록·노선 머리 «정원 초과»·동선 도우미 경고 · 인원 칸(또는 목록)을 누르면 그날 탑승자마다 «원래 차 / 다른 호차 / 따로 픽업·하원»을 그날만 지정(새 칸 CAMP.busMove[날짜][학생@방향], 차량 제외와 같은 방식) · 원래 차 칸 «→2호차/따로»·인원에서 빠짐, 옮겨 간 차엔 «그날만» 줄·인원 더함 · 휴대폰 차량·엑셀·카톡 공지(«이날만 다른 차» 줄)에도 반영 · 노선 구성·다른 날은 그대로
    4497: 지난 캠프 정류장 가져오기 = 같은 학생만 — 예전 «노선 통째 복사(이번에 없는 학생도 미연결로 들어옴)» 대신, 이번 차량 신청자 중 지난 캠프에도 같은 방향을 탄 같은 사람(samePerson)만 최근 2회 캠프 중 가장 최근 정류장·탑승 시간으로 동선 도우미에 넣음(같은 이름 정류장 → 100m 안 정류장 → 없으면 정류장 관리 등록 후 시간 맞는 호차에 시간 순서로) · 이미 배정한 학생은 그대로 · 차량표 [📋]는 등원/하원 골라 동선 도우미에서 가져오기 · 동선 도우미 위 [📋 지난 캠프 정류장] · 노선 저장 전까지 초안(되돌리기 가능) · 동선 도우미 «🔁 지난 캠프 차량 이력» 알림: 새로 배정할 학생마다 최근 2회 차량 이력·지난 정류장·이번 신청 장소 같음/비슷/다름 + [넣기](신청 장소만 있는 이력은 참고만)
    4496: 동선 도우미 검색 위치 표시 — 검색 결과를 분홍 큰 핀(A·B…)+이름표로 지도에 표시 · 고른 후보(첫 결과 또는 «지도 이동»)는 더 크게·물결로 강조, 목록 줄도 분홍 바탕 · 네이버 지도·보조 지도 모두
    4495: ① 식사·레크레이션 제외 신청 — 패키지 «영어+체육 (식사·레크 제외)»(저장값 program 그대로, 이름만 쉽게) · 신청 수정 창에도 패키지 고르기 · 식사 인원(식단표·급식 달력·식사 기록)에서 식사 안 하는 학생 뺌(출석률 통계의 배치 연인원은 그대로) · 이름 옆 «🍽✕» 표시 · 등록·나누어 결제 안내 문구에 «영어 + 체육 수업료 — 식사·레크레이션 제외» ② 등원·하원 차량 기간 따로(예: 등원 2월부터, 하원 1월부터) — 학적부·신청 수정 창 «탑승 기간» 등원/하원 시작~끝(비우면 캠프 전체, 새 칸 busGoFrom·busGoTo·busBackFrom·busBackTo) · 기간 밖 날은 그 방향 차량표 칸 «기간외»·인원·휴대폰 차량·엑셀·카톡 공지에서 뺌 · 차량표 이름 옆 기간 표시 · 차량비는 그대로(왕복) · 지난 캠프는 모두 풀패키지·기간 없음이라 바뀌는 것 없음
@@ -10414,6 +10415,7 @@ function bpRight(){
      '<div id="bpNameRes">'+bpNameResHtml()+'</div>'+
      '</div>';
   h+=bpPrevNoticeHtml();   /* 4497: 새로 배정할 학생의 지난 캠프(최근 2회) 차량 이력·장소 비교 */
+  h+=bpRecHtml();          /* 4499: 탑승 장소 추천(대로변 기준) */
   var riderChips=function(o){
     return o.riders.map(function(sid){ return bpChip(sid); }).join("");
   };
@@ -11739,6 +11741,214 @@ function bpPrevNoticeHtml(){
       '<span class="small" style="color:var(--sub)">새로 배정할 학생 중 '+(nB?'<b>'+nB+'명</b>이 전에 차량을 탔습니다':'전에 탄 학생은 없습니다')+(first?' · 처음 타는 학생 '+first+'명':'')+'</span>'+
       (nB?'<button class="btn" style="margin-left:auto;padding:3px 10px;font-size:11.5px" onclick="bpPrevImport()">📋 모두 지난 정류장에 넣기</button>':'')+
     '</div>'+rows.join("")+'</div>';
+}
+/* ══ [4499] 탑승 장소 추천 — 관장님 기준(2026-12-08) ══
+   학원 차량은 «버스가 다니는 대로변»에서 태운다(버스 노선 ≈ 학원차 동선). 보통 아파트 정문·후문.
+   ① 관장님이 만든 정류장(정류장 관리)과 이름이 같거나 250m 안 → 그 정류장(정류장은 고치지 않음)
+   ② 탑승 지점을 적은 경우(정문·후문·앞·대로변…) — 그 자리가 대로변(120m 안에 버스 다니는 길)이면 바로 탑승
+   ③ 아파트 동·호수·건물 — 그 아파트 정문·후문 중 대로에 가까운 문, 못 찾으면 «○○ 대로변 쪽»(가장 가까운 버스 길 지점)
+   대로 판단 = 오픈스트리트맵 버스정류장 위치(도장 반경 7km, 기기에 30일 보관). 정류장 자체를 탑승 장소로 강요하지 않음.
+   넣을 때는 기존 정류장 순서는 그대로, 거리가 가장 덜 늘어나는 호차·자리에 끼움(정원 찬 호차는 피함). */
+var BP_OSM_KEY="naracha-camp-osmstops", _bpOsm=null, _bpOsmWait=[];
+function bpOsmStops(cb){
+  if(_bpOsm){ cb(_bpOsm); return; }
+  try{ var c=JSON.parse(localStorage.getItem(BP_OSM_KEY)||"null");
+       if(c && c.at && Date.now()-c.at<30*864e5 && c.list && c.list.length){ _bpOsm=c.list; cb(_bpOsm); return; } }catch(e){}
+  _bpOsmWait.push(cb); if(_bpOsmWait.length>1) return;
+  var q='[out:json][timeout:90];node(around:7000,'+DOJANG.lat+','+DOJANG.lng+')[highway=bus_stop];out;';
+  var urls=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+  var fin=function(L){ var w=_bpOsmWait; _bpOsmWait=[]; w.forEach(function(f){ try{ f(L); }catch(e){} }); };
+  var tryI=function(i){
+    if(i>=urls.length){ fin(null); return; }
+    fetch(urls[i],{method:"POST",body:"data="+encodeURIComponent(q)}).then(function(r){ return r.json(); })
+      .then(function(j){
+        var L=(j.elements||[]).filter(function(e){ return e.lat; }).map(function(e){ return [e.lat,e.lon,(e.tags&&e.tags.name)||""]; });
+        if(!L.length) throw 0;
+        _bpOsm=L; try{ localStorage.setItem(BP_OSM_KEY, JSON.stringify({at:Date.now(), list:L})); }catch(e){}
+        fin(L);
+      }).catch(function(){ tryI(i+1); });
+  };
+  tryI(0);
+}
+function bpNearBus(lat,lng,list){
+  var best=null; (list||[]).forEach(function(b){ var d=distKm(lat,lng,b[0],b[1]); if(!best||d<best.d) best={lat:b[0],lng:b[1],name:b[2],d:d}; });
+  return best;
+}
+/* «한솔마을한일3단지 306동» → «한솔마을한일3단지» */
+function bpAptName(t){
+  t=bpNorm(String(t||"").replace(/\(.*?\)/g," ").split("/")[0]);
+  t=t.replace(/\s*\d+\s*동(\s*\d+\s*호)?.*$/,"").replace(/\s*(주변|근처|앞|건너편?|맞은편|정문|후문|입구).*$/,"");
+  return bpNorm(t);
+}
+/* 탑승 지점을 적었나(spot) / 집·건물을 적었나(home) */
+function bpKind(t){
+  t=String(t||"");
+  if(/정문|후문|입구|대로변|정류장|정류소|버스|사거리|삼거리|건너|맞은편|앞(\s|\)|$)/.test(t)) return "spot";
+  if(/\d+\s*동|\d+\s*호|아파트|마을|단지|빌라|타운|하우스|오피스텔|빌딩|건물|주택|\d+차/.test(t)) return "home";
+  return "spot";
+}
+/* 관장님이 만든 정류장 중 이름이 같은 곳(띄어쓰기·괄호 무시, 한쪽이 다른 쪽을 포함·4글자 이상) */
+function bpRegKey(t){ return String(t||"").replace(/\s+/g,"").replace(/[()\[\]·,.~\-_/]/g,"").toLowerCase(); }   /* 정문·후문 구분은 남김 */
+function bpRegByText(t){
+  var k=bpRegKey(t); if(k.length<2) return null;
+  var hit=null;
+  bsLive().forEach(function(e){
+    if(hit) return; var k2=bpRegKey(e.name);
+    if(k2===k || (Math.min(k.length,k2.length)>=4 && (k.indexOf(k2)>=0 || k2.indexOf(k)>=0))) hit=e;
+  });
+  return hit;
+}
+function bpRegNear(lat,lng,km){
+  var best=null;
+  bsLive().forEach(function(e){ var g=STOPGEO()[bpNorm(e.name)]; if(!g) return; var d=distKm(lat,lng,g.lat,g.lng); if(d<=km && (!best||d<best.d)) best={e:e,d:d,lat:g.lat,lng:g.lng}; });
+  return best;
+}
+/* 카카오에서 «○○ 정문/후문»(입출구) 찾기 — 신청 위치 800m 안 */
+function bpGateSearch(apt,P,cb){
+  if(!apt){ cb([]); return; }
+  bpKakaoLoad(function(ok){
+    if(!ok || !window.kakao || !kakao.maps.services){ cb([]); return; }
+    var ps=new kakao.maps.services.Places(), out=[], left=2;
+    ["정문","후문"].forEach(function(g){
+      try{
+        ps.keywordSearch(apt+" "+g, function(data,st){
+          (data||[]).forEach(function(x){
+            if(String(x.category_name||"").indexOf("입출구")<0 && String(x.place_name||"").indexOf(g)<0) return;
+            var la=Number(x.y), ln=Number(x.x); if(distKm(P.lat,P.lng,la,ln)>0.8) return;
+            out.push({ name:x.place_name, lat:la, lng:ln, gate:g });
+          });
+          if(--left===0) cb(out);
+        }, { location:new kakao.maps.LatLng(P.lat,P.lng), radius:1500, sort:kakao.maps.services.SortBy.DISTANCE });
+      }catch(e){ if(--left===0) cb(out); }
+    });
+  });
+}
+/* 한 학생 추천 계산 → cb({how, name, lat, lng, note, regId}) */
+function bpRecOne(text,cb){
+  text=bpNorm(text);
+  if(!text){ cb({how:"fail", note:"신청 장소가 비어 있습니다"}); return; }
+  var reg=bpRegByText(text);
+  if(reg){ var g0=STOPGEO()[bpNorm(reg.name)]; cb({how:"reg", name:reg.name, regId:reg.id, lat:g0?g0.lat:null, lng:g0?g0.lng:null, note:"관장님이 만든 정류장과 같은 이름"}); return; }
+  bpGeoQuery(text, function(res){
+    var P=res && res[0];
+    if(!P){ cb({how:"fail", note:"지도에서 찾지 못했습니다 — 검색창이나 지도 클릭으로 직접 정해 주세요"}); return; }
+    var near=bpRegNear(P.lat,P.lng,0.25);
+    if(near){ cb({how:"reg", name:near.e.name, regId:near.e.id, lat:near.lat, lng:near.lng, note:"관장님이 만든 정류장이 "+Math.round(near.d*1000)+"m 거리"}); return; }
+    bpOsmStops(function(L){
+      var nb=L? bpNearBus(P.lat,P.lng,L) : null;
+      var onRoad = nb && nb.d<=0.12;
+      var kind=bpKind(text);
+      if(kind==="spot"){
+        if(onRoad || !L){ cb({how:"direct", name:text, lat:P.lat, lng:P.lng, note: L? "대로변(버스 다니는 길 "+Math.round(nb.d*1000)+"m) — 그 자리에서 바로 탑승" : "적은 자리에서 탑승(대로 정보를 못 받아 확인 못 함)"}); return; }
+      }
+      var apt=bpAptName(text);
+      bpGateSearch(apt, P, function(gates){
+        if(gates.length){
+          gates.forEach(function(g){ var b=L? bpNearBus(g.lat,g.lng,L) : null; g.road=b? b.d : 9; });
+          gates.sort(function(a,b){ return (a.road-b.road) || (distKm(P.lat,P.lng,a.lat,a.lng)-distKm(P.lat,P.lng,b.lat,b.lng)); });
+          var G=gates[0];
+          cb({how:"gate", name:G.name, lat:G.lat, lng:G.lng, note:G.gate+" — "+(G.road<9?"대로까지 "+Math.round(G.road*1000)+"m":"대로 정보 없음")+(gates.length>1?" (문 "+gates.length+"곳 중 대로에 가까운 곳)":"")});
+          return;
+        }
+        if(onRoad){ cb({how:"direct", name:text, lat:P.lat, lng:P.lng, note:"대로변 건물(버스 다니는 길 "+Math.round(nb.d*1000)+"m) — 건물 앞 탑승"}); return; }
+        if(nb && nb.d<=0.6){ cb({how:"road", name:(apt||text)+" 대로변 쪽", lat:nb.lat, lng:nb.lng, note:"정문·후문을 못 찾아 가장 가까운 대로 지점("+Math.round(nb.d*1000)+"m"+(nb.name?", «"+nb.name+"» 정류장 부근":"")+") — 정문·후문 위치를 확인해 주세요"}); return; }
+        cb({how:"direct", name:text, lat:P.lat, lng:P.lng, note:"가까운 대로를 찾지 못해 적은 자리 그대로 — 확인해 주세요"});
+      });
+    });
+  });
+}
+/* 넣을 자리: 기존 순서는 그대로, 거리가 가장 덜 늘어나는 호차·자리(정원 찬 호차는 뒤로) */
+function bpBestSlot(lat,lng){
+  var cap=busCap(), best=null, back=bpBack(), D=bpDojang(), X={lat:lat,lng:lng};
+  bpWaves().forEach(function(wm){
+    var w=wm.w, ord=bpWaveStops(w), geo=ord.filter(function(o){ return o.lat!==null; });
+    var riders={}; ord.forEach(function(o){ o.riders.forEach(function(sid){ riders[sid]=1; }); });
+    var pen = Object.keys(riders).length>=cap ? 1000 : 0;
+    var pts = back ? [D].concat(geo) : geo.concat([D]);
+    if(!geo.length){ var c0=(back? bpDist(D,X) : bpDist(X,D))+pen; if(!best||c0<best.c) best={c:c0,w:w,seq:++_bpOrd}; return; }
+    for(var i=0;i<=pts.length;i++){
+      var a=pts[i-1], b=pts[i];
+      if(back && i===0) continue;                        /* 하원: 도장 앞에는 못 넣음 */
+      if(!back && i===pts.length) continue;              /* 등원: 도장 뒤에는 못 넣음 */
+      var c=(a?bpDist(a,X):0)+(b?bpDist(X,b):0)-((a&&b)?bpDist(a,b):0)+pen;
+      if(!best||c<best.c){
+        var prev=a&&a!==D?a:null, next=b&&b!==D?b:null, seq;
+        if(prev&&next) seq=(prev.seq+next.seq)/2; else if(next) seq=next.seq-1; else seq=(prev?prev.seq:0)+0.5;
+        best={c:c,w:w,seq:seq};
+      }
+    }
+  });
+  return best||{w:1,seq:++_bpOrd};
+}
+function bpRecRun(){
+  if(!UI.bp || !UI.bp.d) return;
+  var list=UI.bp.d.un.map(function(x){ var s=bpStuOf(x.sid); return s? {sid:x.sid, text:bpNorm(s.stop)||x.rec||""} : null; }).filter(Boolean);
+  UI.bp.rec={ busy:true, list:list, done:0 };
+  bpRecBox();
+  var i=0, step=function(){
+    if(!UI.bp || !UI.bp.rec || UI.bp.rec.list!==list) return;
+    if(i>=list.length){ UI.bp.rec.busy=false; bpRecBox(); bpMapRefresh(); return; }
+    var it=list[i++];
+    bpRecOne(it.text, function(r){ it.r=r; UI.bp.rec.done++; bpRecBox(); step(); });
+  };
+  step();
+}
+function bpRecPut(i,quiet){
+  var R=UI.bp && UI.bp.rec, it=R && R.list[i]; if(!it || !it.r || it.r.how==="fail") return false;
+  if(bpStopOfSid(it.sid)) return false;                     /* 그 사이 배정됨 */
+  var r=it.r, o=null;
+  if(!quiet) bpSnap();
+  if(r.how==="reg"){
+    var e=bsById(r.regId)||bsByName(r.name); if(!e) return false;
+    var uses=bsUses(e.name);
+    if(uses.length) o=uses.sort(function(a,b){ return a.wave-b.wave; })[0];
+    else { o=bpNewStop(e.name); var sl=o.lat!==null? bpBestSlot(o.lat,o.lng) : {w:1,seq:++_bpOrd}; o.wave=sl.w; o.seq=sl.seq; UI.bp.d.stops.push(o); bpRetime(o.wave); }
+  } else {
+    var e2=bsByName(r.name) || bsAdd(r.name);
+    if(!STOPGEO()[bpNorm(e2.name)] && r.lat!=null) STOPGEO()[bpNorm(e2.name)]={lat:r.lat,lng:r.lng};   /* 이미 위치가 있는 정류장은 그대로 */
+    var u2=bsUses(e2.name);
+    if(u2.length) o=u2[0];
+    else { o=bpNewStop(e2.name); var sl2=bpBestSlot(o.lat!==null?o.lat:r.lat, o.lng!==null?o.lng:r.lng); o.wave=sl2.w; o.seq=sl2.seq; UI.bp.d.stops.push(o); bpRetime(o.wave); }
+  }
+  bpDetach(it.sid); o.riders.push(it.sid); it.put=o.name+" ("+bpWaveLabel(o.wave)+")";
+  if(!quiet){ saveLocal(); bpRe(); var s=bpStuOf(it.sid); showToast("🧭 "+(s?s.name:"")+" → «"+o.name+"» "+bpWaveLabel(o.wave)+" — 확인 후 💾 노선 저장"); }
+  return true;
+}
+function bpRecPutAll(){
+  var R=UI.bp && UI.bp.rec; if(!R) return;
+  var n0=R.list.filter(function(it){ return it.r && it.r.how!=="fail" && !bpStopOfSid(it.sid); }).length;
+  if(!n0){ showToast("넣을 추천이 없습니다"); return; }
+  if(!confirm("추천 "+n0+"명을 모두 넣을까요?\n\n· 관장님이 만든 정류장은 이름·위치·순서를 바꾸지 않습니다.\n· 새 탑승 장소는 거리가 가장 덜 늘어나는 호차·자리에 끼웁니다(정원 찬 호차는 피함).\n· 확인 후 [💾 노선 저장]을 눌러야 저장됩니다.")) return;
+  bpSnap(); var n=0;
+  R.list.forEach(function(it,i){ if(bpRecPut(i,true)) n++; });
+  saveLocal(); bpRe(); showToast("🧭 추천 "+n+"명을 넣었습니다 — 확인 후 💾 노선 저장");
+}
+function bpRecBox(){ var b=document.getElementById("bpRecBox"); if(b) b.outerHTML=bpRecHtml(); }
+function bpRecHtml(){
+  if(!UI.bp || !UI.bp.d) return "";
+  var unN=UI.bp.d.un.length, R=UI.bp.rec;
+  if(!unN && !(R && R.list.some(function(it){ return it.put; }))) return '<div id="bpRecBox"></div>';
+  var head='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
+    '<b style="color:#0E6E62;font-size:13px">🧭 탑승 장소 추천</b>'+
+    '<span class="small" style="color:var(--sub)">대로변 기준 — 아파트는 대로 쪽 정문·후문 · 관장님이 만든 정류장은 그대로</span>'+
+    (R&&R.busy? '<span class="small" style="margin-left:auto">계산 중… '+R.done+'/'+R.list.length+' (처음 한 번은 대로 정보를 받느라 30초쯤 걸립니다)</span>'
+              : '<button class="btn line" style="margin-left:auto;padding:3px 10px;font-size:11.5px" onclick="bpRecRun()">'+(R?'↻ 다시 계산':'🧭 미배정 '+unN+'명 추천 받기')+'</button>'+
+                (R&&R.list.some(function(it){ return it.r && it.r.how!=="fail" && !bpStopOfSid(it.sid); })?'<button class="btn" style="padding:3px 10px;font-size:11.5px" onclick="bpRecPutAll()">모두 넣기 · 동선 추천</button>':''))+
+    '</div>';
+  var rows=R? R.list.map(function(it,i){
+    var s=bpStuOf(it.sid); if(!s) return "";
+    var r=it.r, tag={reg:'관장님 정류장',direct:'바로 탑승',gate:'정문·후문',road:'대로변 쪽',fail:'못 찾음'};
+    var col={reg:'var(--green)',direct:'var(--blue)',gate:'#0E6E62',road:'#B07D1A',fail:'var(--red)'};
+    return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed var(--line)">'+
+      bpChip(it.sid,'background:#fff;')+
+      '<span class="small" style="flex:1;min-width:220px">신청 «'+esc(it.text||'—')+'»'+
+      (r? ' → <span class="tag" style="background:'+col[r.how]+';color:#fff;font-size:10.5px">'+tag[r.how]+'</span> '+(r.name?'<b>'+esc(r.name)+'</b> ':'')+'<span style="color:var(--sub)">'+esc(r.note||'')+'</span>' : ' → <span style="color:var(--sub)">계산 대기</span>')+
+      (it.put?' <b style="color:var(--green)">✓ '+esc(it.put)+'</b>':'')+'</span>'+
+      (r&&r.lat!=null?'<button class="btn line" style="padding:2px 8px;font-size:11px" onclick="bpPan('+r.lat+','+r.lng+')">📍</button>':'')+
+      (r&&r.how!=="fail"&&!bpStopOfSid(it.sid)?'<button class="btn line" style="padding:2px 9px;font-size:11px" onclick="bpRecPut('+i+')">↳ 넣기</button>':'')+
+      '</div>';
+  }).join("") : '<div class="small" style="color:var(--sub);margin-top:4px">미배정 학생의 신청 장소를 보고 탑승 장소를 추측해 드립니다. 추천만 보여 주고, [넣기]를 눌러야 노선에 들어갑니다.</div>';
+  return '<div id="bpRecBox" style="background:#EEF8F6;border:1.5px solid #A7D7CF;border-radius:10px;padding:8px 11px;margin-bottom:10px">'+head+rows+'</div>';
 }
 /* 차량표 [📋 지난 캠프에서 가져오기] → 방향을 골라 동선 도우미를 열고 바로 가져오기 */
 function openBusCopy(){
