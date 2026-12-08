@@ -1052,7 +1052,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261207.4496";   /* 4496: 동선 도우미 검색 위치 표시 — 검색 결과를 분홍 큰 핀(A·B…)+이름표로 지도에 표시 · 고른 후보(첫 결과 또는 «지도 이동»)는 더 크게·물결로 강조, 목록 줄도 분홍 바탕 · 네이버 지도·보조 지도 모두
+var APP_VER = "v20261208.4497";   /* 4497: 지난 캠프 정류장 가져오기 = 같은 학생만 — 예전 «노선 통째 복사(이번에 없는 학생도 미연결로 들어옴)» 대신, 이번 차량 신청자 중 지난 캠프에도 같은 방향을 탄 같은 사람(samePerson)만 최근 2회 캠프 중 가장 최근 정류장·탑승 시간으로 동선 도우미에 넣음(같은 이름 정류장 → 100m 안 정류장 → 없으면 정류장 관리 등록 후 시간 맞는 호차에 시간 순서로) · 이미 배정한 학생은 그대로 · 차량표 [📋]는 등원/하원 골라 동선 도우미에서 가져오기 · 동선 도우미 위 [📋 지난 캠프 정류장] · 노선 저장 전까지 초안(되돌리기 가능) · 동선 도우미 «🔁 지난 캠프 차량 이력» 알림: 새로 배정할 학생마다 최근 2회 차량 이력·지난 정류장·이번 신청 장소 같음/비슷/다름 + [넣기](신청 장소만 있는 이력은 참고만)
+   4496: 동선 도우미 검색 위치 표시 — 검색 결과를 분홍 큰 핀(A·B…)+이름표로 지도에 표시 · 고른 후보(첫 결과 또는 «지도 이동»)는 더 크게·물결로 강조, 목록 줄도 분홍 바탕 · 네이버 지도·보조 지도 모두
    4495: ① 식사·레크레이션 제외 신청 — 패키지 «영어+체육 (식사·레크 제외)»(저장값 program 그대로, 이름만 쉽게) · 신청 수정 창에도 패키지 고르기 · 식사 인원(식단표·급식 달력·식사 기록)에서 식사 안 하는 학생 뺌(출석률 통계의 배치 연인원은 그대로) · 이름 옆 «🍽✕» 표시 · 등록·나누어 결제 안내 문구에 «영어 + 체육 수업료 — 식사·레크레이션 제외» ② 등원·하원 차량 기간 따로(예: 등원 2월부터, 하원 1월부터) — 학적부·신청 수정 창 «탑승 기간» 등원/하원 시작~끝(비우면 캠프 전체, 새 칸 busGoFrom·busGoTo·busBackFrom·busBackTo) · 기간 밖 날은 그 방향 차량표 칸 «기간외»·인원·휴대폰 차량·엑셀·카톡 공지에서 뺌 · 차량표 이름 옆 기간 표시 · 차량비는 그대로(왕복) · 지난 캠프는 모두 풀패키지·기간 없음이라 바뀌는 것 없음
    4494: 차량 — 노선 미배정 캠프생이 있으면 안내 칸이 화면 맨 위에 고정(차량 운행표에서 아래로 내려도 «⚠ 노선 미배정 N명»이 계속 보임 · 동선 도우미 오른쪽 «🚸 미배정» 줄도 위에 고정, 이름이 많으면 그 칸 안에서만 스크롤) · 미배정이 없으면 예전처럼 고정 안 함
    4493: 환불 예정·환불 완료 — 캠프비보다 더 낸 금액(낸 금액 − 최종 청구)을 «환불 예정»으로 계산해 등록생 표 납부 칸에 «환불 N원 ☐ 환불함» 체크(체크하면 납부 기록에 −N «환불 완료»(refund:1), 다시 누르면 취소 — «✓ 환불 완료 N (날짜)»), 위 합계를 최종 청구·실제 납부(환불 뺀 금액)·미수(덜 낸 학생만)·환불 예정·환불 완료로 나눔(예전엔 더 낸 돈이 다른 학생 미수를 깎아 보였음), 정산 탭 수입 표에도 실제 납부(환불 반영)·미납·환불 예정·환불 완료 줄 · 납부 창 [💸 환불 보냄 기록]도 같은 표시 · 학적부에서 일정을 줄여 저장해 환불이 생기면 알림. 
@@ -8673,7 +8674,7 @@ function vBus(){
       'title="도장 출발 → 가까운 곳부터 내리는 하원 동선을 만듭니다 (하원 노선이 없으면 등원 노선을 거꾸로 이어받음)">🏠 하원 동선</button>'+
     (busLocked(1)?'<span class="lockNote">🔒 잠금 중 — 수정하려면 아래에서 해제</span>':
       '<button class="btn line" style="padding:8px 12px;font-size:12.5px" onclick="openBusCopy()" '+
-      'title="지난 캠프의 노선·정류장을 그대로 가져옵니다">📋 지난 캠프에서 가져오기</button>'+
+      'title="지난 캠프에 탔던 같은 학생만, 그 정류장·시간을 이번 동선 도우미에 넣습니다">📋 지난 캠프에서 가져오기</button>'+
       '<button class="btn line" style="padding:8px 12px;font-size:12.5px" onclick="addRoute()">＋ 노선</button>')+'</div>'+
     lockBar()+
     '<div class="small" style="margin:-4px 0 12px;color:var(--sub)">'+
@@ -10311,6 +10312,7 @@ function bpHeadHtml(){
     '<button class="btn '+(UI.bp.noticeOpen?'':'line')+'" style="padding:8px 12px;font-size:12.5px" title="그날 탑승 명단으로 카톡 공지 문구·이미지를 만듭니다" onclick="UI.bp.noticeOpen=!UI.bp.noticeOpen;bpRe()">📢 카톡 공지</button>'+
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" title="직전 편집을 취소합니다 (Ctrl+Z)" onclick="bpUndo()">↩ 되돌리기'+((UI.bp.undo&&UI.bp.undo.length)?' <b>'+UI.bp.undo.length+'</b>':'')+'</button>'+
     (bpBack()?'<button class="btn line" style="padding:8px 12px;font-size:12.5px;color:var(--green)" title="등원 노선(정류장·탑승자)에 맞춰 하원 노선을 다시 만듭니다 — 하원만 타는 학생·따로 정한 하원 장소는 그대로. 등원을 저장할 때도 자동으로 맞춥니다" onclick="bpBackSyncBtn()">🔄 등원에 맞추기</button>':'')+
+    '<button class="btn line" style="padding:8px 12px;font-size:12.5px" title="지난 캠프에 탔던 같은 학생만, 그 정류장·시간으로 아직 배정 안 된 학생을 넣습니다" onclick="bpPrevImport()">📋 지난 캠프 정류장</button>'+   /* 4497 */
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" onclick="bpGeoAll()">🔎 위치 전체 자동 찾기</button>'+
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" title="거리 기준으로 순서·시간을 다시 계산합니다" onclick="bpAutoBtn()">⟳ 거리순 자동 배치</button>'+
     '<button class="btn green" style="padding:8px 13px;font-size:13px" onclick="bpApply()">💾 노선 저장'+(UI.bp.dirty?' <span style="background:#fff3;border-radius:99px;padding:0 7px;font-size:11px">저장 안 된 수정 '+UI.bp.dirty+'</span>':'')+'</button>'+
@@ -10351,6 +10353,7 @@ function bpRight(){
       }).join("")+'</div>':'')+
      '<div id="bpNameRes">'+bpNameResHtml()+'</div>'+
      '</div>';
+  h+=bpPrevNoticeHtml();   /* 4497: 새로 배정할 학생의 지난 캠프(최근 2회) 차량 이력·장소 비교 */
   var riderChips=function(o){
     return o.riders.map(function(sid){ return bpChip(sid); }).join("");
   };
@@ -11387,66 +11390,177 @@ function routeRideCount(rt, d){
   });
   return Object.keys(ids).length;
 }
-/* ══ 지난 캠프의 차량 노선 가져오기 ══
-   정류장·시간·요일은 그대로 복사하고, 학생은 이번 캠프 명단에서 다시 연결합니다. */
+/* ══ [4497] 지난 캠프 정류장 가져오기 — 같은 학생만 (2026-12-08 관장님) ══
+   예전엔 지난 캠프 노선을 통째로 복사해, 이번에 없는 학생 줄(«미연결»)까지 들어왔다.
+   이제는 이번 캠프 차량 신청자 중 «지난 캠프에도 같은 방향 차량을 탄 같은 사람»(samePerson)만,
+   가장 최근 캠프의 그 정류장·탑승 시간을 보고 동선 도우미(초안)에 넣는다:
+     ① 지금 노선에 같은 이름 정류장 → 거기(여러 호차면 시간이 가까운 곳)
+     ② 위치가 100m 안인 노선 정류장 → 거기
+     ③ 없으면 정류장 관리에 등록하고, 시간이 맞는 호차에 시간 순서대로 끼워 넣음
+   이미 배정한 학생은 건드리지 않는다. [💾 노선 저장]을 눌러야 차량표에 저장된다(되돌리기 가능). */
+var BP_PREV_N=2;   /* 지난 캠프는 최근 2회까지 본다(겨울에만 오는 학생 — 2026-12-08 관장님) */
+function bpPrevCamps(){
+  var st=String((CAMP.set||{}).start||"");
+  return DB.camps.filter(function(c){ return c!==CAMP && c.id!==CAMP.id && (!st || String((c.set||{}).start||"")<st); })
+    .sort(function(x,y){ return String((y.set||{}).start||"").localeCompare(String((x.set||{}).start||"")); })   /* 최근 캠프 먼저 */
+    .slice(0,BP_PREV_N);
+}
+function bpPrevRides(dir){
+  var out=[];
+  bpPrevCamps().filter(function(c){ return (c.routes||[]).length; })
+    .forEach(function(c){
+      (c.routes||[]).forEach(function(rt){
+        if(rt.dir!==dir) return;
+        var lastT=0;
+        (rt.stops||[]).forEach(function(st){
+          var m=bpMin(st.t); if(m) lastT=m;              /* 시간 빈 줄 = 앞 줄과 같은 시간(같은 곳에서 함께 탐) */
+          if(!st.sid || !bpNorm(st.place)) return;
+          var ps=(c.students||[]).filter(function(x){ return x.id===st.sid; })[0];
+          if(ps) out.push({ camp:c, stu:ps, place:bpNorm(st.place), min:m||lastT });
+        });
+      });
+    });
+  return out;
+}
+function bpPrevWave(min){
+  var W=bpWaves().slice().sort(function(x,y){ return bpMin(x.s)-bpMin(y.s); });
+  if(!W.length) return 1;
+  var hit=W[0];
+  if(min) W.forEach(function(x){ if(bpMin(x.s)<=min) hit=x; });   /* 그 시간 전에 출발하는 마지막 호차 */
+  return hit.w;
+}
+function bpPrevTarget(r){
+  var inW=UI.bp.d.stops.filter(function(o){ return o.wave; });
+  var nearT=function(list){ var best=null; list.forEach(function(o){ var d=Math.abs(bpMin(o.t)-r.min); if(!best||d<best.d) best={o:o,d:d}; }); return best.o; };
+  var same=inW.filter(function(o){ return bpNorm(o.name)===r.place; });
+  if(same.length) return nearT(same);
+  var g=STOPGEO()[r.place];
+  if(g){
+    var close=inW.filter(function(o){ return o.lat!==null && distKm(o.lat,o.lng,g.lat,g.lng)<=0.1; });
+    if(close.length) return nearT(close);
+  }
+  bsAdd(r.place);
+  var w=bpPrevWave(r.min);
+  var o=UI.bp.d.stops.filter(function(x){ return !x.wave && bpNorm(x.name)===r.place; })[0];   /* 차수 없는 같은 정류장이 있으면 그걸 씀 */
+  if(!o){ o=bpNewStop(r.place); UI.bp.d.stops.push(o); }
+  var ord=bpWaveStops(w), at=-1;
+  var tOf=function(x){ return x._pm || bpMin(x.t); };   /* 지난 캠프에서 가져온 정류장은 원래 탑승 시간으로 순서 비교 */
+  if(r.min) ord.forEach(function(x,j){ if(at<0 && tOf(x)>r.min) at=j; });
+  o.wave=w; if(r.min) o._pm=r.min;
+  o.seq = at<0 ? (++_bpOrd) : (at>0 ? (ord[at-1].seq+ord[at].seq)/2 : ord[0].seq-1);
+  return o;
+}
+function bpPrevImport(onlySid){
+  if(!UI.bp || !UI.bp.d) return;
+  if(campLocked(CAMP)){ showToast("🔒 지난 캠프는 수정할 수 없습니다"); return; }
+  var dir=bpDir(), rides=bpPrevRides(dir);
+  if(!rides.length){ alert("최근 "+BP_PREV_N+"회 캠프에 "+dir+" 노선 기록이 없습니다."); return; }
+  var todo=[], placed=[], none=0;
+  var inh=(UI.bp.d.from==="fromGo");   /* 하원 노선을 아직 저장 안 해 등원을 이어받은 초안 — 이어받은 자리는 사람이 정한 게 아니므로 지난 하원 기록을 우선 */
+  bpRiders().forEach(function(s){
+    if(onlySid && s.id!==onlySid) return;
+    var r=null; rides.forEach(function(x){ if(!r && samePerson(s,x.stu)) r=x; });
+    if(!r){ none++; return; }
+    var o0=bpStopOfSid(s.id);
+    if(o0 && !inh){ placed.push(s.name); return; }
+    if(o0 && o0.wave && bpNorm(o0.name)===r.place){ placed.push(s.name); return; }   /* 이어받은 자리가 이미 지난 정류장과 같음 */
+    todo.push({s:s, r:r, moved:!!o0});
+  });
+  if(!todo.length){
+    if(onlySid){ showToast("이 학생은 가져올 지난 정류장이 없습니다"); return; }
+    alert("가져올 학생이 없습니다.\n\n· 지난 캠프(최근 "+BP_PREV_N+"회)에도 "+dir+" 차량을 탄 같은 학생: "+placed.length+"명"+(placed.length?" — 모두 이미 배정되어 있어 그대로 둡니다":"")+
+          "\n· 처음 타는 학생 "+none+"명은 정류장 관리에서 직접 배치해 주세요.");
+    return;
+  }
+  var lines=todo.map(function(x){ return "· "+x.s.name+" — "+x.r.place+(x.r.min?" ("+bpT(x.r.min)+")":"")+"  ["+x.r.camp.set.name+"]"+(x.moved?"  (등원에서 이어받은 자리 → 바꿈)":""); });
+  if(!onlySid && !confirm("지난 캠프(최근 "+BP_PREV_N+"회) "+dir+" 정류장을 «같은 학생»에게만 가져옵니다.\n\n"+lines.join("\n")+
+      (placed.length?"\n\n이미 배정된 "+placed.length+"명은 그대로 둡니다.":"")+
+      "\n\n가져올까요? (가져온 뒤 확인하고 [💾 노선 저장]을 눌러야 저장됩니다)")) return;
+  bpSnap();
+  var touched={}, res=[], noGeo=0;
+  todo.forEach(function(x){
+    var o=bpPrevTarget(x.r);
+    bpDetach(x.s.id); o.riders.push(x.s.id);
+    touched[o.wave]=1;
+    if(o.lat===null) noGeo++;
+    res.push(x.s.name+" → «"+o.name+"» "+bpWaveLabel(o.wave));
+  });
+  Object.keys(touched).forEach(function(w){ bpRetime(Number(w)); });
+  saveLocal(); bpRe();
+  showToast("📋 지난 캠프 정류장 "+todo.length+"명 넣음"+(noGeo?" · 위치 없는 정류장 "+noGeo+"곳은 📍 위치를 찍어 주세요":"")+" — 확인 후 💾 노선 저장");
+  return res;
+}
+/* [4497] 장소 비교 — 같음 / 비슷 / 다름 (띄어쓰기·괄호·«앞·근처·입구» 같은 말은 빼고 비교, 위치를 알면 150m 안이면 비슷) */
+function bpPlaceKey(t){ return String(t||"").replace(/\s+/g,"").replace(/[()\[\]·,.~\-_/]/g,"").replace(/(앞|근처|입구|쪽|정문|후문|건너편|맞은편|버스정류장|정류장)/g,"").toLowerCase(); }
+function bpPlaceSim(a,b){
+  var x=bpPlaceKey(a), y=bpPlaceKey(b);
+  if(!x || !y) return "";
+  if(x===y) return "same";
+  if(x.indexOf(y)>=0 || y.indexOf(x)>=0) return "similar";
+  for(var i=0;i+3<=x.length;i++){ if(y.indexOf(x.substr(i,3))>=0) return "similar"; }   /* 3글자 이상 겹침(아파트 이름 등) */
+  var g1=STOPGEO()[bpNorm(a)], g2=STOPGEO()[bpNorm(b)];
+  if(g1 && g2 && distKm(g1.lat,g1.lng,g2.lat,g2.lng)<=0.15) return "similar";
+  return "diff";
+}
+/* 학생 한 명의 지난 캠프(최근 2회) 차량 이력 */
+function bpPrevInfo(s,dir,rides){
+  var hist=[];
+  bpPrevCamps().forEach(function(c){
+    var ps=null; (c.students||[]).forEach(function(x){ if(!ps && samePerson(s,x)) ps=x; });
+    if(!ps) return;
+    var ride=null; (rides||[]).forEach(function(r){ if(!ride && r.camp===c && r.stu===ps) ride=r; });
+    hist.push({ camp:c, ps:ps, rode:busRidesDir(ps,dir) || !!ride, ride:ride, app:bpNorm(ps.stop) });
+  });
+  var best=null; hist.forEach(function(h){ if(!best && h.ride) best=h; });
+  var ref=null; hist.forEach(function(h){ if(!ref && h.rode) ref=h; });
+  var cmpTo = best? best.ride.place : (ref? ref.app : "");
+  return { hist:hist, best:best, ref:ref, now:bpNorm(s.stop), sim: cmpTo? bpPlaceSim(s.stop, cmpTo) : "", cmpTo:cmpTo };
+}
+function bpPrevNoticeHtml(){
+  if(!UI.bp || !UI.bp.d) return "";
+  var dir=bpDir(), rides=bpPrevRides(dir), rows=[], first=0, unS={};
+  UI.bp.d.un.forEach(function(x){ unS[x.sid]=1; });
+  bpRiders().forEach(function(s){
+    if(!unS[s.id]) return;                                 /* 아직 배정 안 된(새로 등록한) 학생만 */
+    var I=bpPrevInfo(s,dir,rides);
+    if(!I.ref){ first++; return; }
+    var simTxt = I.sim==="same"? '<b style="color:var(--green)">✅ 같음</b>' : I.sim==="similar"? '<b style="color:#B07D1A">≈ 비슷</b>' :
+                 I.sim==="diff"? '<b style="color:var(--red)">⚠ 다름</b>' : '<span style="color:var(--sub)">이번 신청 장소 없음</span>';
+    var past = I.best? ('«'+esc(I.best.ride.place)+'»'+(I.best.ride.min?' '+bpT(I.best.ride.min):'')+' <span style="color:var(--sub)">('+esc(I.best.camp.set.name)+' 노선)</span>')
+                     : ('신청 장소 «'+esc(I.ref.app||"—")+'» <span style="color:var(--sub)">('+esc(I.ref.camp.set.name)+' · 노선 기록 없음 — 참고만)</span>');
+    rows.push('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed var(--line)">'+
+      bpChip(s.id,'background:#fff;')+'<span class="small" style="flex:1;min-width:200px">지난 차량: '+past+
+      (I.now?' · 이번 신청 «'+esc(I.now)+'»':'')+' → '+simTxt+'</span>'+
+      (I.best?'<button class="btn line" style="padding:2px 9px;font-size:11px" title="지난 캠프에 탄 정류장·시간으로 넣습니다" onclick="bpPrevImport(\''+s.id+'\')">↳ 지난 정류장에 넣기</button>':'')+
+      '</div>');
+  });
+  if(!rows.length && !first) return "";
+  var nB=rows.length;
+  return '<div id="bpPrevBar" style="background:#F2F6FC;border:1.5px solid #B9CCE8;border-radius:10px;padding:8px 11px;margin-bottom:10px">'+
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
+      '<b style="color:var(--blue);font-size:13px">🔁 지난 캠프 차량 이력 (최근 '+BP_PREV_N+'회)</b>'+
+      '<span class="small" style="color:var(--sub)">새로 배정할 학생 중 '+(nB?'<b>'+nB+'명</b>이 전에 차량을 탔습니다':'전에 탄 학생은 없습니다')+(first?' · 처음 타는 학생 '+first+'명':'')+'</span>'+
+      (nB?'<button class="btn" style="margin-left:auto;padding:3px 10px;font-size:11.5px" onclick="bpPrevImport()">📋 모두 지난 정류장에 넣기</button>':'')+
+    '</div>'+rows.join("")+'</div>';
+}
+/* 차량표 [📋 지난 캠프에서 가져오기] → 방향을 골라 동선 도우미를 열고 바로 가져오기 */
 function openBusCopy(){
   if(busGuard(1)) return;
-  var others=DB.camps.filter(function(c){ return c.id!==CAMP.id && (c.routes||[]).length; });
-  if(!others.length){ alert("가져올 노선이 있는 지난 캠프가 없습니다."); return; }
-  var h='<div class="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:620px">'+
-    '<h2 style="margin:0 0 4px">지난 캠프 차량 노선 가져오기</h2>'+
-    '<div class="small" style="margin-bottom:12px;line-height:1.7">노선 이름·정류장·시간·요일을 그대로 복사합니다. '+
-    '학생은 <b>이번 캠프 명단에서 자동으로 다시 연결</b>되고, 없는 학생은 «미연결»로 표시되니 확인 후 [수정]에서 바꿔 주세요.</div>'+
-    '<span class="label">어느 캠프에서 가져올까요?</span>'+
-    '<select class="input" id="bc_from">'+
-    others.slice().reverse().map(function(c){
-      var stops=(c.routes||[]).reduce(function(a,r){ return a+(r.stops||[]).length; },0);
-      return '<option value="'+c.id+'">'+esc(c.set.name)+' — 노선 '+(c.routes||[]).length+'개 · 정류장 '+stops+'곳</option>';
-    }).join("")+'</select>'+
-    '<div style="margin-top:12px"><span class="label">지금 이 캠프의 노선은?</span>'+
-    '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">'+
-      '<input type="radio" name="bcmode" value="add" checked><span>그대로 두고 <b>뒤에 추가</b>합니다</span></label>'+
-    '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">'+
-      '<input type="radio" name="bcmode" value="replace"><span><b>모두 지우고</b> 가져온 것으로 바꿉니다</span></label></div>'+
-    '<div class="row" style="margin-top:16px"><button class="btn full" onclick="doBusCopy()">가져오기</button>'+
-    '<button class="btn gray full" onclick="closeModal()">취소</button></div></div></div>';
+  var h='<div class="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:560px">'+
+    '<h2 style="margin:0 0 6px">지난 캠프 정류장 가져오기</h2>'+
+    '<div class="small" style="margin-bottom:14px;line-height:1.75">'+
+      '이번 캠프 차량 신청자 중 <b>지난 캠프(최근 '+BP_PREV_N+'회)에 차량을 탄 같은 학생만</b> 가져옵니다(이름·생일로 같은 사람 확인 — 겨울에만 오는 학생도 찾음).<br>'+
+      '· 그 학생이 탔던 <b>정류장·탑승 시간</b>을 보고, 지금 노선에 같은 정류장이 있으면 거기에, 없으면 시간이 맞는 호차에 정류장을 새로 넣습니다.<br>'+
+      '· 이번에 없는 학생의 정류장은 가져오지 않고, <b>이미 배정한 학생은 그대로</b> 둡니다.<br>'+
+      '· 동선 도우미에서 확인한 뒤 <b>[💾 노선 저장]</b>을 눌러야 차량표에 저장됩니다.</div>'+
+    '<div class="row"><button class="btn full" onclick="busCopyGo(\'등원\')">🗺 등원 동선에서 가져오기</button>'+
+    '<button class="btn full" style="background:var(--green);border-color:var(--green)" onclick="busCopyGo(\'하원\')">🏠 하원 동선에서 가져오기</button></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn gray full" onclick="closeModal()">취소</button></div></div></div>';
   document.getElementById("modalHost").innerHTML=h;
 }
-function doBusCopy(){
-  if(busGuard(1)) return;
-  var fid=(document.getElementById("bc_from")||{}).value;
-  var mode=(document.querySelector('input[name="bcmode"]:checked')||{}).value||"add";
-  var src=DB.camps.filter(function(c){ return c.id===fid; })[0];
-  if(!src) return;
-  if(mode==="replace" && ROUTES().length &&
-     !confirm("지금 노선 "+ROUTES().length+"개를 지우고 가져올까요?")) return;
-
-  var linked=0, unlinked=0, names=[];
-  var copied=(src.routes||[]).map(function(rt){
-    return {
-      name: rt.name, dir: rt.dir,
-      stops: (rt.stops||[]).map(function(st){
-        var ns={ t:st.t, place:st.place, name:st.name, grade:st.grade, sid:"", days:(st.days||[]).slice() };
-        ns.k = "k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);   /* 새 고유번호 */
-        /* 이번 캠프 명단에서 같은 사람 찾기 */
-        var srcStu=(src.students||[]).filter(function(x){ return x.id===st.sid; })[0];
-        var found=null;
-        CAMP.students.forEach(function(cs){
-          if(found) return;
-          if(srcStu){ if(samePerson(cs, srcStu)) found=cs; }
-          else if(st.name && nkey({name:cs.name})===nkey({name:st.name})) found=cs;
-        });
-        if(found){ ns.sid=found.id; ns.name=found.name; ns.grade=found.grade||st.grade; linked++; }
-        else { unlinked++; if(st.name) names.push(st.name); }
-        return ns;
-      })
-    };
-  });
-  if(mode==="replace") CAMP.routes=copied;
-  else CAMP.routes=ROUTES().concat(copied);
-  saveLocal(); closeModal(); render();
-  alert("가져왔습니다.\n\n· 노선 "+copied.length+"개\n· 학생 연결 "+linked+"명"+
-        (unlinked?"\n· 미연결 "+unlinked+"곳 ("+names.slice(0,6).join(", ")+(names.length>6?" 외":"")+")\n  → 차량표에서 [수정]으로 학생을 지정해 주세요.":""));
+function busCopyGo(dir){
+  closeModal(); openBusPlan(dir);
+  setTimeout(function(){ if(UI.bp && UI.bp.d) bpPrevImport(); }, 350);
 }
 /* ══════════════════════════════════════════════
    노선(코스)별 «운행 요일»
