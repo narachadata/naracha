@@ -700,6 +700,11 @@
   .busTbl tbody td.cOther  { background:#EFEBE3 !important; color:#A79F92 !important; }
   .busTbl tbody td.cMove   { background:#EEE8FB !important; color:#6B3FB5 !important; font-size:9.5px !important; letter-spacing:-.6px; }   /* [4498] 그날만 다른 차 */
   .busTbl td.capOver { background:var(--red) !important; color:#fff !important; }
+  /* [4501] 차량 운행표 등원/하원 탭 */
+  .busTabs { display:flex; gap:0; margin:0 0 12px; border-bottom:2px solid var(--line); }
+  .busTabBtn { border:1.5px solid var(--line); border-bottom:none; background:#fff; padding:9px 22px; font-size:14.5px; font-weight:800;
+    border-radius:10px 10px 0 0; margin-right:4px; cursor:pointer; font-family:inherit; }
+  .busTabBtn:not(.on):hover { background:#F7F5F0; }
   /* 이 코스가 그 요일에 운행하지 않는 날 — 빗금 */
   .busTbl tbody td.cNoRun  { background:repeating-linear-gradient(45deg,#E8E4DB 0 4px,#DCD7CC 4px 8px) !important;
                              color:#B0A99C !important; }                              /* 캠프는 오지만 이 정류장은 아님 */
@@ -1054,7 +1059,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261208.4500";   /* 4500: 탑승 장소 추천 위치 찾기 정확도 — 카카오 «정확도순»(도장 7km)으로 찾고(예: 정자역 → 역, 512동 → 그 동 건물), 못 찾으면 동·호수 떼고 다시 · 끝의 «앞·근처·주변·건너편·맞은편»은 떼고 찾음(…출구앞점 가게에 걸리던 문제) · 정문·후문은 지도 정식 아파트 이름으로 먼저 찾음 · 대로 정보를 먼저 받고 못 받으면 알림
+var APP_VER = "v20261208.4501";   /* 4501: 차량 화면 정리 — 차량 운행표에 [🚌 등원 | 🏠 하원 | 전체] 탭(기기에 기억, 처음은 등원) · 탭 방향의 노선·미배정·정원 넘는 날·노선에 없는 캠프생만 표시 · 운행표 안 위아래 스크롤 없앰(화면 전체로 내려 봄, 좌우만 표 안에서 — 화면 아래 붙는 좌우 막대) · [등원 동선][하원 동선][지난 캠프에서 가져오기] 단추를 [🗺 동선 도우미] 하나로(지금 탭 방향으로 열림) · 도우미 제목 «차량 동선 도우미», 안의 [🚌 등원 | 🏠 하원] 단추로 따로 관리 · 도우미 오른쪽 «🚸 미배정» 줄을 맨 위로(공지·경고보다 먼저, 미배정 있으면 고정)
+   4500: 4500: 탑승 장소 추천 위치 찾기 정확도 — 카카오 «정확도순»(도장 7km)으로 찾고(예: 정자역 → 역, 512동 → 그 동 건물), 못 찾으면 동·호수 떼고 다시 · 끝의 «앞·근처·주변·건너편·맞은편»은 떼고 찾음(…출구앞점 가게에 걸리던 문제) · 정문·후문은 지도 정식 아파트 이름으로 먼저 찾음 · 대로 정보를 먼저 받고 못 받으면 알림
    4499: 탑승 장소 추천 — 동선 도우미 «🧭 탑승 장소 추천»: 미배정 학생의 신청 장소를 보고 ① 관장님이 만든 정류장(이름 같음·250m 안)이면 그 정류장(고치지 않음) ② 탑승 지점(정문·후문·앞·대로변)을 적었고 대로변(120m 안 버스 다니는 길)이면 바로 탑승 ③ 아파트 동·호수·건물이면 카카오 «○○ 정문/후문» 중 대로에 가까운 문, 없으면 «○○ 대로변 쪽» — 대로 판단은 오픈스트리트맵 버스정류장 위치(도장 7km, 기기에 30일 보관) · [넣기]/[모두 넣기·동선 추천]: 기존 정류장 순서는 그대로, 거리가 가장 덜 늘어나는 호차·자리에 끼움(정원 찬 호차 피함) · 노선 저장 전 초안
    4498: 차량 정원 11명 · 그날만 다른 차 — 날짜별 노선 탑승 인원이 정원(busCap, 기본 11)을 넘으면 차량표 인원 칸 빨강·위에 «정원 넘는 날» 목록·노선 머리 «정원 초과»·동선 도우미 경고 · 인원 칸(또는 목록)을 누르면 그날 탑승자마다 «원래 차 / 다른 호차 / 따로 픽업·하원»을 그날만 지정(새 칸 CAMP.busMove[날짜][학생@방향], 차량 제외와 같은 방식) · 원래 차 칸 «→2호차/따로»·인원에서 빠짐, 옮겨 간 차엔 «그날만» 줄·인원 더함 · 휴대폰 차량·엑셀·카톡 공지(«이날만 다른 차» 줄)에도 반영 · 노선 구성·다른 날은 그대로
    4497: 지난 캠프 정류장 가져오기 = 같은 학생만 — 예전 «노선 통째 복사(이번에 없는 학생도 미연결로 들어옴)» 대신, 이번 차량 신청자 중 지난 캠프에도 같은 방향을 탄 같은 사람(samePerson)만 최근 2회 캠프 중 가장 최근 정류장·탑승 시간으로 동선 도우미에 넣음(같은 이름 정류장 → 100m 안 정류장 → 없으면 정류장 관리 등록 후 시간 맞는 호차에 시간 순서로) · 이미 배정한 학생은 그대로 · 차량표 [📋]는 등원/하원 골라 동선 도우미에서 가져오기 · 동선 도우미 위 [📋 지난 캠프 정류장] · 노선 저장 전까지 초안(되돌리기 가능) · 동선 도우미 «🔁 지난 캠프 차량 이력» 알림: 새로 배정할 학생마다 최근 2회 차량 이력·지난 정류장·이번 신청 장소 같음/비슷/다름 + [넣기](신청 장소만 있는 이력은 참고만)
@@ -8638,12 +8644,15 @@ function vBus(){
   var dw=UI.busDow||0;
   var ds = dw ? allDs.filter(function(d){ return new Date(d+"T00:00:00").getDay()===dw; }) : allDs;
   var rts = dw ? allRts.filter(function(rt){ return routeRunsOn(rt, dowSample(dw)); }) : allRts;
+  var bDir=busTabDir();                                   /* [4501] 등원 / 하원 / 전체 탭 */
+  var rtsAllDir=rts;
+  if(bDir) rts=rts.filter(function(rt){ return rt.dir===bDir; });
   if(dw && !ds.length) ds=allDs;
   /* 접어 둔 날짜는 표에서 감춥니다 (자료는 그대로 남습니다) */
   var bcol=BUSCOL(), foldN=0;
   ds = ds.filter(function(d){ if(bcol[d]){ foldN++; return false; } return true; });
   if(!ds.length){ ds=allDs.slice(-1); foldN=Math.max(0, allDs.length-1); }   /* 전부 접히면 마지막 하루는 남깁니다 */
-  var riders=CAMP.students.filter(function(s){return s.bus;});
+  var riders=CAMP.students.filter(function(s){ return s.bus && (!bDir || busRidesDir(s,bDir)); });   /* [4501] 탭 방향을 타는 학생 */
   var inRoute={}; rts.forEach(function(rt){ rt.stops.forEach(function(st){ if(st.sid) inRoute[st.sid]=1; }); });
   var miss=riders.filter(function(s){ return !inRoute[s.id]; });
   /* 같은 방향(등원/하원) 안에서 한 학생이 여러 정류장에 걸쳐 있으면 '중복(요일별 위치)' 으로 봄 */
@@ -8673,14 +8682,11 @@ function vBus(){
         '<i style="width:15px;height:15px;border-radius:4px;background:#EAF6EE;border:1px solid #C9E4D3;display:inline-block"></i>'+
         '<b>🚌 탑승</b></span>'+
     '</span>'+
-    '<button class="btn" style="padding:8px 12px;font-size:12.5px" onclick="openBusPlan()" '+
-      'title="지도에서 정류장을 보고 차수별 등원 동선을 추천받습니다">🗺 등원 동선</button>'+
-    '<button class="btn" style="padding:8px 12px;font-size:12.5px;background:var(--green);border-color:var(--green)" onclick="openBusPlan(\'하원\')" '+
-      'title="도장 출발 → 가까운 곳부터 내리는 하원 동선을 만듭니다 (하원 노선이 없으면 등원 노선을 거꾸로 이어받음)">🏠 하원 동선</button>'+
+    '<button class="btn" style="padding:8px 14px;font-size:13px" onclick="openBusPlan(\''+(bDir||"등원")+'\')" '+   /* [4501] 등원·하원 동선·지난 캠프 정류장은 모두 동선 도우미 안에서 */
+      'title="차량 동선 도우미 — 안에서 [🚌 등원 | 🏠 하원]을 골라 따로 관리합니다 (지도·정류장·탑승자 배치·지난 캠프 정류장·탑승 장소 추천·카톡 공지)">🗺 동선 도우미</button>'+
     (busLocked(1)?'<span class="lockNote">🔒 잠금 중 — 수정하려면 아래에서 해제</span>':
-      '<button class="btn line" style="padding:8px 12px;font-size:12.5px" onclick="openBusCopy()" '+
-      'title="지난 캠프에 탔던 같은 학생만, 그 정류장·시간을 이번 동선 도우미에 넣습니다">📋 지난 캠프에서 가져오기</button>'+
       '<button class="btn line" style="padding:8px 12px;font-size:12.5px" onclick="addRoute()">＋ 노선</button>')+'</div>'+
+    busDirTabs(allRts)+
     lockBar()+
     '<div class="small" style="margin:-4px 0 12px;color:var(--sub)">'+
     '<b style="color:#B07D1A">장소가 여러 곳인 캠프생</b>(하원 장소가 날마다 바뀌는 경우)은 칸에 <b style="color:#B07D1A">?</b> 가 뜹니다. '+
@@ -8707,8 +8713,8 @@ function vBus(){
     h+='</div></div>';
   }
 
-  h+=busCapBanner();   /* [4498] 정원 넘는 날 */
-  if(!rts.length) return h+'<div class="empty">등록된 노선이 없습니다. ‘＋ 노선’으로 추가하세요.</div>';
+  h+=busCapBanner(bDir);   /* [4498] 정원 넘는 날 · [4501] 탭 방향만 */
+  if(!rts.length) return h+busDowBar()+busCheckHtml(bDir)+'<div class="empty">'+(bDir&&rtsAllDir.length?bDir+' 노선이 없습니다. 동선 도우미에서 '+bDir+' 동선을 만들거나 ‘＋ 노선’으로 추가하세요.':'등록된 노선이 없습니다. ‘＋ 노선’으로 추가하세요.')+'</div>';
 
   /* ── 선택한 날짜 기준 승차/하차 총 인원 요약 ── */
   var selDay = UI.date;
@@ -8731,7 +8737,7 @@ function vBus(){
   });
   var goSum=Object.keys(_goIds).length, backSum=Object.keys(_backIds).length;
   var absSum=Object.keys(_absIds).length;
-  h+=busDowBar()+busCheckHtml();
+  h+=busDowBar()+busCheckHtml(bDir);
   if(foldN) h+='<div class="small" style="background:#F1EEE7;border-radius:8px;padding:7px 11px;margin-bottom:9px;'+
     'display:flex;align-items:center;gap:8px">🗂 지난 <b>'+foldN+'일</b>을 접어 두었습니다 — 날짜 칸을 누르면 그 날까지 접거나 펼칩니다.'+
     '<button class="btn line" style="margin-left:auto;padding:3px 9px;font-size:11px" onclick="busExpandAll()">모두 펼치기</button></div>';
@@ -8759,7 +8765,7 @@ function vBus(){
   var wstart=weekStarts();
   /* 모든 노선을 하나의 가로 스크롤 안에 → 좌우 스크롤 시 함께 움직이고 날짜가 위아래로 정렬됨 */
   var busTblW = 56+230+88+46 + 34*ds.length + 52+64;   /* 표 전체 폭 */
-  h+='<div class="card" style="padding:0;overflow:hidden"><div data-scrollkeep="bus" style="overflow:auto;max-height:76vh;padding:0 0 10px">';
+  h+='<div class="card" style="padding:0;overflow:visible"><div data-scrollkeep="bus" id="busTblBox" onscroll="busHBarSync(0)" style="overflow-x:auto;overflow-y:hidden;padding:0 0 10px;border-radius:14px 14px 0 0">';   /* [4501] 위아래는 화면 전체로(표 안 세로 스크롤 없음), 좌우만 */
   rts.forEach(function(rt,_ri){
     var ri = allRts.indexOf(rt);   /* 걸러낸 뒤에도 원래 노선 번호로 수정되게 */
     var sidStopCount = dirCount[rt.dir]||{};   /* 이 노선 방향 안에서의 학생별 정류장 수 */
@@ -8919,8 +8925,37 @@ function vBus(){
     });
     h+='<td class="hdrSum"></td><td class="hdrSum"></td></tr></tbody></table>';
   });
-  h+='</div></div>';
+  h+='</div>'+
+    /* [4501] 좌우 이동 막대 — 화면 아래에 붙어 있어 표 끝까지 내려가지 않아도 좌우로 옮길 수 있음 */
+    '<div id="busHBar" onscroll="busHBarSync(1)" style="position:sticky;bottom:0;z-index:25;overflow-x:auto;overflow-y:hidden;height:16px;background:#F4F2EDee;border-top:1px solid var(--line);border-radius:0 0 14px 14px">'+
+      '<div style="width:'+busTblW+'px;height:1px"></div></div>'+
+    '</div>';
+  setTimeout(busHBarFit, 0);
   return h;
+}
+/* [4501] 차량 운행표 등원/하원 탭 */
+function busTabDir(){ var v=UI.busTab; if(v===undefined){ try{ v=localStorage.getItem('naracha-camp-bustab'); }catch(e){} if(v===null||v===undefined) v="등원"; UI.busTab=v; } return (v==="등원"||v==="하원")? v : ""; }
+function setBusTab(v){ UI.busTab=v; try{ localStorage.setItem('naracha-camp-bustab', v); }catch(e){} render(); }
+function busDirTabs(allRts){
+  var cur=busTabDir();
+  var cnt=function(dir){ return allRts.filter(function(rt){ return !dir || rt.dir===dir; }).length; };
+  var one=function(v,label,col){
+    var on=cur===v;
+    return '<button class="busTabBtn'+(on?' on':'')+'" style="'+(on?'background:'+col+';border-color:'+col+';color:#fff':'color:'+col)+'" onclick="setBusTab(\''+v+'\')">'+label+
+      ' <span style="font-weight:600;font-size:11.5px;opacity:.8">노선 '+cnt(v)+'</span></button>';
+  };
+  return '<div class="busTabs" role="tablist">'+one("등원","🚌 등원","var(--blue)")+one("하원","🏠 하원","var(--green)")+one("","전체","#6B6459")+'</div>';
+}
+function busHBarSync(fromBar){
+  var a=document.getElementById("busTblBox"), b=document.getElementById("busHBar"); if(!a||!b) return;
+  if(UI._busHB) return; UI._busHB=1;
+  if(fromBar) a.scrollLeft=b.scrollLeft; else b.scrollLeft=a.scrollLeft;
+  setTimeout(function(){ UI._busHB=0; },0);
+}
+function busHBarFit(){
+  var a=document.getElementById("busTblBox"), b=document.getElementById("busHBar"); if(!a||!b) return;
+  b.style.display = (a.scrollWidth>a.clientWidth+2)? "" : "none";   /* 좌우로 넘치지 않으면 막대 숨김 */
+  b.scrollLeft=a.scrollLeft;
 }
 
 /* ══════════ 🗺 차량 동선 도우미 (v4462) ══════════
@@ -10346,12 +10381,12 @@ function renderBusPlan(){
 function bpHeadHtml(){
   var cov=bpCoverage();
   return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">'+
-    '<h2 style="margin:0">🗺 '+bpDir()+' 동선 도우미</h2>'+
-    '<span style="display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden" title="등원·하원 동선을 따로 만듭니다">'+   /* [4487] */
+    '<h2 style="margin:0">🗺 차량 동선 도우미</h2>'+   /* [4501] 제목은 하나, 등원·하원은 아래 단추로 따로 관리 */
+    '<span id="bpDirSw" style="display:inline-flex;border:2px solid '+(bpBack()?'var(--green)':'var(--blue)')+';border-radius:10px;overflow:hidden" title="등원·하원 동선을 따로 만들고 저장합니다">'+   /* [4487] */
       ["등원","하원"].map(function(dv){
         var on=bpDir()===dv, col=(dv==="등원"?"var(--blue)":"var(--green)");
-        return '<button class="btn" style="border-radius:0;padding:6px 13px;font-size:12.5px;'+(on?'background:'+col+';border-color:'+col+';color:#fff':'background:#fff;color:'+col+';border-color:transparent')+'" '+
-          'onclick="bpSetDir(\''+dv+'\')">'+(dv==="등원"?"🚌 등원":"🏠 하원")+'</button>'; }).join("")+'</span>'+
+        return '<button class="btn" style="border-radius:0;padding:8px 18px;font-size:14px;font-weight:800;'+(on?'background:'+col+';border-color:'+col+';color:#fff':'background:#fff;color:'+col+';border-color:transparent')+'" '+
+          'onclick="bpSetDir(\''+dv+'\')">'+(dv==="등원"?"🚌 등원":"🏠 하원")+(on?' 동선':'')+'</button>'; }).join("")+'</span>'+
     '<span class="small">'+bpWaves().map(function(wm){ return esc(wm.label)+' '+wm.s+'~'+wm.e; }).join(' · ')+
     (bpBack()?' (도장 출발 → 가까운 곳부터 내림)':' (앞차=먼 곳, 뒷차=도장 근처)')+
     (UI.bp.d && UI.bp.d.from==="fromGo"?' · <b style="color:var(--green)">등원 노선을 거꾸로 이어받은 초안</b>':'')+
@@ -10387,7 +10422,8 @@ function bpRight(){
   var ki=function(o){ return UI.bp.keys.indexOf(o.k); };
   var pat=bpPrevPat();
   var warns=bpWarns(P);
-  var h=bpNoticeHtml();
+  var h="";
+  var hTop="";     /* [4501] 공지·이동 안내·경고는 미배정 줄 아래로 */
   if(UI.bp.moveSid){
     var ms=bpStuOf(UI.bp.moveSid);
     h+='<div style="background:var(--blueSoft);border:1.5px solid var(--blue);border-radius:9px;padding:7px 11px;margin-bottom:8px" class="small">'+
@@ -10395,10 +10431,11 @@ function bpRight(){
        '<button class="btn gray" style="padding:2px 9px;font-size:11px" onclick="bpMoveAsk(\''+UI.bp.moveSid+'\')">취소</button></div>';
   }
   if(warns.length) h+='<div class="small" style="background:var(--amberSoft);border-radius:9px;padding:7px 11px;margin-bottom:8px;line-height:1.7">'+warns.map(esc).join("<br>")+'</div>';
+  hTop=h; h="";
   /* 4480: 맨 위 — 미배정 이름 배지(끌어서 정류장 줄·차수 칸에 놓기) + 이름으로 찾기 */
   h+='<div id="bpUnBar" data-bpdrop="1" ondragover="bpBoxOver(event)" ondragleave="bpBoxLeave(event)" ondrop="bpDropOnUn(event)" '+
      'style="background:'+(P.un.length?'var(--amberSoft)':'#F7F6F2')+';border:1.5px solid '+(P.un.length?'var(--amber)':'var(--line)')+';border-radius:10px;padding:8px 11px;margin-bottom:10px'+
-       (P.un.length?';position:sticky;top:0;z-index:20;max-height:48vh;overflow:auto;box-shadow:0 4px 12px rgba(120,90,20,.18)':'')+'">'+   /* [4494] 미배정 있으면 오른쪽 칸 위에 고정 */
+       (P.un.length?';position:sticky;top:0;z-index:20;max-height:38vh;overflow:auto;box-shadow:0 4px 12px rgba(120,90,20,.18)':'')+'">'+   /* [4494] 미배정 있으면 오른쪽 칸 위에 고정 */
      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
        '<b style="color:'+(P.un.length?'#8A5A00':'var(--green)')+';font-size:13px">'+(P.un.length?'🚸 미배정 '+P.un.length+'명':'✓ 미배정 없음')+'</b>'+
        '<span class="small" style="color:var(--sub)">이름을 끌어서 노선의 정류장 줄에 놓으세요 · 여기로 끌어 놓으면 배정 풀기 · <b>신청:</b> 학부모가 적은 장소(참고용)</span>'+
@@ -10406,7 +10443,7 @@ function bpRight(){
        '<input class="input" id="bpNameQ" style="margin:0 0 0 auto;width:190px;padding:5px 9px;font-size:12.5px" placeholder="👤 이름으로 찾기" '+
          'value="'+esc(UI.bp.nameQ||"")+'" oninput="bpNameKey(this.value)" title="학생 이름으로 찾아서 정류장에 넣습니다">'+
      '</div>'+
-     (P.un.length?'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;max-height:24vh;overflow:auto">'+P.un.map(function(x){
+     (P.un.length?'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;max-height:22vh;overflow:auto">'+P.un.map(function(x){
         var st=bpStuOf(x.sid); if(!st) return "";
         var rs=x.rec? bpRecStop(x.rec) : null;
         return '<span style="white-space:nowrap">'+bpChip(x.sid,'background:#fff;')+
@@ -10415,6 +10452,7 @@ function bpRight(){
       }).join("")+'</div>':'')+
      '<div id="bpNameRes">'+bpNameResHtml()+'</div>'+
      '</div>';
+  h+=bpNoticeHtml()+hTop;  /* [4501] */
   h+=bpPrevNoticeHtml();   /* 4497: 새로 배정할 학생의 지난 캠프(최근 2회) 차량 이력·장소 비교 */
   h+=bpRecHtml();          /* 4499: 탑승 장소 추천(대로변 기준) */
   var riderChips=function(o){
@@ -11497,8 +11535,8 @@ function busCapOvers(){
   });
   return out;
 }
-function busCapBanner(){
-  var ov=busCapOvers(); if(!ov.length) return "";
+function busCapBanner(dir){
+  var ov=busCapOvers().filter(function(o){ return !dir || o.rt.dir===dir; }); if(!ov.length) return "";
   return '<div class="card" id="busCapBar" style="background:var(--redSoft);border:1.5px solid var(--red);padding:11px 14px">'+
     '<b style="font-size:13.5px;color:var(--red)">🚐 차량 정원('+busCap()+'명) 넘는 날 '+ov.length+'건</b>'+
     '<span class="small" style="margin-left:8px;color:var(--sub)">눌러서 그날만 일부 학생을 다른 차·따로 픽업으로 옮기세요 (다른 날은 그대로)</span>'+
@@ -12138,10 +12176,11 @@ function busUnassigned(n){
   });
   return out;
 }
-function busCheckHtml(){
+function busCheckHtml(dir){
   var rows=[];
   [1,2,3,4,5].forEach(function(n){
     var u=busUnassigned(n);
+    if(dir==="등원") u.back=[]; else if(dir==="하원") u.go=[];   /* [4501] 탭 방향만 */
     if(u.go.length||u.back.length)
       rows.push('<b>'+DOWK[n]+'요일</b> — '+
         (u.go.length?'<span style="color:var(--blue)">등원 '+u.go.length+'명</span> ('+esc(u.go.join(", "))+')':'')+
@@ -12152,7 +12191,7 @@ function busCheckHtml(){
   if(und.length) rows.push('<b style="color:#8A5A00">편도 방향 미정 '+und.length+'명</b> — '+esc(und.map(function(s){ return s.name; }).join(", "))+
     ' <span style="color:var(--sub)">(학적부 «편도 방향»에서 등원만/하원만을 정해 주세요)</span>');
   if(!rows.length) return '<div class="small" style="background:var(--greenSoft);border-radius:8px;padding:8px 11px;margin-bottom:10px">'+
-    '✅ 모든 요일에 차량 신청 캠프생이 노선에 배정되어 있습니다.</div>';
+    '✅ 모든 요일에 차량 신청 캠프생이 '+(dir?dir+' ':'')+'노선에 배정되어 있습니다.</div>';
   return '<div class="small" style="background:var(--amberSoft);border:1.5px solid var(--amber);border-radius:8px;'+
     'padding:9px 11px;margin-bottom:10px;line-height:1.7">'+
     '<b style="color:#8A5A00">🚌 노선에 아직 없는 캠프생</b><br>'+rows.join('<br>')+'</div>';
