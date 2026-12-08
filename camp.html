@@ -705,6 +705,10 @@
   .busTabBtn { border:1.5px solid var(--line); border-bottom:none; background:#fff; padding:9px 22px; font-size:14.5px; font-weight:800;
     border-radius:10px 10px 0 0; margin-right:4px; cursor:pointer; font-family:inherit; }
   .busTabBtn:not(.on):hover { background:#F7F5F0; }
+  /* [4502] 표 자체의 좌우 막대는 숨김 — 화면 아래에 붙는 막대(#busHBar) 하나만 (트랙패드·Shift+휠은 그대로 됨) */
+  .busTblBox { scrollbar-width:none; }
+  .busTblBox::-webkit-scrollbar { display:none; height:0; }
+  #busHBar { scrollbar-width:auto; }
   /* 이 코스가 그 요일에 운행하지 않는 날 — 빗금 */
   .busTbl tbody td.cNoRun  { background:repeating-linear-gradient(45deg,#E8E4DB 0 4px,#DCD7CC 4px 8px) !important;
                              color:#B0A99C !important; }                              /* 캠프는 오지만 이 정류장은 아님 */
@@ -1059,7 +1063,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261208.4501";   /* 4501: 차량 화면 정리 — 차량 운행표에 [🚌 등원 | 🏠 하원 | 전체] 탭(기기에 기억, 처음은 등원) · 탭 방향의 노선·미배정·정원 넘는 날·노선에 없는 캠프생만 표시 · 운행표 안 위아래 스크롤 없앰(화면 전체로 내려 봄, 좌우만 표 안에서 — 화면 아래 붙는 좌우 막대) · [등원 동선][하원 동선][지난 캠프에서 가져오기] 단추를 [🗺 동선 도우미] 하나로(지금 탭 방향으로 열림) · 도우미 제목 «차량 동선 도우미», 안의 [🚌 등원 | 🏠 하원] 단추로 따로 관리 · 도우미 오른쪽 «🚸 미배정» 줄을 맨 위로(공지·경고보다 먼저, 미배정 있으면 고정)
+var APP_VER = "v20261208.4502";   /* 4502: 차량 운행표 아래 좌우 막대가 2개(표 자체 막대 + 화면 아래 붙는 막대)로 보이던 문제 — 표 자체 막대를 숨기고 화면 아래 막대 하나만
+   4501: 4501: 차량 화면 정리 — 차량 운행표에 [🚌 등원 | 🏠 하원 | 전체] 탭(기기에 기억, 처음은 등원) · 탭 방향의 노선·미배정·정원 넘는 날·노선에 없는 캠프생만 표시 · 운행표 안 위아래 스크롤 없앰(화면 전체로 내려 봄, 좌우만 표 안에서 — 화면 아래 붙는 좌우 막대) · [등원 동선][하원 동선][지난 캠프에서 가져오기] 단추를 [🗺 동선 도우미] 하나로(지금 탭 방향으로 열림) · 도우미 제목 «차량 동선 도우미», 안의 [🚌 등원 | 🏠 하원] 단추로 따로 관리 · 도우미 오른쪽 «🚸 미배정» 줄을 맨 위로(공지·경고보다 먼저, 미배정 있으면 고정)
    4500: 4500: 탑승 장소 추천 위치 찾기 정확도 — 카카오 «정확도순»(도장 7km)으로 찾고(예: 정자역 → 역, 512동 → 그 동 건물), 못 찾으면 동·호수 떼고 다시 · 끝의 «앞·근처·주변·건너편·맞은편»은 떼고 찾음(…출구앞점 가게에 걸리던 문제) · 정문·후문은 지도 정식 아파트 이름으로 먼저 찾음 · 대로 정보를 먼저 받고 못 받으면 알림
    4499: 탑승 장소 추천 — 동선 도우미 «🧭 탑승 장소 추천»: 미배정 학생의 신청 장소를 보고 ① 관장님이 만든 정류장(이름 같음·250m 안)이면 그 정류장(고치지 않음) ② 탑승 지점(정문·후문·앞·대로변)을 적었고 대로변(120m 안 버스 다니는 길)이면 바로 탑승 ③ 아파트 동·호수·건물이면 카카오 «○○ 정문/후문» 중 대로에 가까운 문, 없으면 «○○ 대로변 쪽» — 대로 판단은 오픈스트리트맵 버스정류장 위치(도장 7km, 기기에 30일 보관) · [넣기]/[모두 넣기·동선 추천]: 기존 정류장 순서는 그대로, 거리가 가장 덜 늘어나는 호차·자리에 끼움(정원 찬 호차 피함) · 노선 저장 전 초안
    4498: 차량 정원 11명 · 그날만 다른 차 — 날짜별 노선 탑승 인원이 정원(busCap, 기본 11)을 넘으면 차량표 인원 칸 빨강·위에 «정원 넘는 날» 목록·노선 머리 «정원 초과»·동선 도우미 경고 · 인원 칸(또는 목록)을 누르면 그날 탑승자마다 «원래 차 / 다른 호차 / 따로 픽업·하원»을 그날만 지정(새 칸 CAMP.busMove[날짜][학생@방향], 차량 제외와 같은 방식) · 원래 차 칸 «→2호차/따로»·인원에서 빠짐, 옮겨 간 차엔 «그날만» 줄·인원 더함 · 휴대폰 차량·엑셀·카톡 공지(«이날만 다른 차» 줄)에도 반영 · 노선 구성·다른 날은 그대로
@@ -8765,7 +8770,7 @@ function vBus(){
   var wstart=weekStarts();
   /* 모든 노선을 하나의 가로 스크롤 안에 → 좌우 스크롤 시 함께 움직이고 날짜가 위아래로 정렬됨 */
   var busTblW = 56+230+88+46 + 34*ds.length + 52+64;   /* 표 전체 폭 */
-  h+='<div class="card" style="padding:0;overflow:visible"><div data-scrollkeep="bus" id="busTblBox" onscroll="busHBarSync(0)" style="overflow-x:auto;overflow-y:hidden;padding:0 0 10px;border-radius:14px 14px 0 0">';   /* [4501] 위아래는 화면 전체로(표 안 세로 스크롤 없음), 좌우만 */
+  h+='<div class="card" style="padding:0;overflow:visible"><div data-scrollkeep="bus" id="busTblBox" class="busTblBox" onscroll="busHBarSync(0)" style="overflow-x:auto;overflow-y:hidden;padding:0 0 10px;border-radius:14px 14px 0 0">';   /* [4501] 위아래는 화면 전체로(표 안 세로 스크롤 없음), 좌우만 */
   rts.forEach(function(rt,_ri){
     var ri = allRts.indexOf(rt);   /* 걸러낸 뒤에도 원래 노선 번호로 수정되게 */
     var sidStopCount = dirCount[rt.dir]||{};   /* 이 노선 방향 안에서의 학생별 정류장 수 */
