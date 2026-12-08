@@ -698,6 +698,8 @@
   /* ── 차량표 : «아예 안 오는 날» 과 «와도 이 차는 안 타는 날» 을 확실히 구분 ── */
   .busTbl tbody td.cNoCamp { background:#6E675C !important; color:#B8B1A5 !important; font-weight:700 !important; }  /* 캠프 자체를 안 오는 날 */
   .busTbl tbody td.cOther  { background:#EFEBE3 !important; color:#A79F92 !important; }
+  .busTbl tbody td.cMove   { background:#EEE8FB !important; color:#6B3FB5 !important; font-size:9.5px !important; letter-spacing:-.6px; }   /* [4498] 그날만 다른 차 */
+  .busTbl td.capOver { background:var(--red) !important; color:#fff !important; }
   /* 이 코스가 그 요일에 운행하지 않는 날 — 빗금 */
   .busTbl tbody td.cNoRun  { background:repeating-linear-gradient(45deg,#E8E4DB 0 4px,#DCD7CC 4px 8px) !important;
                              color:#B0A99C !important; }                              /* 캠프는 오지만 이 정류장은 아님 */
@@ -1052,7 +1054,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261208.4497";   /* 4497: 지난 캠프 정류장 가져오기 = 같은 학생만 — 예전 «노선 통째 복사(이번에 없는 학생도 미연결로 들어옴)» 대신, 이번 차량 신청자 중 지난 캠프에도 같은 방향을 탄 같은 사람(samePerson)만 최근 2회 캠프 중 가장 최근 정류장·탑승 시간으로 동선 도우미에 넣음(같은 이름 정류장 → 100m 안 정류장 → 없으면 정류장 관리 등록 후 시간 맞는 호차에 시간 순서로) · 이미 배정한 학생은 그대로 · 차량표 [📋]는 등원/하원 골라 동선 도우미에서 가져오기 · 동선 도우미 위 [📋 지난 캠프 정류장] · 노선 저장 전까지 초안(되돌리기 가능) · 동선 도우미 «🔁 지난 캠프 차량 이력» 알림: 새로 배정할 학생마다 최근 2회 차량 이력·지난 정류장·이번 신청 장소 같음/비슷/다름 + [넣기](신청 장소만 있는 이력은 참고만)
+var APP_VER = "v20261208.4498";   /* 4498: 차량 정원 11명 · 그날만 다른 차 — 날짜별 노선 탑승 인원이 정원(busCap, 기본 11)을 넘으면 차량표 인원 칸 빨강·위에 «정원 넘는 날» 목록·노선 머리 «정원 초과»·동선 도우미 경고 · 인원 칸(또는 목록)을 누르면 그날 탑승자마다 «원래 차 / 다른 호차 / 따로 픽업·하원»을 그날만 지정(새 칸 CAMP.busMove[날짜][학생@방향], 차량 제외와 같은 방식) · 원래 차 칸 «→2호차/따로»·인원에서 빠짐, 옮겨 간 차엔 «그날만» 줄·인원 더함 · 휴대폰 차량·엑셀·카톡 공지(«이날만 다른 차» 줄)에도 반영 · 노선 구성·다른 날은 그대로
+   4497: 지난 캠프 정류장 가져오기 = 같은 학생만 — 예전 «노선 통째 복사(이번에 없는 학생도 미연결로 들어옴)» 대신, 이번 차량 신청자 중 지난 캠프에도 같은 방향을 탄 같은 사람(samePerson)만 최근 2회 캠프 중 가장 최근 정류장·탑승 시간으로 동선 도우미에 넣음(같은 이름 정류장 → 100m 안 정류장 → 없으면 정류장 관리 등록 후 시간 맞는 호차에 시간 순서로) · 이미 배정한 학생은 그대로 · 차량표 [📋]는 등원/하원 골라 동선 도우미에서 가져오기 · 동선 도우미 위 [📋 지난 캠프 정류장] · 노선 저장 전까지 초안(되돌리기 가능) · 동선 도우미 «🔁 지난 캠프 차량 이력» 알림: 새로 배정할 학생마다 최근 2회 차량 이력·지난 정류장·이번 신청 장소 같음/비슷/다름 + [넣기](신청 장소만 있는 이력은 참고만)
    4496: 동선 도우미 검색 위치 표시 — 검색 결과를 분홍 큰 핀(A·B…)+이름표로 지도에 표시 · 고른 후보(첫 결과 또는 «지도 이동»)는 더 크게·물결로 강조, 목록 줄도 분홍 바탕 · 네이버 지도·보조 지도 모두
    4495: ① 식사·레크레이션 제외 신청 — 패키지 «영어+체육 (식사·레크 제외)»(저장값 program 그대로, 이름만 쉽게) · 신청 수정 창에도 패키지 고르기 · 식사 인원(식단표·급식 달력·식사 기록)에서 식사 안 하는 학생 뺌(출석률 통계의 배치 연인원은 그대로) · 이름 옆 «🍽✕» 표시 · 등록·나누어 결제 안내 문구에 «영어 + 체육 수업료 — 식사·레크레이션 제외» ② 등원·하원 차량 기간 따로(예: 등원 2월부터, 하원 1월부터) — 학적부·신청 수정 창 «탑승 기간» 등원/하원 시작~끝(비우면 캠프 전체, 새 칸 busGoFrom·busGoTo·busBackFrom·busBackTo) · 기간 밖 날은 그 방향 차량표 칸 «기간외»·인원·휴대폰 차량·엑셀·카톡 공지에서 뺌 · 차량표 이름 옆 기간 표시 · 차량비는 그대로(왕복) · 지난 캠프는 모두 풀패키지·기간 없음이라 바뀌는 것 없음
    4494: 차량 — 노선 미배정 캠프생이 있으면 안내 칸이 화면 맨 위에 고정(차량 운행표에서 아래로 내려도 «⚠ 노선 미배정 N명»이 계속 보임 · 동선 도우미 오른쪽 «🚸 미배정» 줄도 위에 고정, 이름이 많으면 그 칸 안에서만 스크롤) · 미배정이 없으면 예전처럼 고정 안 함
@@ -8702,6 +8705,7 @@ function vBus(){
     h+='</div></div>';
   }
 
+  h+=busCapBanner();   /* [4498] 정원 넘는 날 */
   if(!rts.length) return h+'<div class="empty">등록된 노선이 없습니다. ‘＋ 노선’으로 추가하세요.</div>';
 
   /* ── 선택한 날짜 기준 승차/하차 총 인원 요약 ── */
@@ -8770,7 +8774,7 @@ function vBus(){
         'title="이 코스가 도는 요일입니다">🗓 '+esc(routeDayLabel(rt))+'</span>'+
       '<span class="small">정류장 '+rt.stops.filter(function(x){return x.name;}).length+'곳</span>'+
       '<span class="tag" style="background:#fff;color:'+accent+';border:1.5px solid '+accent+';font-size:12px">'+
-        fmtShort(selDay)+' '+(isGo?'승차':'하차')+' <b>'+routeRideCount(rt,selDay)+'명</b></span>'+
+        fmtShort(selDay)+' '+(isGo?'승차':'하차')+' <b>'+routeRideCount(rt,selDay)+'명</b>'+(busRideN(rt,selDay)>busCap()?' <b style="color:var(--red)">정원 초과</b>':'')+'</span>'+
       '<span style="margin-left:auto;display:flex;gap:5px">'+
       (busLocked(1)?'<span class="small" style="color:var(--sub)">🔒 구성 잠김</span>':
         '<button class="btn line" style="padding:6px 10px;font-size:12px" onclick="editRouteDays('+ri+')">🗓 운행요일</button>'+
@@ -8840,6 +8844,9 @@ function vBus(){
           cls='cBusAsk'; inner='?'; onTap="1";
         } else if(multi && pk!==sKey){      /* 그날은 다른 정류장에서 타고 내림 */
           cls='cOther'; inner='<span title="이 날은 다른 정류장에서 타고 내립니다">·</span>'; onTap="1";
+        } else if(busMovedOut(st,d,rt)){    /* [4498] 그날만 다른 차 · 따로 */
+          var mv=busMoveOf(st.sid,d,rt.dir);
+          cls='cMove'; inner='<span title="이 날만 '+esc(busMoveLong(mv))+' — 아래 인원 칸을 눌러 바꿀 수 있습니다">'+esc(busMoveLabel(mv))+'</span>';
         } else if(skip){                    /* 출석했지만 차량제외 → 안 탐 (끈 상태) */
           cls='cBusSkip'; inner='✕'; onTap="1";
         } else {                            /* 탈 예정 (출석 또는 미체크) → 진한 차량 아이콘 */
@@ -8871,8 +8878,23 @@ function vBus(){
            (absN?'<div class="small" style="color:var(--red);font-weight:700;font-size:9.5px;line-height:1.2">결석 '+absN+'</div>':'')+'</td>'+
          '<td>'+(busLocked(1)?'<span class="small" style="color:#C9C5BC">🔒</span>':'<button class="btn line" style="padding:4px 8px;font-size:11px" onclick="editStop('+ri+','+si+')">수정</button>')+'</td></tr>';
     });
+    /* [4498] 그날만 이 차로 옮겨 온 학생 — 따로 줄로 보여 줌 */
+    var mvIn={};
+    ds.forEach(function(d){ busMovedIn(rt,d).forEach(function(sid){ (mvIn[sid]=mvIn[sid]||{})[d]=1; }); });
+    Object.keys(mvIn).forEach(function(sid){
+      var s2=stuById(sid), hm=busHomeOf(sid,rt.dir), c2=0;
+      h+='<tr style="background:#F6F2FD"><td style="color:#6B3FB5;font-weight:700;font-size:11px">그날만</td>'+
+         '<td class="lft small" style="color:#6B3FB5">원래 '+esc(hm? busShortName(hm.rt.name)+' «'+(hm.st.place||'')+'»' : '')+'</td>'+
+         '<td class="lft" style="position:sticky;left:0;background:#F6F2FD;font-weight:700;z-index:1">'+esc(s2?s2.name:"")+'</td><td>'+esc(s2?s2.grade||"":"")+'</td>'+
+         ds.map(function(d){
+           if(isHol(d)) return '<td class="dcell '+(wstart[d]?'wk ':'')+'cHol">/</td>';
+           if(mvIn[sid][d]){ c2++; return '<td class="dcell '+(wstart[d]?'wk ':'')+'cBusOn" style="font-weight:700;font-size:15px" title="이 날만 이 차">'+busGlyph(isGo)+'</td>'; }
+           return '<td class="dcell '+(wstart[d]?'wk ':'')+'cOther">·</td>';
+         }).join("")+
+         '<td class="hdrSum" style="font-weight:800">'+c2+'</td><td></td></tr>';
+    });
     h+='<tr><td colspan="4" class="lft" style="font-weight:800;background:#FBFAF7">'+(isGo?'승차 인원':'하차 인원')+
-       '<span class="small" style="font-weight:600;margin-left:6px">결석·차량제외 뺀 실제 인원</span></td>';
+       '<span class="small" style="font-weight:600;margin-left:6px">결석·차량제외 뺀 실제 인원 · 정원 '+busCap()+'명 · 숫자를 누르면 그날만 조정</span></td>';
     ds.forEach(function(d){
       /* 일별 합계 — 한 학생이 여러 정류장에 있어도 1명으로만 셉니다 */
       var _ride={}, _abs={};
@@ -8881,13 +8903,17 @@ function vBus(){
         var s1=stuById(st.sid); if(!s1 || planOf(s1).indexOf(d)<0) return;
         if(attState(st.sid,d)===2){ _abs[st.sid]=1; return; }
         if(isBusSkip(st.sid,d,st)) return;
+        if(busMovedOut(st,d,rt)) return;    /* [4498] 그날만 다른 차 */
         _ride[st.sid]=1;
       });
+      busMovedIn(rt,d).forEach(function(sid){ _ride[sid]=1; });   /* [4498] 그날만 이 차 */
       var ab=Object.keys(_abs).length;      /* 결석으로 빠짐 */
       var n=Object.keys(_ride).length;
       if(isHol(d)){ h+='<td class="dcell '+(wstart[d]?'wk ':'')+'cHol">/</td>'; return; }
-      h+='<td class="dcell '+(wstart[d]?'wk ':'')+'hdrSum" style="font-weight:800;font-size:14px;color:'+accent+'">'+(n||'0')+
-         (ab?'<div class="small" style="color:var(--red);font-weight:800;font-size:9.5px;line-height:1.2">−'+ab+'</div>':'')+'</td>';
+      var over=n>busCap();
+      h+='<td class="dcell '+(wstart[d]?'wk ':'')+'hdrSum'+(over?' capOver':'')+'" style="font-weight:800;font-size:14px;color:'+accent+';cursor:pointer" '+
+         'onclick="busDayOpen('+ri+',\''+d+'\')" title="'+(over?'정원 '+busCap()+'명 초과 — ':'')+'누르면 이 날만 일부 학생을 다른 차·따로 픽업으로">'+(n||'0')+
+         (ab?'<div class="small" style="color:'+(over?'#fff':'var(--red)')+';font-weight:800;font-size:9.5px;line-height:1.2">−'+ab+'</div>':'')+'</td>';
     });
     h+='<td class="hdrSum"></td><td class="hdrSum"></td></tr></tbody></table>';
   });
@@ -9705,6 +9731,21 @@ function bpWarns(P){
     if(t > bpMin(win[1])+1)
       out.push("⚠️ "+bpWaveLabel(wave)+"가 빠듯합니다 (예상 "+(bpBack()?"마지막 하차 ":"복귀 ")+bpT(t)+") — 정류장을 다른 차로 옮기거나 줄이는 걸 권장");
   });
+  /* [4498] 차량 정원 — 날짜마다 호차 탑승 인원(결석·기간·그날만 이동 반영)이 정원을 넘으면 알림 */
+  var cap=busCap(), today=campToday();
+  P.waves.forEach(function(wx){
+    var over=[];
+    campDates().forEach(function(d){
+      if(d<today || isHol(d)) return;
+      var ids={};
+      wx.ord.forEach(function(o){ bpRidersOn(o,d).forEach(function(sid){ ids[sid]=1; }); });
+      var nm=bpWaveRouteName(wx.w);
+      ROUTES().forEach(function(rt){ if(rt.name===nm) busMovedIn(rt,d).forEach(function(sid){ ids[sid]=1; }); });
+      var n=Object.keys(ids).length; if(n>cap) over.push(fmtShort(d)+" "+n+"명");
+    });
+    if(over.length) out.push("🚐 "+bpWaveLabel(wx.w)+" 정원 "+cap+"명 넘는 날: "+over.slice(0,8).join(", ")+(over.length>8?" 외 "+(over.length-8)+"일":"")+
+      " — 차량표 인원 칸을 눌러 그날만 일부 학생을 다른 차·따로 픽업으로 옮기세요");
+  });
   return out;
 }
 function bpWaveKm(ord){
@@ -10156,8 +10197,23 @@ function bpRidersOn(o,date){
     if(planOf(st).indexOf(date)<0) return false;
     if(!busPeriodOn(st, bpDir(), date)) return false;   /* [4495] 탑승 기간 밖 */
     if(attState(sid,date)===2) return false;
+    var mv=busMoveOf(sid,date,bpDir());                  /* [4498] 그날만 다른 차 → 이 호차 명단에서 뺌(아래 «그날만» 줄로 안내) */
+    if(mv && mv!==bpWaveRouteName(o.wave)) return false;
     return true;
   });
+}
+function bpWaveRouteName(w){ return bpDir()+" "+bpWaveLabel(w)+" (동선 도우미)"; }
+/* [4498] 공지용 «그날만 다른 차» 줄 */
+function bpMoveLines(date){
+  if(!date) return [];
+  var day=(CAMP.busMove||{})[date]||{}, out=[];
+  Object.keys(day).forEach(function(k){
+    var i=k.lastIndexOf("@"), sid=k.slice(0,i), dir=k.slice(i+1);
+    if(dir!==bpDir()) return;
+    var s=stuById(sid); if(!s || planOf(s).indexOf(date)<0 || attState(sid,date)===2) return;
+    out.push(s.name+" "+(day[k]===BUS_SEP? "따로 픽업·하원" : ("→ "+busShortName(day[k]))));
+  });
+  return out;
 }
 function bpNoticeTxt(){
   var date=bpNoticeDate(), P=bpPlan();
@@ -10181,8 +10237,10 @@ function bpNoticeTxt(){
     });
     if(!back) L.push("→ "+wx.win[1]+" 도장 도착");
   });
+  var mvL=bpMoveLines(date);                               /* [4498] */
+  if(mvL.length){ L.push(""); L.push("※ 이날만 다른 차: "+mvL.join(" · ")); }
   if(date && skipped>0) L.push("");
-  if(date && skipped>0) L.push("※ 이날 결석·미배치 "+skipped+"명은 명단에서 뺐습니다.");
+  if(date && skipped>0) L.push("※ 이날 결석·미배치·다른 차 "+skipped+"명은 명단에서 뺐습니다.");
   if(back){ L.push(""); L.push("※ 하차 시간은 도로 사정에 따라 조금 달라질 수 있습니다."); }
   return L.join("\n");
 }
@@ -10218,6 +10276,8 @@ function bpNoticeImg(){
       });
       h+='</table>'+(back?'':'<div style="font-size:12px;color:#666;margin-top:3px">→ '+wx.win[1]+' 도장 도착</div>');
     });
+    var mvL2=bpMoveLines(date);                              /* [4498] */
+    if(mvL2.length) h+='<div style="font-size:13px;font-weight:700;color:#6B3FB5;margin-top:10px">※ 이날만 다른 차: '+esc(mvL2.join(" · "))+'</div>';
     box.innerHTML=h;
     document.body.appendChild(box);
     html2canvas(box,{scale:2,backgroundColor:"#ffffff",logging:false})
@@ -11178,6 +11238,10 @@ function mBus(){
       }
       return true;
     });
+    busMovedIn(rt,d).forEach(function(sid){   /* [4498] 그날만 이 차로 온 학생 */
+      var hm=busHomeOf(sid,rt.dir), s3=stuById(sid);
+      riders.push({ st:{ sid:sid, name:s3?s3.name:"", place:"(그날만) 원래 "+(hm? busShortName(hm.rt.name)+" «"+(hm.st.place||"")+"»" : ""), t:"", k:"mvin_"+sid }, et:"", mvIn:true });
+    });
     h+='<div class="mBusRoute" style="border-color:'+accentSoft+'">'+
        '<div class="mBusHead" style="background:'+accentSoft+';border-left:5px solid '+accent+'">'+
        '<span style="font-size:16px">'+(isGo?"🚌":"🏠")+'</span>'+
@@ -11192,21 +11256,22 @@ function mBus(){
       var st=o.st, s=stuById(st.sid);
       var sKey=stopKey(st);                                   /* 정류장별 — 중복 학생도 따로 */
       var absent=attState(st.sid,d)===2, skip=isBusSkip(st.sid,d,st);
+      var mvOut=!o.mvIn && busMovedOut(st,d,rt), mvTo=mvOut? busMoveOf(st.sid,d,rt.dir) : "";   /* [4498] */
       var bn=busNoteOf(sKey+"|"+(st.sid||""), d);
-      var off=absent||skip;
+      var off=absent||skip||mvOut;
       h+='<div class="mBusItem'+(off?" off":"")+'">'+
          '<div class="mBusTime" style="color:'+accent+(st.t?'':';opacity:.6')+'">'+esc(o.et||"–")+'</div>'+
          '<div class="mBusMid">'+
            '<div class="mBusName" onclick="callGuardian(\''+(s?s.id:"")+'\')" style="cursor:pointer">'+esc(s?s.name:st.name)+
              (s&&s.phone?' <span class="mCallHint">📞</span>':'')+
-             (absent?'<span class="bAbs">결석</span>':skip?'<span class="bSkip">차량제외</span>':'')+
+             (absent?'<span class="bAbs">결석</span>':skip?'<span class="bSkip">차량제외</span>':mvOut?'<span class="bSkip" style="background:#6B3FB5;color:#fff">그날만 '+esc(busMoveLabel(mvTo))+'</span>':o.mvIn?'<span class="bSkip" style="background:#6B3FB5;color:#fff">그날만 이 차</span>':'')+
              ((!absent&&!skip&&isMultiStop(st.sid,rt.dir)&&!pickOf(st.sid,d,rt.dir))
                ?'<span class="bSkip" style="background:var(--amber);color:#fff" title="타는 곳이 여러 군데인데 오늘 어디인지 아직 정하지 않았습니다. PC 차량표에서 정해 주세요.">장소 미정</span>':'')+'</div>'+
            '<div class="mBusPlace">'+esc(st.place||"")+'</div>'+
            (bn?'<div class="mBusNote">✎ '+esc(bn)+'</div>':'')+
          '</div>'+
          (busLocked(2)?'':'<button class="mBusMemo'+(bn?' on':'')+'" onclick="editBusNote(\''+sKey+'|'+(st.sid||"")+'\',\''+d+'\',\''+esc(s?s.name:st.name)+'\')" title="차량 메모">✎</button>')+
-         (absent?'<span class="mBusIco dim">✕</span>'
+         (absent||mvOut||o.mvIn?'<span class="mBusIco dim">'+(absent?'✕':(isGo?'🚌':'🚐'))+'</span>'
                 :'<button class="mBusIco'+(skip?" skip":"")+'" onclick="toggleBusSkip(\''+st.sid+'\',\''+d+'\',\''+sKey+'\')" title="탭하면 차량제외/복원">'+(skip?"✕":(isGo?"🚌":"🚐"))+'</button>')+
        '</div>';
     });
@@ -11373,6 +11438,136 @@ function busGlyph(isGo){
     ? '<span style="color:#1E2A52">🚌</span>'
     : '<span style="color:#1E7B3C">🚐</span>';
 }
+/* ══ [4498] 차량 정원 · 그날만 다른 차 (2026-12-08 관장님) ══
+   차량 정원 11명. 날짜별 노선 탑승 인원이 넘으면 빨갛게 표시하고,
+   그날만 일부 학생을 다른 호차나 «따로(별도 픽업·하원)»로 옮긴다 — 다른 날·노선 구성은 그대로.
+   CAMP.busMove[날짜][학생id@방향] = 옮겨 갈 노선 이름 | "@따로"   (busSkip과 같은 방식으로 저장·동기화) */
+var BUS_CAP_DEF=11, BUS_SEP="@따로";
+function busCap(){ var v=Number(CAMP.busCap); return v>0? v : BUS_CAP_DEF; }
+function BUSMOVE(){ if(!CAMP.busMove) CAMP.busMove={}; return CAMP.busMove; }
+function busMoveOf(sid,d,dir){ var day=(CAMP.busMove||{})[d]; return (sid && day && day[sid+"@"+dir]) || ""; }
+function busShortName(n){ return String(n||"").replace(/\s*\(동선 도우미\)\s*/,"").replace(/^(등원|하원)\s*/,"") || String(n||""); }
+function busMoveLabel(m){ return m===BUS_SEP? "따로" : ("→"+busShortName(m)); }
+function busMoveLong(m){ return m===BUS_SEP? "따로 픽업·하원(별도 차량)" : (busShortName(m)+"로 이동"); }
+/* 이 정류장 줄의 학생이 그날 다른 차로 빠졌나 */
+function busMovedOut(st,d,rt){ var m=st&&st.sid? busMoveOf(st.sid,d,rt.dir) : ""; return !!m && m!==rt.name; }
+/* 그날 이 노선으로 옮겨 온 학생(정류장은 다른 노선) — 그날 오고 결석 아니고 탑승 기간 안 */
+function busMovedIn(rt,d){
+  var day=(CAMP.busMove||{})[d]||{}, out=[];
+  Object.keys(day).forEach(function(k){
+    var i=k.lastIndexOf("@"), sid=k.slice(0,i), dir=k.slice(i+1);
+    if(dir!==rt.dir || day[k]!==rt.name) return;
+    if(rt.stops.some(function(st){ return st.sid===sid; })) return;
+    var s=stuById(sid); if(!s || planOf(s).indexOf(d)<0) return;
+    if(!busPeriodOn(s,dir,d) || attState(sid,d)===2) return;
+    out.push(sid);
+  });
+  return out;
+}
+/* 학생의 원래 노선(그 방향에서 정류장이 있는 첫 노선) */
+function busHomeOf(sid,dir){
+  var hit=null;
+  ROUTES().forEach(function(rt){ if(hit || rt.dir!==dir) return;
+    rt.stops.forEach(function(st){ if(!hit && st.sid===sid) hit={rt:rt, st:st}; }); });
+  return hit;
+}
+/* 차량표 인원 줄과 같은 셈(정원 비교용) — 결석·차량제외·그날만 이동 반영 */
+function busRideN(rt,d){
+  var ids={};
+  rt.stops.forEach(function(st){
+    if(!st.sid || !stopRunsOn(st,d,rt.dir)) return;
+    var s1=stuById(st.sid); if(!s1 || planOf(s1).indexOf(d)<0) return;
+    if(attState(st.sid,d)===2 || isBusSkip(st.sid,d,st) || busMovedOut(st,d,rt)) return;
+    ids[st.sid]=1;
+  });
+  busMovedIn(rt,d).forEach(function(sid){ ids[sid]=1; });
+  return Object.keys(ids).length;
+}
+/* 정원 초과 목록 — [{rt, ri, d, n}] (오늘 이후만) */
+function busCapOvers(){
+  var out=[], today=campToday(), cap=busCap();
+  ROUTES().forEach(function(rt,ri){
+    campDates().forEach(function(d){
+      if(d<today || isHol(d) || !routeRunsOn(rt,d)) return;
+      var n=busRideN(rt,d); if(n>cap) out.push({rt:rt, ri:ri, d:d, n:n});
+    });
+  });
+  return out;
+}
+function busCapBanner(){
+  var ov=busCapOvers(); if(!ov.length) return "";
+  return '<div class="card" id="busCapBar" style="background:var(--redSoft);border:1.5px solid var(--red);padding:11px 14px">'+
+    '<b style="font-size:13.5px;color:var(--red)">🚐 차량 정원('+busCap()+'명) 넘는 날 '+ov.length+'건</b>'+
+    '<span class="small" style="margin-left:8px;color:var(--sub)">눌러서 그날만 일부 학생을 다른 차·따로 픽업으로 옮기세요 (다른 날은 그대로)</span>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">'+ov.map(function(o){
+      return '<button class="btn line" style="padding:3px 10px;font-size:12px;color:var(--red);border-color:var(--red)" onclick="busDayOpen('+o.ri+',\''+o.d+'\')">'+
+        fmtShort(o.d)+' '+esc(o.rt.dir)+' '+esc(busShortName(o.rt.name))+' <b>'+o.n+'명</b></button>';
+    }).join("")+'</div></div>';
+}
+/* 그날 조정 창 — 이 노선 그날 탑승자(옮겨 간·온 학생 포함)마다 «원래 차 / 다른 호차 / 따로» */
+function busDayList(rt,d){
+  var ids=[], seen={};
+  rt.stops.forEach(function(st){
+    if(!st.sid || seen[st.sid] || !stopRunsOn(st,d,rt.dir)) return;
+    var s=stuById(st.sid); if(!s || planOf(s).indexOf(d)<0 || attState(st.sid,d)===2 || isBusSkip(st.sid,d,st)) return;
+    if(isMultiStop(st.sid, rt.dir)){ var pk=pickOf(st.sid,d,rt.dir); if(pk && pk!==stopKey(st)) return; }
+    seen[st.sid]=1; ids.push({sid:st.sid, st:st});
+  });
+  busMovedIn(rt,d).forEach(function(sid){ if(!seen[sid]){ seen[sid]=1; var h=busHomeOf(sid,rt.dir); ids.push({sid:sid, st:h?h.st:null, inn:true}); } });
+  return ids;
+}
+function busDayOpen(ri,d){
+  if(busGuard(2)) return;
+  var rt=ROUTES()[ri]; if(!rt) return;
+  var others=ROUTES().filter(function(x){ return x.dir===rt.dir && x!==rt && routeRunsOn(x,d); });
+  var L=busDayList(rt,d);
+  UI.busDay={ri:ri, d:d};
+  var rows=L.map(function(x,i){
+    var s=stuById(x.sid), home=busHomeOf(x.sid,rt.dir), H=home? home.rt.name : rt.name, cur=busMoveOf(x.sid,d,rt.dir);
+    var opts='<option value="">'+esc(busShortName(H))+' (원래 차)</option>'+
+      ROUTES().filter(function(x2){ return x2.dir===rt.dir && x2.name!==H && routeRunsOn(x2,d); }).map(function(x2){
+        return '<option value="'+esc(x2.name)+'"'+(cur===x2.name?' selected':'')+'>→ '+esc(busShortName(x2.name))+' (그날만)</option>'; }).join("")+
+      '<option value="'+BUS_SEP+'"'+(cur===BUS_SEP?' selected':'')+'>따로 픽업·하원 (그날만)</option>';
+    return '<tr><td class="lft" style="font-weight:700">'+esc(s?s.name:"")+'</td>'+
+      '<td class="lft small">'+esc(x.st? (x.st.place||"") : "")+(x.inn?' <span class="tag" style="background:#EEE8FB;color:#6B3FB5">그날만 이 차</span>':'')+'</td>'+
+      '<td><select class="input" style="margin:0;padding:4px 6px;font-size:12px" data-bdsid="'+x.sid+'" onchange="busDayCnt()">'+opts+'</select></td></tr>';
+  }).join("");
+  var h='<div class="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:640px">'+
+    '<h2 style="margin:0 0 4px">🚐 '+esc(fmtD(d))+' '+esc(rt.name)+' — 그날만 조정</h2>'+
+    '<div class="small" style="margin-bottom:10px;line-height:1.7">정원 <b>'+busCap()+'명</b>. 이 날만 일부 학생을 다른 호차나 <b>따로 픽업·하원</b>으로 옮깁니다. '+
+      '<b>다른 날과 노선 구성은 그대로</b>입니다.</div>'+
+    '<div id="busDayCnt" style="font-weight:800;margin-bottom:8px"></div>'+
+    '<div style="max-height:52vh;overflow:auto"><table class="sheet" style="width:100%"><thead><tr><th class="lft">이름</th><th class="lft">정류장</th><th>이 날</th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="3">이 날 탈 학생이 없습니다.</td></tr>')+'</tbody></table></div>'+
+    (others.length?'':'<div class="small" style="margin-top:6px;color:var(--sub)">같은 방향 다른 노선이 없어 «따로 픽업·하원»만 고를 수 있습니다.</div>')+
+    '<div class="row" style="margin-top:14px"><button class="btn full" onclick="busDaySave()">저장</button>'+
+    '<button class="btn gray full" onclick="closeModal()">취소</button></div></div></div>';
+  document.getElementById("modalHost").innerHTML=h;
+  busDayCnt();
+}
+function busDayCnt(){
+  var e=UI.busDay, rt=e&&ROUTES()[e.ri], box=document.getElementById("busDayCnt"); if(!rt||!box) return;
+  var n=0;
+  document.querySelectorAll("[data-bdsid]").forEach(function(sel){
+    var sid=sel.getAttribute("data-bdsid"), home=busHomeOf(sid,rt.dir), H=home? home.rt.name : rt.name;
+    var to=sel.value || H;
+    if(to===rt.name) n++;
+  });
+  var over=n>busCap();
+  box.innerHTML='이 차 인원 <span style="color:'+(over?'var(--red)':'var(--green)')+'">'+n+'명</span> / 정원 '+busCap()+'명'+(over?' — <span style="color:var(--red)">'+(n-busCap())+'명 더 옮겨야 합니다</span>':' ✓');
+}
+function busDaySave(){
+  if(busGuard(2)) return;
+  var e=UI.busDay, rt=e&&ROUTES()[e.ri]; if(!rt) return;
+  var bm=BUSMOVE(), day=bm[e.d]||{};
+  document.querySelectorAll("[data-bdsid]").forEach(function(sel){
+    var k=sel.getAttribute("data-bdsid")+"@"+rt.dir;
+    if(sel.value) day[k]=sel.value; else delete day[k];
+  });
+  if(Object.keys(day).length) bm[e.d]=day; else delete bm[e.d];
+  UI.busDay=null; saveLocal(); closeModal(); render();
+  showToast("🚐 "+fmtShort(e.d)+" 그날만 조정을 저장했습니다");
+}
 /* 특정 날짜에 한 노선이 실제로 태우는 인원 (결석·차량제외 뺀 수) */
 function routeRideCount(rt, d){
   /* 같은 학생이 여러 정류장에 있어도 1명으로만 셉니다 */
@@ -11382,12 +11577,14 @@ function routeRideCount(rt, d){
     var s=stuById(st.sid); if(!s || planOf(s).indexOf(d)<0) return;
     if(attState(st.sid,d)===2) return;          /* 결석 */
     if(isBusSkip(st.sid,d,st)) return;          /* 차량 제외 (정류장별) */
+    if(busMovedOut(st,d,rt)) return;            /* [4498] 그날만 다른 차 */
     if(isMultiStop(st.sid, rt.dir)){            /* 장소가 여럿이면 그날 고른 곳만 */
       var pk=pickOf(st.sid, d, rt.dir);
       if(!pk || pk!==stopKey(st)) return;
     }
     ids[st.sid]=1;
   });
+  busMovedIn(rt,d).forEach(function(sid){ ids[sid]=1; });   /* [4498] 그날만 이 차로 온 학생 */
   return Object.keys(ids).length;
 }
 /* ══ [4497] 지난 캠프 정류장 가져오기 — 같은 학생만 (2026-12-08 관장님) ══
@@ -12750,6 +12947,7 @@ function exportCSV(){
         var a=attState(st.sid,d);
         if(a===2) return "결";                               /* 결석 */
         if(isBusSkip(st.sid,d)) return "제외";               /* 차량 제외 */
+        if(busMovedOut(st,d,rt)) return busMoveLabel(busMoveOf(st.sid,d,rt.dir));   /* [4498] 그날만 다른 차 */
         return a===1 ? 1 : "";                               /* 출석1 · 미체크 공백 */
       });
       R.push([st.t, st.place+(dl?" ["+dl+"]":""), st.grade, st.name]
@@ -12757,7 +12955,8 @@ function exportCSV(){
     });
     R.push(["","","","탑승인원"].concat(ds.map(function(d){
       return rt.stops.filter(function(st){
-        return st.sid && stopRunsOn(st,d,rt.dir) && attState(st.sid,d)===1 && !isBusSkip(st.sid,d); }).length; })));
+        return st.sid && stopRunsOn(st,d,rt.dir) && attState(st.sid,d)===1 && !isBusSkip(st.sid,d) && !busMovedOut(st,d,rt); }).length
+        + busMovedIn(rt,d).filter(function(sid){ return attState(sid,d)===1; }).length; })));   /* [4498] 그날만 이 차 */
     R.push([]);
   });
   R.push([]); R.push(["[식단표 · 식비]"]);
