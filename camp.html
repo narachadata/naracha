@@ -705,6 +705,7 @@
   .busTabBtn { border:1.5px solid var(--line); border-bottom:none; background:#fff; padding:9px 22px; font-size:14.5px; font-weight:800;
     border-radius:10px 10px 0 0; margin-right:4px; cursor:pointer; font-family:inherit; }
   .busTabBtn:not(.on):hover { background:#F7F5F0; }
+  .busTbl td.placeMerge { vertical-align:middle; background:#fff !important; border-bottom:1px solid #DDD7CB; font-weight:700; }   /* [4503] 같은 정류장 합친 칸 */
   /* [4502] 표 자체의 좌우 막대는 숨김 — 화면 아래에 붙는 막대(#busHBar) 하나만 (트랙패드·Shift+휠은 그대로 됨) */
   .busTblBox { scrollbar-width:none; }
   .busTblBox::-webkit-scrollbar { display:none; height:0; }
@@ -1063,7 +1064,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261208.4502";   /* 4502: 차량 운행표 아래 좌우 막대가 2개(표 자체 막대 + 화면 아래 붙는 막대)로 보이던 문제 — 표 자체 막대를 숨기고 화면 아래 막대 하나만
+var APP_VER = "v20261208.4503";   /* 4503: 캠프등록생 표도 안에서 위아래 스크롤 없이 늘어나게(좌우만 표 안에서 — 화면 아래 붙는 좌우 막대, 표 자체 막대는 숨김) · 차량 운행표 — 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 표시(정류장 이름 + N명, 시간·이름·날짜 칸은 그대로) · 합친 줄의 요일 표시·[전체 날짜에 적용]은 이름 칸으로
+   4502: 4502: 차량 운행표 아래 좌우 막대가 2개(표 자체 막대 + 화면 아래 붙는 막대)로 보이던 문제 — 표 자체 막대를 숨기고 화면 아래 막대 하나만
    4501: 4501: 차량 화면 정리 — 차량 운행표에 [🚌 등원 | 🏠 하원 | 전체] 탭(기기에 기억, 처음은 등원) · 탭 방향의 노선·미배정·정원 넘는 날·노선에 없는 캠프생만 표시 · 운행표 안 위아래 스크롤 없앰(화면 전체로 내려 봄, 좌우만 표 안에서 — 화면 아래 붙는 좌우 막대) · [등원 동선][하원 동선][지난 캠프에서 가져오기] 단추를 [🗺 동선 도우미] 하나로(지금 탭 방향으로 열림) · 도우미 제목 «차량 동선 도우미», 안의 [🚌 등원 | 🏠 하원] 단추로 따로 관리 · 도우미 오른쪽 «🚸 미배정» 줄을 맨 위로(공지·경고보다 먼저, 미배정 있으면 고정)
    4500: 4500: 탑승 장소 추천 위치 찾기 정확도 — 카카오 «정확도순»(도장 7km)으로 찾고(예: 정자역 → 역, 512동 → 그 동 건물), 못 찾으면 동·호수 떼고 다시 · 끝의 «앞·근처·주변·건너편·맞은편»은 떼고 찾음(…출구앞점 가게에 걸리던 문제) · 정문·후문은 지도 정식 아파트 이름으로 먼저 찾음 · 대로 정보를 먼저 받고 못 받으면 알림
    4499: 탑승 장소 추천 — 동선 도우미 «🧭 탑승 장소 추천»: 미배정 학생의 신청 장소를 보고 ① 관장님이 만든 정류장(이름 같음·250m 안)이면 그 정류장(고치지 않음) ② 탑승 지점(정문·후문·앞·대로변)을 적었고 대로변(120m 안 버스 다니는 길)이면 바로 탑승 ③ 아파트 동·호수·건물이면 카카오 «○○ 정문/후문» 중 대로에 가까운 문, 없으면 «○○ 대로변 쪽» — 대로 판단은 오픈스트리트맵 버스정류장 위치(도장 7km, 기기에 30일 보관) · [넣기]/[모두 넣기·동선 추천]: 기존 정류장 순서는 그대로, 거리가 가장 덜 늘어나는 호차·자리에 끼움(정원 찬 호차 피함) · 노선 저장 전 초안
@@ -5445,6 +5447,7 @@ document.addEventListener("keydown", function(e){
   attScroll(e.key==="ArrowLeft"?-1:1, e.shiftKey);
 });
 window.addEventListener("resize", function(){ try{ attArrUpd(); }catch(e){} });
+window.addEventListener("resize", function(){ try{ xBarFit("busTblBox","busHBar"); xBarFit("stuTblBox","stuHBar"); }catch(e){} });   /* [4503] 창 크기 바뀌면 좌우 막대 다시 맞춤 */
 function applyAttFit(){
   var box=document.getElementById("attFitBox");
   if(!box) return;
@@ -5949,7 +5952,7 @@ function vStu(){
     '<span class="small">'+noLevel.map(function(s){return esc(s.name);}).join(" · ")+'</span></div>';
   if(!list.length) return h+'<div class="empty">아직 등록된 캠프생이 없습니다.</div>';
 
-  h+='<div class="card" style="padding:12px"><div data-scrollkeep="stu" style="overflow:auto;max-height:74vh"><table class="sheet" id="stuTbl"><thead><tr>'+
+  h+='<div class="card" style="padding:12px;overflow:visible"><div data-scrollkeep="stu" id="stuTblBox" class="busTblBox" onscroll="xBarSync(\'stuTblBox\',\'stuHBar\',0)" style="overflow-x:auto;overflow-y:hidden"><table class="sheet" id="stuTbl"><thead><tr>'+   /* [4503] 위아래는 화면 전체로(표 안 세로 스크롤 없음), 좌우만 — 화면 아래 붙는 좌우 막대 */
     '<th class="hdrInfo sortTh" style="position:sticky;left:0;z-index:3;min-width:96px;cursor:pointer" onclick="stuSortBy(\'name\')">이름'+sortArrow("name")+'</th>'+
     '<th class="hdrInfo">반</th>'+
     '<th class="hdrInfo sortTh" style="cursor:pointer" onclick="stuSortBy(\'grade\')">학년'+sortArrow("grade")+'</th>'+
@@ -6040,7 +6043,7 @@ function vStu(){
     /* 합계는 표 아래 '요약 띠'로 크게 표시 (아래 grandBar) */
     _stuFootDone=false;
   }
-  h+='</tbody></table></div>'+
+  h+='</tbody></table></div>'+xBarHtml('stuTblBox','stuHBar',-12)+
      (isAdmin()? grandBar(list.length, sumCharge, sumAdj, sumBus, sumTot, doneCnt, sumPaid, partCnt) : '')+
      '<div class="small" style="margin-top:8px">이름 클릭 = 정보 수정 · <b>환불·추가 내역 칸 클릭</b> = 내역 편집 · 영레벨/RL_ID 칸 클릭 = 바로 수정'+
      ' &nbsp;|&nbsp; <b>총금액(최종 청구)</b> = 청구금액 + 환불·추가 + 차량비'+
@@ -8816,8 +8819,16 @@ function vBus(){
     h+='<th class="hdrSum">탑승계</th><th>수정</th></tr></thead><tbody>';
     /* ── 시간순으로 정렬해서 표시 (원본 인덱스 si는 수정·삭제용으로 보존) ── */
     var rowIdx=0;
-    sortedStops(rt).forEach(function(o){
-      var st=o.st, si=o.i;
+    /* [4503] 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 보여 줌(정류장 이름 칸만, 시간·이름 등은 그대로) */
+    var _ord=sortedStops(rt), _pk=function(x){ return (x && x.st.name)? String(x.st.place||"").replace(/\s+/g," ").trim() : ""; };
+    var _span=_ord.map(function(x,k){
+      var pk=_pk(x); if(!pk) return 1;
+      if(k>0 && _pk(_ord[k-1])===pk) return 0;          /* 윗줄과 합쳐짐 */
+      var n=1; while(k+n<_ord.length && _pk(_ord[k+n])===pk) n++;
+      return n;
+    });
+    _ord.forEach(function(o,_k){
+      var st=o.st, si=o.i, pSpan=_span[_k];
       if(!st.name){   /* 이름 없는 구분선 (도장 도착 등) */
         h+='<tr style="background:#F1EEE7"><td style="color:var(--sub);font-weight:700">'+esc(o.et||"")+'</td>'+
            '<td class="lft small" colspan="'+(ds.length+4)+'">'+esc(st.place||"도착")+'</td>'+
@@ -8876,16 +8887,18 @@ function vBus(){
       });
       h+='<tr'+(stripe?' class="stripe"':'')+'><td style="font-weight:700;color:'+accent+
          (st.t?'':';opacity:.55')+'" '+(st.t?'':'title="윗줄과 같은 시간"')+'>'+esc(o.et||"")+'</td>'+
-         '<td class="lft" style="max-width:220px">'+
-           '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(st.place||"")+
-           (dl?' <span class="small" style="color:'+accent+';font-weight:700">['+esc(dl)+']</span>':'')+'</div>'+
-           (multi&&!busLocked(2)?'<button class="btn line" style="padding:2px 7px;font-size:10px;margin-top:3px" '+
-             'onclick="pickAllDays(\''+st.sid+'\',\''+rt.dir+'\',\''+sKey+'\',\''+esc(st.name)+'\')" '+
-             'title="이 학생의 모든 배치일을 이 정류장으로 지정합니다">전체 날짜에 적용</button>':'')+'</td>'+
+         (pSpan===0?'':'<td class="lft'+(pSpan>1?' placeMerge':'')+'"'+(pSpan>1?' rowspan="'+pSpan+'"':'')+' style="max-width:220px">'+   /* [4503] 같은 정류장 합침 */
+           '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(st.place||"")+'">'+esc(st.place||"")+
+           (pSpan===1&&dl?' <span class="small" style="color:'+accent+';font-weight:700">['+esc(dl)+']</span>':'')+'</div>'+
+           (pSpan>1?'<div class="small" style="color:'+accent+';font-weight:700;margin-top:2px">'+pSpan+'명</div>':'')+'</td>')+
          '<td class="lft"'+(st.sid?' data-sid="'+st.sid+'"':'')+' style="position:sticky;left:0;background:#fff;font-weight:700;z-index:1">'+esc(st.name)+
          (dupN>1?'<span class="dupBadge" title="요일별로 위치가 다른 학생 (여러 정류장에 표시됨)">중복</span>':'')+
          (stu?'':' <span class="small" style="color:var(--red)">(미연결)</span>')+
-         (stu&&busPeriodTag(stu,rt.dir)?' <span class="tag" style="background:var(--amberSoft);color:#8A5A00;font-size:10.5px" title="'+rt.dir+' 차량 탑승 기간">'+rt.dir+' '+esc(busPeriodTag(stu,rt.dir))+'</span>':'')+'</td>'+   /* [4495] */
+         (pSpan!==1&&dl?' <span class="small" style="color:'+accent+';font-weight:700" title="이 정류장에서 타는 요일">['+esc(dl)+']</span>':'')+   /* [4503] 합친 줄은 요일 표시를 이름 옆에 */
+         (stu&&busPeriodTag(stu,rt.dir)?' <span class="tag" style="background:var(--amberSoft);color:#8A5A00;font-size:10.5px" title="'+rt.dir+' 차량 탑승 기간">'+rt.dir+' '+esc(busPeriodTag(stu,rt.dir))+'</span>':'')+   /* [4495] */
+         (multi&&!busLocked(2)?'<div><button class="btn line" style="padding:2px 7px;font-size:10px;margin-top:3px" '+
+             'onclick="pickAllDays(\''+st.sid+'\',\''+rt.dir+'\',\''+sKey+'\',\''+esc(st.name)+'\')" '+
+             'title="이 학생의 모든 배치일을 이 정류장으로 지정합니다">전체 날짜에 적용</button></div>':'')+'</td>'+
          '<td>'+esc(st.grade||"")+'</td>'+cells+
          '<td class="hdrSum" style="font-weight:800">'+cnt+
            (absN?'<div class="small" style="color:var(--red);font-weight:700;font-size:9.5px;line-height:1.2">결석 '+absN+'</div>':'')+'</td>'+
@@ -8951,14 +8964,23 @@ function busDirTabs(allRts){
   };
   return '<div class="busTabs" role="tablist">'+one("등원","🚌 등원","var(--blue)")+one("하원","🏠 하원","var(--green)")+one("","전체","#6B6459")+'</div>';
 }
-function busHBarSync(fromBar){
-  var a=document.getElementById("busTblBox"), b=document.getElementById("busHBar"); if(!a||!b) return;
-  if(UI._busHB) return; UI._busHB=1;
-  if(fromBar) a.scrollLeft=b.scrollLeft; else b.scrollLeft=a.scrollLeft;
-  setTimeout(function(){ UI._busHB=0; },0);
+function busHBarSync(fromBar){ xBarSync("busTblBox","busHBar",fromBar); }
+function busHBarFit(){ xBarFit("busTblBox","busHBar"); }
+/* [4503] 공용 «화면 아래 붙는 좌우 막대» — 표 감싸개(boxId)는 좌우만 스크롤·자기 막대 숨김(.busTblBox), 막대(barId)와 위치를 맞춤 */
+function xBarHtml(boxId,barId,mx){
+  setTimeout(function(){ xBarFit(boxId,barId); },0);
+  return '<div id="'+barId+'" onscroll="xBarSync(\''+boxId+'\',\''+barId+'\',1)" style="position:sticky;bottom:0;z-index:25;overflow-x:auto;overflow-y:hidden;height:16px;'+
+    (mx?'margin:0 '+mx+'px;':'')+'background:#F4F2EDee;border-top:1px solid var(--line)"><div style="height:1px"></div></div>';
 }
-function busHBarFit(){
-  var a=document.getElementById("busTblBox"), b=document.getElementById("busHBar"); if(!a||!b) return;
+function xBarSync(boxId,barId,fromBar){
+  var a=document.getElementById(boxId), b=document.getElementById(barId); if(!a||!b) return;
+  if(UI._xHB) return; UI._xHB=1;
+  if(fromBar) a.scrollLeft=b.scrollLeft; else b.scrollLeft=a.scrollLeft;
+  setTimeout(function(){ UI._xHB=0; },0);
+}
+function xBarFit(boxId,barId){
+  var a=document.getElementById(boxId), b=document.getElementById(barId); if(!a||!b) return;
+  var sp=b.firstElementChild; if(sp) sp.style.width=a.scrollWidth+"px";   /* 막대 길이 = 표 실제 폭 */
   b.style.display = (a.scrollWidth>a.clientWidth+2)? "" : "none";   /* 좌우로 넘치지 않으면 막대 숨김 */
   b.scrollLeft=a.scrollLeft;
 }
