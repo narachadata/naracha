@@ -705,6 +705,8 @@
   .busTabBtn { border:1.5px solid var(--line); border-bottom:none; background:#fff; padding:9px 22px; font-size:14.5px; font-weight:800;
     border-radius:10px 10px 0 0; margin-right:4px; cursor:pointer; font-family:inherit; }
   .busTabBtn:not(.on):hover { background:#F7F5F0; }
+  /* [4504] 출석부 — 그날 반 인원이 정원(20명)을 넘으면 빨강 */
+  .sheet td.clsOver, .sheet tbody tr.sumRow td.clsOver, .sheet tbody tr td.clsOver { background:#E03131 !important; color:#fff !important; font-weight:900 !important; }
   .busTbl td.placeMerge { vertical-align:middle; background:#fff !important; border-bottom:1px solid #DDD7CB; font-weight:700; }   /* [4503] 같은 정류장 합친 칸 */
   /* [4502] 표 자체의 좌우 막대는 숨김 — 화면 아래에 붙는 막대(#busHBar) 하나만 (트랙패드·Shift+휠은 그대로 됨) */
   .busTblBox { scrollbar-width:none; }
@@ -1064,7 +1066,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261208.4503";   /* 4503: 캠프등록생 표도 안에서 위아래 스크롤 없이 늘어나게(좌우만 표 안에서 — 화면 아래 붙는 좌우 막대, 표 자체 막대는 숨김) · 차량 운행표 — 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 표시(정류장 이름 + N명, 시간·이름·날짜 칸은 그대로) · 합친 줄의 요일 표시·[전체 날짜에 적용]은 이름 칸으로
+var APP_VER = "v20261208.4504";   /* 4504: 출석부 반 하루 정원 — A·B반 표 아래 «배치 인원»·«실제 출석»과 «일자별 인원 현황»의 A반·B반 줄에서 그날 인원이 정원 20명(CLS_CAP)을 넘으면(21명 이상) 칸을 빨강으로 · 현황 표의 반별 인원도 하루 반 이동을 반영(반 표 합계와 같게)
+   4503: 4503: 캠프등록생 표도 안에서 위아래 스크롤 없이 늘어나게(좌우만 표 안에서 — 화면 아래 붙는 좌우 막대, 표 자체 막대는 숨김) · 차량 운행표 — 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 표시(정류장 이름 + N명, 시간·이름·날짜 칸은 그대로) · 합친 줄의 요일 표시·[전체 날짜에 적용]은 이름 칸으로
    4502: 4502: 차량 운행표 아래 좌우 막대가 2개(표 자체 막대 + 화면 아래 붙는 막대)로 보이던 문제 — 표 자체 막대를 숨기고 화면 아래 막대 하나만
    4501: 4501: 차량 화면 정리 — 차량 운행표에 [🚌 등원 | 🏠 하원 | 전체] 탭(기기에 기억, 처음은 등원) · 탭 방향의 노선·미배정·정원 넘는 날·노선에 없는 캠프생만 표시 · 운행표 안 위아래 스크롤 없앰(화면 전체로 내려 봄, 좌우만 표 안에서 — 화면 아래 붙는 좌우 막대) · [등원 동선][하원 동선][지난 캠프에서 가져오기] 단추를 [🗺 동선 도우미] 하나로(지금 탭 방향으로 열림) · 도우미 제목 «차량 동선 도우미», 안의 [🚌 등원 | 🏠 하원] 단추로 따로 관리 · 도우미 오른쪽 «🚸 미배정» 줄을 맨 위로(공지·경고보다 먼저, 미배정 있으면 고정)
    4500: 4500: 탑승 장소 추천 위치 찾기 정확도 — 카카오 «정확도순»(도장 7km)으로 찾고(예: 정자역 → 역, 512동 → 그 동 건물), 못 찾으면 동·호수 떼고 다시 · 끝의 «앞·근처·주변·건너편·맞은편»은 떼고 찾음(…출구앞점 가게에 걸리던 문제) · 정문·후문은 지도 정식 아파트 이름으로 먼저 찾음 · 대로 정보를 먼저 받고 못 받으면 알림
@@ -8049,6 +8052,7 @@ function totalSheet(){
     ["전체 배치",all,"plan","#4A4A4A",false],["전체 출석",all,"att","#1E7B3C",true],
     ["전체 결석",all,"abs","#B5343F",false]
   ];
+  var clsDay=function(c,d){ return all.filter(function(s){ return clsOn(s,d)===c; }); };   /* [4504] 그날 이 반에서 수업 듣는 학생(하루 반 이동 반영 — 반 표 합계와 같음) */
   rows.forEach(function(r,i){
     var isTot=(i>=4), bg=isTot?'#F3F1EA':(i<2?'#F7FAFF':'#F5FBF6');
     h+='<tr'+(isTot?' class="sumRow"':'')+'>'+
@@ -8057,8 +8061,10 @@ function totalSheet(){
     ds.forEach(function(d){
       if(C[d]){ h+='<td class="'+(wstart[d]?'wk':'')+'" style="background:'+bg+'"></td>'; return; }
       if(isHol(d)){ h+='<td class="'+(wstart[d]?'wk ':'')+'cHol">/</td>'; return; }
-      var n=cnt(r[1],d,r[2]); t+=n;
-      h+='<td class="'+(wstart[d]?'wk':'')+'" style="background:'+bg+';color:'+r[3]+';font-weight:'+(r[4]?'800':'600')+'">'+(n||"")+'</td>';
+      var n=cnt(isTot? r[1] : clsDay(i<2?"A":"B",d), d, r[2]); t+=n;
+      var ov=!isTot && n>CLS_CAP;   /* [4504] 반 하루 정원 20명 초과 */
+      h+='<td class="'+(wstart[d]?'wk':'')+(ov?' clsOver':'')+'" style="background:'+bg+';color:'+r[3]+';font-weight:'+(r[4]?'800':'600')+'"'+
+        (ov?' title="'+(i<2?"A":"B")+'반 정원 '+CLS_CAP+'명 — '+(n-CLS_CAP)+'명 초과"':'')+'>'+(n||"")+'</td>';
     });
     h+='<td class="wk" style="background:'+bg+';color:'+r[3]+';font-weight:800">'+(t||"")+'</td></tr>';
   });
@@ -8204,7 +8210,7 @@ function clsSheet(c){
   /* ── 합계행 3줄: 배치 인원 / 실제 출석 / 결석 ── */
   var planTot=0, attTot=0, absTot=0;
   var infoSpan = (A.a_bd?0:1)+(A.a_sc?0:1)+2+(A.a_lv?0:1)+(A.a_id?0:1);   /* 이름 뒤 인적 열 수 */
-  function sumLine(label, calc, color, bold){
+  function sumLine(label, calc, color, bold, capChk){
     var out='<tr class="sumRow"><td class="fx1"></td><td class="fx2"></td>'+
       '<td class="lft nameCell" style="font-weight:'+(bold?'800':'700')+'">'+label+'</td>'+
       (slim||infoSpan===0?'':'<td colspan="'+infoSpan+'"></td>');
@@ -8213,7 +8219,9 @@ function clsSheet(c){
       if(C[d]){ out+='<td class="dcell '+(wstart[d]?'wk':'')+'"></td>'; return; }
       if(isHol(d)){ out+='<td class="dcell '+(wstart[d]?'wk ':'')+'cHol'+dmark(d)+'">/</td>'; return; }
       var n=calc(d); t+=n;
-      out+='<td class="dcell '+(wstart[d]?'wk':'')+dmark(d)+'" style="color:'+color+';font-weight:'+(bold?'800':'700')+'">'+(n||"")+'</td>';
+      var ov=capChk && n>CLS_CAP;   /* [4504] 그날 이 반 정원(20명) 초과 */
+      out+='<td class="dcell '+(wstart[d]?'wk':'')+dmark(d)+(ov?' clsOver':'')+'" style="color:'+color+';font-weight:'+(bold?'800':'700')+'"'+
+        (ov?' title="'+c+'반 정원 '+CLS_CAP+'명 — '+(n-CLS_CAP)+'명 초과 (10시·11시 수업 모두 이 인원)"':'')+'>'+(n||"")+'</td>';
     });
     return { html:out, total:t };
   }
@@ -8221,12 +8229,12 @@ function clsSheet(c){
   var dayList=function(d){ return CAMP.students.filter(function(s){ return clsOn(s,d)===c; }); };
   /* 1) 배치 인원 (그날 오기로 한 인원) */
   var r1=sumLine("배치 인원", function(d){
-    return dayList(d).filter(function(s){ return planOf(s).indexOf(d)>=0; }).length; }, "#6B7280", false);
+    return dayList(d).filter(function(s){ return planOf(s).indexOf(d)>=0; }).length; }, "#6B7280", false, true);
   planTot=r1.total;
   h+=r1.html+'<td class="wk" style="color:#6B7280;font-weight:800">'+planTot+'</td>'+(slim?'':'<td colspan="2"></td>')+'</tr>';
   /* 2) 실제 출석 */
   var r2=sumLine("실제 출석", function(d){
-    return dayList(d).filter(function(s){ return attState(s.id,d)===1; }).length; }, "#1E7B3C", true);
+    return dayList(d).filter(function(s){ return attState(s.id,d)===1; }).length; }, "#1E7B3C", true, true);
   attTot=r2.total;
   h+=r2.html+'<td class="wk" style="color:#6B7280">'+planTot+'</td>'+
      (slim?'':'<td style="color:#1E7B3C;font-weight:900;font-size:14px">'+attTot+'</td><td></td>')+'</tr>';
