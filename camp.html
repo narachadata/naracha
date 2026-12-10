@@ -147,6 +147,18 @@
              pointer-events:none; text-shadow:0 0 2px #fff, 0 0 3px #fff; }
   /* 동선 표: 평소엔 글처럼, 올리면 수정 가능함이 보이게 */
   .bpTbl tbody tr:hover { background:#F7F9FE; }
+  /* 4506: 동선 도우미 이름 찾기 — 표 안의 찾은 학생 배지 강조 */
+  /* 4506: 캠프생 이름 배지 — 크게·또렷하게(흰 바탕·진한 글자), 테두리 색 = 호차 색(미배정은 주황) */
+  .tag.bpSidChip { display:inline-flex; align-items:center; font-size:15.5px; font-weight:800; line-height:1.3; letter-spacing:-.1px;
+               color:var(--ink); background:#fff; border:2px solid var(--bc,#9AA0A8); border-radius:9px; padding:3px 11px; margin:2px;
+               cursor:grab; white-space:nowrap; user-select:none; box-shadow:0 1px 3px rgba(20,30,60,.16); }
+  .tag.bpSidChip:hover { background:#F1F5FF; box-shadow:0 3px 9px rgba(20,30,60,.24); }
+  .tag.bpSidChip:active { cursor:grabbing; }
+  .tag.bpSidChip.un { --bc:#E08A00; }
+  .tag.bpSidChip.mv { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .tag.bpSidChip.bpFound:not(.mv) { border-color:#E0218A; background:#FFE3F1; color:#A80F62; }
+  .bpSidChip.bpGlow { animation:bpFindGlow .55s ease-in-out 4; }
+  @keyframes bpFindGlow { 0%,100%{ box-shadow:0 0 0 0 rgba(224,33,138,0); } 50%{ box-shadow:0 0 0 7px rgba(224,33,138,.35); } }
   .bpCellIn { border:1px solid transparent !important; background:transparent !important; }
   .bpCellIn:hover { border-color:var(--line) !important; background:#fff !important; }
   .bpCellIn:focus { border-color:var(--blue) !important; background:#fff !important; }
@@ -1066,7 +1078,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261209.4505";   /* 4505: 등록 확인 문자 — 등록했지만 아직 입금 확인 전인 가정에 «최종 등록 여부 확인» 안내(독촉 대신 부드럽게, 형제 한 통·일부 입금이면 입금 확인·남은 금액, 이미 입금했으면 알려 달라·일정 변경 환영) · 등록생 표 [○ 미납]·[◐ 일부] 우클릭 메뉴(등록 확인 문자·납부 창·학적부 창)와 학적부 창 [✉️ 등록 확인 문자](미납 가정만) · 문구만 만들고 자료는 바꾸지 않음
+var APP_VER = "v20261210.4506";   /* 4506: 동선 도우미 이름 찾기 — 배정된 캠프생도 바로 찾음(검색 결과가 미배정 명단 아래에 가려져 있던 것): 검색칸을 오른쪽 칸 맨 위로 꺼냄, 결과에 호차·정류장·시간, 누르거나 Enter로 그 줄로 이동·강조(Enter 다음·Shift+Enter 이전), 단축키 ⌘F/Ctrl+F, Esc는 검색어 지우기 · 캠프생 이름 배지를 크고 또렷하게(흰 바탕·진한 글자·호차 색 테두리, 미배정은 주황)
+   4505: 등록 확인 문자 — 등록했지만 아직 입금 확인 전인 가정에 «최종 등록 여부 확인» 안내(독촉 대신 부드럽게, 형제 한 통·일부 입금이면 입금 확인·남은 금액, 이미 입금했으면 알려 달라·일정 변경 환영) · 등록생 표 [○ 미납]·[◐ 일부] 우클릭 메뉴(등록 확인 문자·납부 창·학적부 창)와 학적부 창 [✉️ 등록 확인 문자](미납 가정만) · 문구만 만들고 자료는 바꾸지 않음
    4504: 출석부 반 하루 정원 — A·B반 표 아래 «배치 인원»·«실제 출석»과 «일자별 인원 현황»의 A반·B반 줄에서 그날 인원이 정원 20명(CLS_CAP)을 넘으면(21명 이상) 칸을 빨강으로 · 현황 표의 반별 인원도 하루 반 이동을 반영(반 표 합계와 같게)
    4503: 4503: 캠프등록생 표도 안에서 위아래 스크롤 없이 늘어나게(좌우만 표 안에서 — 화면 아래 붙는 좌우 막대, 표 자체 막대는 숨김) · 차량 운행표 — 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 표시(정류장 이름 + N명, 시간·이름·날짜 칸은 그대로) · 합친 줄의 요일 표시·[전체 날짜에 적용]은 이름 칸으로
    4502: 4502: 차량 운행표 아래 좌우 막대가 2개(표 자체 막대 + 화면 아래 붙는 막대)로 보이던 문제 — 표 자체 막대를 숨기고 화면 아래 막대 하나만
@@ -9552,8 +9565,13 @@ document.addEventListener("keydown", function(e){
     UI.bp.pick=null; UI.bp.moveSid=null; bpMenuHide(); bpRe();
     return;
   }
-  if(!(e.key==="z"||e.key==="Z") || !(e.metaKey||e.ctrlKey) || e.shiftKey) return;
   var a=document.activeElement;
+  if(e.key==="Escape" && a && a.id==="bpNameQ"){       /* 4506: 이름 찾기 칸에서 Esc = 검색어 지우기(비어 있으면 칸에서 나옴) — 창은 닫지 않음 */
+    e.stopImmediatePropagation(); if(e.isComposing || e.keyCode===229) return;
+    e.preventDefault(); if(a.value) bpNameClear(); else a.blur();
+    return;
+  }
+  if(!(e.key==="z"||e.key==="Z") || !(e.metaKey||e.ctrlKey) || e.shiftKey) return;
   if(a && /INPUT|TEXTAREA/.test(a.tagName)) return;
   e.preventDefault(); bpUndo();
 }, true);
@@ -9868,31 +9886,87 @@ function bpPutStop(w,v){
   else showToast("🚌 «"+o.name+"» → "+bpWaveLabel(w));
   bpRe();
 }
-/* 4480: 이름으로 찾기 — 입력 중에는 결과 칸만 바꿈(한글 입력 중 전체 다시 그리기 금지) */
+/* 4480: 이름으로 찾기 — 입력 중에는 결과 칸만 바꿈(한글 입력 중 전체 다시 그리기 금지)
+   4506: 미배정 칸 안에 있던 검색칸을 오른쪽 칸 맨 위로 꺼냄 — 결과가 미배정 명단 아래에 가려져 «미배정만 찾아지는» 것처럼 보였음.
+   검색칸은 bpRight() 밖에 있어 표를 다시 그려도 커서가 빠지지 않는다. */
 function bpNameKey(v){
-  UI.bp.nameQ=v;
+  UI.bp.nameQ=v; UI.bp.findSid=null;
+  bpFindUpdate();
+}
+function bpNameClear(){
+  var el=document.getElementById("bpNameQ"); if(el) el.value="";
+  bpNameKey(""); if(el) el.focus();
+}
+/* 찾은 학생 — 배정된 학생, 미배정, 그 밖(차량 신청 안 함·반대 방향만) 순 */
+function bpFindHits(){
+  var q=String((UI.bp && UI.bp.nameQ)||"").replace(/\s+/g,""); if(!q) return [];
+  var rank=function(s){ return !bpFindable(s)?2:(bpStopOfSid(s.id)?0:1); };
+  return CAMP.students.filter(function(s){ return String(s.name||"").replace(/\s+/g,"").indexOf(q)>=0; })
+    .sort(function(a,b){ return (rank(a)-rank(b)) || String(a.name||"").localeCompare(String(b.name||""),"ko"); });
+}
+function bpFindable(s){ return !!(s && busRidesDir(s,bpDir())); }
+/* 결과 칸 갱신 + 표 안의 찾은 학생 배지 강조 */
+function bpFindUpdate(){
   var b=document.getElementById("bpNameRes"); if(b) b.innerHTML=bpNameResHtml();
+  var ids={}; bpFindHits().forEach(function(s){ ids[s.id]=1; });
+  Array.prototype.forEach.call(document.querySelectorAll("#bpRight .bpSidChip"),function(el){
+    el.classList.toggle("bpFound", !!ids[el.getAttribute("data-bpsid")]);
+  });
+}
+/* 그 학생이 배정된 정류장 줄(미배정이면 미배정 칸)로 이동 */
+function bpFindGo(sid){
+  var st=bpStuOf(sid); if(!st || !bpFindable(st)) return;
+  var o=bpStopOfSid(sid);
+  UI.bp.findSid=sid;
+  UI.bp.hiK=o? o.k : null;
+  if(o && UI.bp.view && o.wave && UI.bp.view!==o.wave){ UI.bp.view=o.wave; UI.bp._fitDone=true; }   /* 다른 호차만 보고 있으면 그 호차로 */
+  bpRe();
+  if(o && o.lat!==null) bpPan(o.lat,o.lng);
+  var box=document.getElementById("bpRight"), chip=null;
+  Array.prototype.forEach.call(document.querySelectorAll("#bpRight .bpSidChip"),function(el){ if(!chip && el.getAttribute("data-bpsid")===String(sid)) chip=el; });
+  if(!box || !chip) return;
+  if(!o) box.scrollTop=0;
+  else {                                              /* 미배정 칸이 위에 붙어 있으면 그 아래 보이는 자리의 가운데로 */
+    var row=chip.closest("tr")||chip, ub=document.getElementById("bpUnBar"), br=box.getBoundingClientRect();
+    var cover=(ub && getComputedStyle(ub).position==="sticky")? ub.offsetHeight : 0;
+    var rr=row.getBoundingClientRect(), free=box.clientHeight-cover;
+    box.scrollTop+= rr.top-br.top-cover-Math.max(4,(free-rr.height)/2);
+  }
+  var inner=chip.parentNode; while(inner && inner!==box && !(inner.scrollHeight>inner.clientHeight+1 && /auto|scroll/.test(getComputedStyle(inner).overflowY))) inner=inner.parentNode;
+  if(!o && inner && inner!==box) inner.scrollTop+=chip.getBoundingClientRect().top-inner.getBoundingClientRect().top-6;
+  chip.classList.add("bpGlow");
+}
+/* 검색칸에서 Enter = 다음, Shift+Enter = 이전 (한글 조합 중 Enter는 무시) */
+function bpNameEnter(ev){
+  if(ev.key!=="Enter" || ev.isComposing || ev.keyCode===229) return;
+  ev.preventDefault();
+  var L=bpFindHits().filter(bpFindable); if(!L.length) return;
+  var i=-1; L.forEach(function(s,k){ if(s.id===UI.bp.findSid) i=k; });
+  i = ev.shiftKey ? (i<=0? L.length-1 : i-1) : (i+1)%L.length;
+  bpFindGo(L[i].id);
 }
 function bpWhereTxt(sid){
   var o=bpStopOfSid(sid);
   if(o) return o.wave? (bpWaveLabel(o.wave)+" · "+o.name) : ("정류장 목록 · "+o.name+" (차수 없음)");
   return "미배정";
 }
-function bpChip(sid,extra){
+function bpChip(sid){
   var s=bpStuOf(sid); if(!s) return "";
-  var on=UI.bp.moveSid===sid;
-  return '<span class="tag bpSidChip" draggable="true" ondragstart="bpSidDrag(event,\''+sid+'\')" onclick="bpMoveAsk(\''+sid+'\')" '+
-    'title="끌어서 정류장 줄이나 차수 칸에 놓으세요 · 누르면 [⤵ 여기로]로 옮기기" '+
-    'style="cursor:grab;margin:1px;'+(extra||'')+'background:'+(on?'var(--blue)':'#F1EFE9')+';color:'+(on?'#fff':'var(--ink)')+'">'+esc(s.name)+'</span>';
+  var on=UI.bp.moveSid===sid, o=bpStopOfSid(sid);      /* 모양은 CSS .bpSidChip (4506) */
+  return '<span class="tag bpSidChip'+(o?'':' un')+(on?' mv':'')+'" data-bpsid="'+esc(sid)+'" draggable="true" ondragstart="bpSidDrag(event,\''+sid+'\')" onclick="bpMoveAsk(\''+sid+'\')" '+
+    'title="끌어서 정류장 줄이나 차수 칸에 놓으세요 · 누르면 [⤵ 여기로]로 옮기기"'+(o&&BP_COLORS[o.wave]?' style="--bc:'+BP_COLORS[o.wave]+'"':'')+'>'+esc(s.name)+'</span>';
 }
 function bpNameResHtml(){
   var q=bpNorm(UI.bp && UI.bp.nameQ); if(!q) return "";
-  var hit=CAMP.students.filter(function(s){ return String(s.name||"").indexOf(q)>=0; }).slice(0,12);
-  if(!hit.length) return '<div class="small" style="color:var(--sub);margin-top:4px">«'+esc(q)+'» — 등록생 중에 없습니다</div>';
-  return '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px">'+hit.map(function(s){
+  var all=bpFindHits(), hit=all.slice(0,12);
+  if(!hit.length) return '<div class="small" style="color:var(--sub);margin-top:5px">«'+esc(q)+'» — 등록생 중에 없습니다</div>';
+  return '<div style="display:flex;flex-direction:column;gap:3px;margin-top:6px">'+hit.map(function(s){
     if(!s.bus) return '<span class="small" style="color:var(--sub)">'+esc(s.name)+' — 차량 신청 안 함 (학적부에서 차량 신청 후 배치)</span>';
-    return '<span class="small" style="white-space:nowrap">'+bpChip(s.id)+' <span style="color:var(--sub)">'+esc(bpWhereTxt(s.id))+'</span></span>';
-  }).join("")+'</div>';
+    if(!bpFindable(s)) return '<span class="small" style="color:var(--sub)">'+esc(s.name)+' — '+esc(busDirOf(s))+'만 이용 (위 ['+esc(busDirOf(s))+'] 단추에서 찾으세요)</span>';
+    var o=bpStopOfSid(s.id), col=o? (BP_COLORS[o.wave]||"#8A8F98") : "#B7791F", on=UI.bp.findSid===s.id;
+    return '<div class="small" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-radius:7px;padding:1px 4px;'+(on?'background:#FFE3F1':'')+'">'+bpChip(s.id)+
+      '<button class="btn line" style="padding:2px 10px;font-size:12px;font-weight:700;color:'+col+';border-color:'+col+'" title="누르면 이 학생이 있는 줄로 이동합니다" onclick="bpFindGo(\''+s.id+'\')">📍 '+esc(bpWhereTxt(s.id))+(o&&o.wave&&o.t?' '+esc(o.t):'')+'</button></div>';
+  }).join("")+(all.length>hit.length?'<span class="small" style="color:var(--sub)">외 '+(all.length-hit.length)+'명 — 이름을 더 적어 주세요</span>':'')+'</div>';
 }
 /* 시간창 초과·촘촘한 정류장 경고 */
 function bpWarns(P){
@@ -10519,7 +10593,15 @@ function renderBusPlan(){
           '<span><b>핀 우클릭</b> = 이름 변경·삭제 · <b>빈 곳 우클릭</b> = 정류장 추가 · 핀은 끌어서 이동</span></div>'+
         '<div class="small" style="margin-top:4px;color:var(--sub);line-height:1.6">🚐 시간 계산: <b>실제 도로 주행 경로</b> 기준 + 요일·시간대 혼잡 반영('+bpFactorTxt(1)+') · 정차 30~40초 · 경로를 못 불러오면 직선 20km/h 보조 계산 · 정류장 간격 300m 이상 권장</div>'+
       '</div>'+
-      '<div id="bpRight" style="flex:1 1 45%;min-width:380px;overflow:auto"></div>'+
+      '<div style="flex:1 1 45%;min-width:380px;display:flex;flex-direction:column;min-height:0">'+
+        /* 4506: 이름 찾기 — 배정·미배정 모두. 표 밖에 있어 늘 보이고, 표를 다시 그려도 커서가 그대로 */
+        '<div id="bpFind" style="margin-bottom:8px">'+
+          '<div style="display:flex;gap:6px"><input class="input" id="bpNameQ" autocomplete="off" style="margin:0;flex:1;padding:8px 12px;font-size:13.5px" '+
+            'placeholder="👤 캠프생 이름 찾기 — 배정·미배정 모두 ('+(/Mac|iP/.test(navigator.platform)?'⌘F':'Ctrl+F')+')" value="'+esc(UI.bp.nameQ||"")+'" '+
+            'title="Enter = 그 학생 자리로 이동(다시 누르면 다음) · Shift+Enter = 이전 · Esc = 지우기" oninput="bpNameKey(this.value)" onkeydown="bpNameEnter(event)">'+
+          '<button class="btn line" style="padding:6px 11px;font-size:13px" title="지우기 (Esc)" onclick="bpNameClear()">✕</button></div>'+
+          '<div id="bpNameRes" style="max-height:26vh;overflow:auto"></div></div>'+
+        '<div id="bpRight" style="flex:1;min-height:0;overflow:auto"></div></div>'+
     '</div></div></div>';
   document.getElementById("modalHost").innerHTML=h;
   bpRight();
@@ -10580,7 +10662,7 @@ function bpRight(){
   }
   if(warns.length) h+='<div class="small" style="background:var(--amberSoft);border-radius:9px;padding:7px 11px;margin-bottom:8px;line-height:1.7">'+warns.map(esc).join("<br>")+'</div>';
   hTop=h; h="";
-  /* 4480: 맨 위 — 미배정 이름 배지(끌어서 정류장 줄·차수 칸에 놓기) + 이름으로 찾기 */
+  /* 4480: 맨 위 — 미배정 이름 배지(끌어서 정류장 줄·차수 칸에 놓기). 이름 찾기는 이 위 #bpFind(4506) */
   h+='<div id="bpUnBar" data-bpdrop="1" ondragover="bpBoxOver(event)" ondragleave="bpBoxLeave(event)" ondrop="bpDropOnUn(event)" '+
      'style="background:'+(P.un.length?'var(--amberSoft)':'#F7F6F2')+';border:1.5px solid '+(P.un.length?'var(--amber)':'var(--line)')+';border-radius:10px;padding:8px 11px;margin-bottom:10px'+
        (P.un.length?';position:sticky;top:0;z-index:20;max-height:38vh;overflow:auto;box-shadow:0 4px 12px rgba(120,90,20,.18)':'')+'">'+   /* [4494] 미배정 있으면 오른쪽 칸 위에 고정 */
@@ -10588,17 +10670,14 @@ function bpRight(){
        '<b style="color:'+(P.un.length?'#8A5A00':'var(--green)')+';font-size:13px">'+(P.un.length?'🚸 미배정 '+P.un.length+'명':'✓ 미배정 없음')+'</b>'+
        '<span class="small" style="color:var(--sub)">이름을 끌어서 노선의 정류장 줄에 놓으세요 · 여기로 끌어 놓으면 배정 풀기 · <b>신청:</b> 학부모가 적은 장소(참고용)</span>'+
        (UI.bp.moveSid?' <button class="btn" style="padding:2px 9px;font-size:11px" onclick="bpMoveUn()">⤵ 여기로(배정 풀기)</button>':'')+
-       '<input class="input" id="bpNameQ" style="margin:0 0 0 auto;width:190px;padding:5px 9px;font-size:12.5px" placeholder="👤 이름으로 찾기" '+
-         'value="'+esc(UI.bp.nameQ||"")+'" oninput="bpNameKey(this.value)" title="학생 이름으로 찾아서 정류장에 넣습니다">'+
      '</div>'+
      (P.un.length?'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;max-height:22vh;overflow:auto">'+P.un.map(function(x){
         var st=bpStuOf(x.sid); if(!st) return "";
         var rs=x.rec? bpRecStop(x.rec) : null;
-        return '<span style="white-space:nowrap">'+bpChip(x.sid,'background:#fff;')+
+        return '<span style="white-space:nowrap">'+bpChip(x.sid)+
           (rs?'<button class="btn line" style="padding:1px 7px;font-size:10.5px;margin-left:2px" title="확정된 정류장 «'+esc(rs.name)+'»('+esc(bpWaveLabel(rs.wave))+')에 배정" onclick="bpUseRec(\''+x.sid+'\')">↳ '+esc(rs.name)+'</button>'
               :(x.rec?'<span class="small" style="color:var(--sub);margin-left:2px" title="학부모가 적은 장소 — 참고용(정류장 아님)">신청: '+esc(x.rec)+'</span>':''))+'</span>';
       }).join("")+'</div>':'')+
-     '<div id="bpNameRes">'+bpNameResHtml()+'</div>'+
      '</div>';
   h+=bpNoticeHtml()+hTop;  /* [4501] */
   h+=bpPrevNoticeHtml();   /* 4497: 새로 배정할 학생의 지난 캠프(최근 2회) 차량 이력·장소 비교 */
@@ -10650,9 +10729,9 @@ function bpRight(){
       (eta!==null?(bpBack()?' · 마지막 하차 ~':' · 복귀 ~')+bpT(eta):'')+
       ((_bpRC[curSig]&&_bpRC[curSig].busy)?' · <span style="color:var(--blue);font-weight:700">경로 계산 중…</span>':'')+'</span>'+candBtns+'</div>';
     if(!ord.length) return hh+'<div class="small" style="color:var(--sub);margin-bottom:6px;border:1.5px dashed var(--line);border-radius:9px;padding:10px 12px">정류장이 없습니다 — [＋ 정류장 넣기]로 정류장 관리의 정류장을 고르세요.</div></div>';
-    hh+='<table class="sheet bpTbl" style="width:100%"><thead><tr><th style="width:34px" title="≡ 를 끌어서 순서를 바꿉니다">≡</th><th style="width:62px">시간</th>'+
+    hh+='<table class="sheet bpTbl" style="width:100%"><thead><tr><th style="width:34px" title="≡ 를 끌어서 순서를 바꿉니다">≡</th><th style="width:78px">시간</th>'+
         '<th class="lft">정류장 <span style="font-weight:500;font-size:10px">(이름·시간 수정 가능 · ≡ 끌면 시간 자동 계산)</span></th>'+
-        '<th class="lft" style="width:30%">탑승자</th><th style="width:120px">조정</th></tr></thead><tbody>';
+        '<th class="lft" style="width:34%">탑승자</th><th style="width:120px">조정</th></tr></thead><tbody>';
     ord.forEach(function(o,i){
       var n=ki(o), hi=UI.bp.hiK===o.k;
       hh+='<tr id="bpRow_'+o.k+'" ondragover="bpDragOver(event)" ondragleave="bpDragLeave(event)" ondrop="bpDrop(event,'+n+')" ondragend="this.style.opacity=1"'+
@@ -10743,6 +10822,7 @@ function bpRight(){
     h+=waveTbl(wx.ord,"🚌 "+wx.label,wx.win,BP_COLORS[wx.w],wx.w);
   });
   box.innerHTML=h;
+  bpFindUpdate();          /* 4506: 옮긴 뒤 자리·강조도 바로 맞춤 */
   var head=document.getElementById("bpHead");
   if(head) head.innerHTML=bpHeadHtml();
 }
@@ -10792,7 +10872,7 @@ function bpInitMap(){
 function bpPan(lat,lng){
   try{
     if(_bpNMap){ _bpNMap.setCenter(new naver.maps.LatLng(lat,lng)); if(_bpNMap.getZoom()<15) _bpNMap.setZoom(16); return; }
-    if(_bpMap){ _bpMap.setView([lat,lng], 16); }
+    if(_bpMap){ _bpMap.setView([lat,lng], 16, {animate:false}); }   /* 4506: 이동 중 다시 그리면 나던 보조 지도 오류 방지 */
   }catch(e){}
 }
 /* 4496: 검색한 위치 핀 — 분홍 큰 핀(끝점=정확한 위치)·후보 글자·이름표. 고른 후보(sel)는 크게+물결 */
@@ -11915,7 +11995,7 @@ function bpPrevNoticeHtml(){
     var past = I.best? ('«'+esc(I.best.ride.place)+'»'+(I.best.ride.min?' '+bpT(I.best.ride.min):'')+' <span style="color:var(--sub)">('+esc(I.best.camp.set.name)+' 노선)</span>')
                      : ('신청 장소 «'+esc(I.ref.app||"—")+'» <span style="color:var(--sub)">('+esc(I.ref.camp.set.name)+' · 노선 기록 없음 — 참고만)</span>');
     rows.push('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed var(--line)">'+
-      bpChip(s.id,'background:#fff;')+'<span class="small" style="flex:1;min-width:200px">지난 차량: '+past+
+      bpChip(s.id)+'<span class="small" style="flex:1;min-width:200px">지난 차량: '+past+
       (I.now?' · 이번 신청 «'+esc(I.now)+'»':'')+' → '+simTxt+'</span>'+
       (I.best?'<button class="btn line" style="padding:2px 9px;font-size:11px" title="지난 캠프에 탄 정류장·시간으로 넣습니다" onclick="bpPrevImport(\''+s.id+'\')">↳ 지난 정류장에 넣기</button>':'')+
       '</div>');
@@ -12153,7 +12233,7 @@ function bpRecHtml(){
     var r=it.r, tag={reg:'관장님 정류장',direct:'바로 탑승',gate:'정문·후문',road:'대로변 쪽',fail:'못 찾음'};
     var col={reg:'var(--green)',direct:'var(--blue)',gate:'#0E6E62',road:'#B07D1A',fail:'var(--red)'};
     return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed var(--line)">'+
-      bpChip(it.sid,'background:#fff;')+
+      bpChip(it.sid)+
       '<span class="small" style="flex:1;min-width:220px">신청 «'+esc(it.text||'—')+'»'+
       (r? ' → <span class="tag" style="background:'+col[r.how]+';color:#fff;font-size:10.5px">'+tag[r.how]+'</span> '+(r.name?'<b>'+esc(r.name)+'</b> ':'')+'<span style="color:var(--sub)">'+esc(r.note||'')+'</span>' : ' → <span style="color:var(--sub)">계산 대기</span>')+
       (it.put?' <b style="color:var(--green)">✓ '+esc(it.put)+'</b>':'')+'</span>'+
@@ -16672,8 +16752,13 @@ document.addEventListener("keydown", function(e){
 }, true);
 
 document.addEventListener("keydown", function(e){
-  var isFind = (e.key==="f"||e.key==="F") && (e.metaKey||e.ctrlKey) && !e.shiftKey && !e.altKey;
+  var isFind = (e.key==="f"||e.key==="F"||e.code==="KeyF") && (e.metaKey||e.ctrlKey) && !e.shiftKey && !e.altKey;
   if(!isFind || recModalOpen()) return;
+  if(document.getElementById("bpRight")){               /* 4506: 동선 도우미가 열려 있으면 캠프생 이름 찾기 */
+    var nq=document.getElementById("bpNameQ");
+    if(nq){ e.preventDefault(); nq.focus(); nq.select(); }
+    return;
+  }
   var id = UI.tab==="stu" ? "stuSearch" : (UI.tab==="att" ? "attSearch" : null);
   if(!id) return;                       /* 검색창 없는 탭이면 브라우저 기본 찾기 그대로 */
   var el = document.getElementById(id);
