@@ -1078,7 +1078,9 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261210.4506";   /* 4506: 동선 도우미 이름 찾기 — 배정된 캠프생도 바로 찾음(검색 결과가 미배정 명단 아래에 가려져 있던 것): 검색칸을 오른쪽 칸 맨 위로 꺼냄, 결과에 호차·정류장·시간, 누르거나 Enter로 그 줄로 이동·강조(Enter 다음·Shift+Enter 이전), 단축키 ⌘F/Ctrl+F, Esc는 검색어 지우기 · 캠프생 이름 배지를 크고 또렷하게(흰 바탕·진한 글자·호차 색 테두리, 미배정은 주황)
+var APP_VER = "v20261211.4508";   /* 4508: 학적부 «🧾 현금영수증 안내» 단추(분리 결제 안내 복사 오른쪽) — 현금(계좌이체)으로만 낸 가정에 발행 금액(총액 − 식사비 − 차량비 − 수업료의 20%) 안내, 형제 합산, 문구 저장(모든 기기 공용)·복사 · 현금영수증 금액에서 지난 캠프 쿠폰 차감분도 뺌(잠긴 캠프는 그대로)
+   4507: 캠프를 포기·그만둔(명단에서 지운) 학생은 차량 노선·동선 도우미·카톡 공지·탑승 인원에서 저절로 빠지고, «연결 끊긴 정류장»·미배정·배치·레벨테스트 확인 경고도 안 나옴(혼자 타던 정류장은 노선에서도 빠짐, 정류장 관리 목록은 그대로) · 학적부 삭제 때 노선에서도 뺌
+   4506: 동선 도우미 이름 찾기 — 배정된 캠프생도 바로 찾음(검색 결과가 미배정 명단 아래에 가려져 있던 것): 검색칸을 오른쪽 칸 맨 위로 꺼냄, 결과에 호차·정류장·시간, 누르거나 Enter로 그 줄로 이동·강조(Enter 다음·Shift+Enter 이전), 단축키 ⌘F/Ctrl+F, Esc는 검색어 지우기 · 캠프생 이름 배지를 크고 또렷하게(흰 바탕·진한 글자·호차 색 테두리, 미배정은 주황)
    4505: 등록 확인 문자 — 등록했지만 아직 입금 확인 전인 가정에 «최종 등록 여부 확인» 안내(독촉 대신 부드럽게, 형제 한 통·일부 입금이면 입금 확인·남은 금액, 이미 입금했으면 알려 달라·일정 변경 환영) · 등록생 표 [○ 미납]·[◐ 일부] 우클릭 메뉴(등록 확인 문자·납부 창·학적부 창)와 학적부 창 [✉️ 등록 확인 문자](미납 가정만) · 문구만 만들고 자료는 바꾸지 않음
    4504: 출석부 반 하루 정원 — A·B반 표 아래 «배치 인원»·«실제 출석»과 «일자별 인원 현황»의 A반·B반 줄에서 그날 인원이 정원 20명(CLS_CAP)을 넘으면(21명 이상) 칸을 빨강으로 · 현황 표의 반별 인원도 하루 반 이동을 반영(반 표 합계와 같게)
    4503: 4503: 캠프등록생 표도 안에서 위아래 스크롤 없이 늘어나게(좌우만 표 안에서 — 화면 아래 붙는 좌우 막대, 표 자체 막대는 숨김) · 차량 운행표 — 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 표시(정류장 이름 + N명, 시간·이름·날짜 칸은 그대로) · 합친 줄의 요일 표시·[전체 날짜에 적용]은 이름 칸으로
@@ -1258,7 +1260,7 @@ function pkgCompTxt(s){
 }
 /* [4495] 등원·하원 차량 기간 따로 — 비우면 캠프 전체. 차량비는 그대로(왕복 금액) */
 function busPeriodOf(s,dir){ s=s||{}; return dir==="하원" ? {from:s.busBackFrom||"", to:s.busBackTo||""} : {from:s.busGoFrom||"", to:s.busGoTo||""}; }
-function busPeriodOn(s,dir,d){ if(!s || !dir || !d) return true; var p=busPeriodOf(s,dir); if(p.from && d<p.from) return false; if(p.to && d>p.to) return false; return true; }
+function busPeriodOn(s,dir,d){ if(!s || !dir || !d) return true; var q=stuQuitAt(s); if(q && d>=q) return false; var p=busPeriodOf(s,dir); if(p.from && d<p.from) return false; if(p.to && d>p.to) return false; return true; }
 function busMD(d){ var m=String(d||"").match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? Number(m[1])+"/"+Number(m[2]) : ""; }
 function busPeriodTag(s,dir){ var p=busPeriodOf(s,dir); if(!p.from && !p.to) return ""; return (p.from?busMD(p.from):"처음")+"~"+(p.to?busMD(p.to):""); }
 function busPeriodTxt(s){ return ["등원","하원"].map(function(dv){ var t=busPeriodTag(s,dv); return t? dv+" "+t : ""; }).filter(Boolean).join(" · "); }
@@ -1289,8 +1291,38 @@ function busKindTxt(s){ return !s||!s.bus ? "" : (s.bus==="one" ? "편도" : "�
 /* [4487] 편도 방향 — s.busDir = "등원"|"하원" (편도일 때만 씀, 금액과 무관). 비어 있으면 «방향 미정»:
    차량 화면·동선 도우미에서 등원·하원 양쪽에 다 보이고 «방향 미정» 경고가 뜬다. 왕복은 양쪽 모두 탄다. */
 function busDirOf(s){ return busIsOne(s) && (s.busDir==="등원"||s.busDir==="하원") ? s.busDir : ""; }
-function busRidesDir(s,dir){ if(!s || !s.bus) return false; if(!busIsOne(s)) return true; var d=busDirOf(s); return !d || d===dir; }
-function busOneUnset(s){ return busIsOne(s) && !busDirOf(s); }
+/* ══ [4507] 캠프를 포기·그만둔 학생은 차량(노선·동선·탑승 인원·확인 경고)에서 저절로 빠집니다 ══
+   자료를 지우지 않고 «보일 때» 빼므로, 그만둠 환불을 지우면 다시 나옵니다. 잠긴(지난) 캠프는 예전 그대로. */
+function stuQuitAt(s){                                  /* 그만둠 환불을 기록한 학생 → 그만둔다고 알린 날 */
+  if(!s || !s.adj || !s.adj.length || campLocked(campOfStu(s))) return "";
+  for(var i=0;i<s.adj.length;i++){ var a=s.adj[i]; if(a && a.quit && a.grp) return a.quit.date||a.d||""; }
+  return "";
+}
+function stuQuit(s){                                    /* 그만두었고, 알린 날 전에 더 올 날도 없음 */
+  var q=stuQuitAt(s); if(!q) return false;
+  var t=campToday();
+  return !planOf(s).some(function(d){ return d>=t && d<q; });
+}
+function stopGone(st){                                  /* 노선의 이 줄 학생이 포기·그만둠·명단 삭제됨 */
+  if(!st || !st.name || campLocked(CAMP)) return false;
+  if(st.sid){ var s=stuById(st.sid); return !s || stuQuit(s); }
+  var nk=String(st.name).replace(/\s/g,""), M=CAMP.applyMark||{};
+  if(CAMP.students.some(function(x){ return String(x.name||"").replace(/\s/g,"")===nk; })) return false;
+  return Object.keys(M).some(function(k){ return M[k] && M[k].st==="drop" && k.split("|")[0]===nk; });   /* 신청 «포기» */
+}
+/* 학적부를 지울 때 노선에서도 그 학생 줄을 뺌 — 시간이 적힌 줄이면 아래 빈 시간 줄로 넘김 */
+function busDropSid(sid){
+  (CAMP.routes||[]).forEach(function(rt){
+    var a=rt.stops||[];
+    for(var i=a.length-1;i>=0;i--){
+      if(a[i].sid!==sid) continue;
+      if(a[i].t && a[i+1] && !a[i+1].t) a[i+1].t=a[i].t;
+      a.splice(i,1);
+    }
+  });
+}
+function busRidesDir(s,dir){ if(!s || !s.bus || stuQuit(s)) return false; if(!busIsOne(s)) return true; var d=busDirOf(s); return !d || d===dir; }
+function busOneUnset(s){ return busIsOne(s) && !busDirOf(s) && !stuQuit(s); }
 function busOneTag(s){ var d=busDirOf(s); return "편도"+(d? "·"+d : ""); }
 /* 신청서 차량 칸 글에서 편도 방향 읽기: «등원만» → 등원, «하원만» → 하원 (둘 다 있거나 없으면 미정) */
 function busDirFromText(t){
@@ -5820,9 +5852,20 @@ function cashOne(s){
   var ratio = (tuition+meal)>0 ? tuition/(tuition+meal) : 1;   /* 수업료가 차지하는 비율 */
   var adjT = cashAdjMix() ? Math.round(adj*ratio) : adj;       /* 수업료 몫 */
   var adjM = adj - adjT;                                       /* 식사비 몫 (발행 대상 아님) */
-  var base = Math.max(0, tuition + adjT);
-  return { name:s.name||"", tuition:tuition, adj:adj, adjT:adjT, adjM:adjM,
+  /* [4508] 지난 캠프 쿠폰으로 깎아 드린 금액은 «받지 않은 돈»이라 발행 금액에서도 뺌 (잠긴 지난 캠프는 예전 그대로) */
+  var cpn = campLocked(campOfStu(s)) ? 0 : (billOf(s).couponAmt||0);
+  var base = Math.max(0, tuition + adjT - cpn);
+  return { name:s.name||"", cpn:cpn, total:billOf(s).total, tuition:tuition, adj:adj, adjT:adjT, adjM:adjM,
            ratio:ratio, meal:meal, bus:p.bus, base:base };
+}
+/* 한 가정(형제 합산)의 발행 금액 [4508 — 학적부 «현금영수증 안내»와 함께 씀] */
+function cashHomeOf(list, code){
+  var kids=list.map(cashOne), o={ code:code, kids:kids, names:kids.map(function(k){ return k.name; }).join(" · "),
+    base:0, tui:0, adjT:0, adjM:0, meal:0, bus:0, cpn:0, total:0 };
+  kids.forEach(function(k){ o.base+=k.base; o.meal+=k.meal; o.bus+=k.bus; o.tui+=k.tuition;
+                            o.adjT+=k.adjT; o.adjM+=k.adjM; o.cpn+=k.cpn; o.total+=k.total; });
+  o.cash=Math.round(o.base*cashRate()/100);
+  return o;
 }
 /* 가정별로 묶기 (로그인 코드 기준 — 형제는 한 줄) */
 function cashHomes(){
@@ -5833,52 +5876,123 @@ function cashHomes(){
     if(!map[c]){ map[c]=[]; order.push(c); }
     map[c].push(s);
   });
-  var rate=cashRate()/100;
-  return order.map(function(c){
-    var kids=map[c].map(cashOne);
-    var base=0, meal=0, bus=0, tui=0, adjT=0, adjM=0;
-    kids.forEach(function(k){ base+=k.base; meal+=k.meal; bus+=k.bus;
-                              tui+=k.tuition; adjT+=k.adjT; adjM+=k.adjM; });
-    return { code:c, kids:kids,
-             names:kids.map(function(k){ return k.name; }).join(" · "),
-             base:base, tui:tui, adjT:adjT, adjM:adjM, meal:meal, bus:bus,
-             cash:Math.round(base*rate) };
-  }).sort(function(a,b){ return a.names.localeCompare(b.names,"ko"); });
+  return order.map(function(c){ return cashHomeOf(map[c], c); }).sort(function(a,b){ return a.names.localeCompare(b.names,"ko"); });
 }
 /* 문자 문구 */
 var CASH_MSG_KEY="naracha_cash_msg";
+/* [4508] 2026-12-11 관장님: 전체 금액에서 식사비·차량비·수업료의 20%(실비)를 뺀 금액을 발행. 형제는 합산.
+   고친 문구는 DB.cashTpl 에 저장 — 모든 기기가 같은 문구를 씁니다. (예전에 이 기기에만 저장한 문구는 명단 창에서 그대로 읽음) */
 var DEFAULT_CASH_MSG =
 "[{캠프명}] 현금영수증 안내\n\n"+
 "{이름} 학부모님, 안녕하세요.\n"+
+"캠프비를 현금(계좌이체)으로 납부해 주셔서 감사합니다.\n"+
 "요청하신 현금영수증 발행 금액을 안내드립니다.\n\n"+
+"< 현금영수증 발행 금액 >\n"+
+"{계산내역}\n"+
+"--------------------------\n"+
 "▶ 발행 금액 : {금액}원\n\n"+
-"※ 식사비와 차량비는 실비로 집행되어 발행 대상에서 제외됩니다.\n"+
-"※ 수업료의 {비율}% 기준으로 안내드립니다.\n\n"+
-"신청해 주신 내용으로 발행해 드리겠습니다.\n"+
-"확인이 필요하신 부분은 이 카카오톡으로 말씀해 주세요.\n\n"+
-"감사합니다.";
+"※ 현금영수증은 실비({제외항목})를\n"+
+"   제외한 금액으로 발행해 드리고 있습니다.\n\n"+
+"※ 발행받으실 번호를 카카오톡으로 알려 주시면\n"+
+"   확인하고 발행해 드리겠습니다.\n"+
+"   · 소득공제용 : 휴대전화 번호\n"+
+"   · 지출증빙용 : 사업자등록번호\n\n"+
+"믿고 맡겨 주셔서 감사합니다.\n\n"+
+"- {캠프명} 팀 드림 -";
+function cashGuideTpl(){ return (DB && DB.cashTpl) || DEFAULT_CASH_MSG; }
 function cashMsgTpl(){
+  if(DB && DB.cashTpl) return DB.cashTpl;
   try{ return localStorage.getItem(CASH_MSG_KEY) || DEFAULT_CASH_MSG; }catch(e){ return DEFAULT_CASH_MSG; }
+}
+/* 문구를 저장해도 되는지 확인하고 저장 (금액 자리가 빠지면 되묻습니다) */
+function cashTplPut(v){
+  v=String(v||"");
+  if(!v.trim()){ alert("문구가 비어 있습니다."); return false; }
+  if(v.indexOf("{금액}")<0 && !confirm("문구에 {금액} 자리가 없습니다.\n이대로 저장하면 가정마다 다른 발행 금액이 들어가지 않습니다.\n\n그래도 저장할까요?")) return false;
+  if(v===DEFAULT_CASH_MSG) delete DB.cashTpl; else DB.cashTpl=v;
+  saveLocal(); return true;
 }
 function cashMsgSave(){
   var el=document.getElementById("cm_tpl"); if(!el) return;
-  try{ localStorage.setItem(CASH_MSG_KEY, el.value); }catch(e){}
+  if(!cashTplPut(el.value)) return;
   showToast("💾 문구를 저장했습니다"); renderCashMsg();
 }
 function cashMsgReset(){
   if(!confirm("기본 문구로 되돌릴까요?")) return;
   try{ localStorage.removeItem(CASH_MSG_KEY); }catch(e){}
+  if(DB.cashTpl){ delete DB.cashTpl; saveLocal(); }
   renderCashMsg();
 }
 function cashMsgFor(hm){
   var el=document.getElementById("cm_tpl");
-  var t=el ? el.value : cashMsgTpl();
-  return String(t)
-    .replace(/\{이름\}/g, hm.names)
-    .replace(/\{금액\}/g, hm.cash.toLocaleString("ko-KR"))
-    .replace(/\{수업료\}/g, hm.base.toLocaleString("ko-KR"))
-    .replace(/\{비율\}/g, String(cashRate()))
-    .replace(/\{캠프명\}/g, CAMP.set.name||"방학캠프");
+  return cashFill(el ? el.value : cashMsgTpl(), hm);
+}
+/* 자리표시({금액} 등)를 그 가정 값으로 채움 */
+function cashFill(t, hm){
+  var rate=cashRate(), cut=hm.base-hm.cash, meal=hm.meal+hm.adjM;
+  var ex=[meal>0?"식사비":"", hm.bus>0?"차량비":""].filter(Boolean).join("·");
+  var exTxt=[ex, cut>0?"수업료의 "+(100-rate)+"%":""].filter(Boolean).join(", ")||"식사비·차량비";
+  var L=["● 캠프비 총액 : "+won(hm.total)+(hm.kids.length>1?"  (형제 "+hm.kids.length+"명 합산)":"")];
+  if(meal>0)   L.push("   − 식사비 : "+won(meal));
+  if(hm.bus>0) L.push("   − 차량비 : "+won(hm.bus));
+  if(cut>0)    L.push("   − 수업료의 "+(100-rate)+"% : "+won(cut));
+  var v={ "이름":hm.names, "금액":hm.cash.toLocaleString("ko-KR"), "수업료":hm.base.toLocaleString("ko-KR"),
+          "총액":hm.total.toLocaleString("ko-KR"), "비율":String(rate), "캠프명":CAMP.set.name||"방학캠프",
+          "계산내역":L.join("\n"), "제외항목":exTxt };
+  return String(t).replace(/\{(이름|금액|수업료|총액|비율|캠프명|계산내역|제외항목)\}/g, function(_,k){ return v[k]; });
+}
+/* ══ [4508] 학적부 «🧾 현금영수증 안내» — 현금(계좌이체)으로만 내고 요청한 가정. 형제는 함께 합산 ══ */
+function openCashGuideForm(){
+  var kids=regMsgKidsForm(); if(!kids) return;
+  UI.cgKids=kids.slice().sort(function(a,b){ return (a.name||"").localeCompare(b.name||"","ko"); });
+  UI.cgEdit=false;
+  renderCashGuide();
+}
+function cashGuideText(tpl){ return cashFill(tpl||cashGuideTpl(), cashHomeOf(UI.cgKids,"")); }
+function renderCashGuide(){
+  var ks=UI.cgKids||[]; if(!ks.length) return;
+  var hm=cashHomeOf(ks,""), due=0;
+  ks.forEach(function(k){ due+=Math.max(0, balanceOf(k)); });
+  var host=document.getElementById("chgHost");
+  if(!host){ host=document.createElement("div"); host.id="chgHost"; document.body.appendChild(host); }
+  host.innerHTML='<div class="modalBg" style="z-index:9999" onclick="if(event.target===this)closeChgMsg()"><div class="modal" style="max-width:620px">'+
+    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+
+      '<h2 style="margin:0">🧾 현금영수증 안내 — '+esc(hm.names)+'</h2>'+
+      (ks.length>1?'<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:700">형제 '+ks.length+'명 합산</span>':'')+
+      '<span class="tag" id="cg_amt" style="background:var(--blue);color:#fff;font-weight:700">발행 '+won(hm.cash)+'</span>'+
+    '</div>'+
+    '<div class="small" style="color:var(--sub);margin-bottom:7px;line-height:1.6">'+
+      '<b>현금(계좌이체)으로만</b> 내시고 현금영수증을 요청하신 가정에 보냅니다. 총액에서 식사비·차량비와 수업료의 '+(100-cashRate())+'%를 뺀 금액입니다.</div>'+
+    (due>0?'<div class="small" style="background:var(--amberSoft);color:#8A5A00;border-radius:8px;padding:7px 10px;margin-bottom:7px">'+
+      '아직 입금 확인 전인 금액이 <b>'+won(due)+'</b> 있습니다 — 입금을 확인하신 뒤 보내 주세요.</div>':'')+
+    (UI.cgEdit ?
+      '<span class="label">기본 문구 <span style="font-weight:400;color:var(--sub)">— 저장하면 다음부터 모든 가정에 이 문구가 나옵니다. 중괄호 { } 자리는 가정마다 자동으로 채워지니 그대로 두세요.</span></span>'+
+      '<textarea class="input" id="cg_tpl" rows="20" style="font-size:12.5px;line-height:1.8">'+esc(cashGuideTpl())+'</textarea>'+
+      '<div class="small" style="color:var(--sub);margin-top:5px;line-height:1.6">{이름} {캠프명} {계산내역} {금액} {제외항목} · {총액} {수업료} {비율}</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn full" onclick="cashGuideSave()">💾 문구 저장</button>'+
+      '<button class="btn line full" onclick="cashGuideReset()">↺ 처음 문구로</button>'+
+      '<button class="btn gray full" onclick="UI.cgEdit=false;renderCashGuide()">취소</button></div>'
+    :
+      '<textarea class="input" id="cg_msg" rows="22" style="font-size:12.5px;line-height:1.8">'+esc(cashGuideText())+'</textarea>'+
+      '<div class="small" style="color:var(--sub);margin-top:5px">이 칸에서 고친 내용은 <b>이번 한 번만</b> 쓰입니다. 계속 쓸 문구는 [✏️ 문구 고치기]에서 저장하세요.</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn full" onclick="copyCashGuide()">📋 복사</button>'+
+      '<button class="btn line full" onclick="UI.cgEdit=true;renderCashGuide()">✏️ 문구 고치기</button>'+
+      '<button class="btn gray full" onclick="closeChgMsg()">닫기</button></div>')+
+    '</div></div>';
+}
+function cashGuideSave(){
+  var el=document.getElementById("cg_tpl"); if(!el || !cashTplPut(el.value)) return;
+  UI.cgEdit=false; renderCashGuide(); showToast("💾 현금영수증 문구를 저장했습니다 — 모든 가정에 적용됩니다");
+}
+function cashGuideReset(){
+  var el=document.getElementById("cg_tpl"); if(!el) return;
+  el.value=DEFAULT_CASH_MSG; showToast("↺ 처음 문구입니다 — [문구 저장]을 눌러야 적용됩니다");
+}
+function copyCashGuide(){
+  var el=document.getElementById("cg_msg"); if(!el) return;
+  try{ navigator.clipboard.writeText(el.value).then(function(){ showToast("📋 현금영수증 안내를 복사했습니다 — 카카오톡에 붙여 넣으세요"); },
+         function(){ el.select(); showToast("선택했습니다 — ⌘/Ctrl+C 로 복사해 주세요"); }); }
+  catch(e){ el.select(); showToast("선택했습니다 — ⌘/Ctrl+C 로 복사해 주세요"); }
 }
 function setCashRate(v){
   var n=Number(v);
@@ -5955,7 +6069,7 @@ function renderCashMsg(){
         '<span style="color:var(--sub)">체크하면 환불액을 «수업료 : 식사비» 비율대로 나눠, '+
         '수업료 몫만 발행 금액에 반영합니다. (권장)</span></span></label>'+
     '<span class="label">문구 <span style="font-weight:400;color:var(--sub)">'+
-      '{이름} {금액} {수업료} {비율} {캠프명} 자리에 자동으로 채워집니다</span></span>'+
+      '{이름} {금액} {수업료} {비율} {캠프명} {총액} {계산내역} {제외항목} 자리에 자동으로 채워집니다</span></span>'+
     '<textarea class="input" id="cm_tpl" rows="10" oninput="cashPrev()" '+
       'style="font-size:13px;line-height:1.7;resize:vertical;font-family:inherit">'+esc(cashMsgTpl())+'</textarea>'+
     '<div class="row" style="margin-top:8px;gap:6px">'+
@@ -6095,7 +6209,7 @@ function vStu(){
   list.forEach(function(s,ri){
     var hist=historyOf(s), u=unplaced(s), m=makeupCnt(s), b=billOf(s);
     var pd=paidTotalOf(s), bal=b.total-pd, done=(bal<=0 && b.total>0);
-    var needLv=(!s.level||/레테|모름|대기|첫날|테스트/.test(s.level));
+    var needLv=!stuQuit(s) && (!s.level||/레테|모름|대기|첫날|테스트/.test(s.level));
     var rowBg = isAdmin()? (done?'#F2FAF4':(pd>0?'#FFFBF0':'#fff')) : '#fff';
     var _find=((s.name||"")+(s.school||"")+(s.phone||"")+(s.rlid||"")+(s.guardian||"")).replace(/\s/g,"").toLowerCase();
     h+='<tr'+(ri%2?' class="stripe"':'')+' data-find="'+esc(_find)+'" style="background:'+rowBg+'">'+
@@ -6177,7 +6291,7 @@ function vStu(){
   return h;
 }
 function needLevel(){
-  return CAMP.students.filter(function(s){ return !s.level || /레테|모름|대기|첫날|테스트/.test(s.level); });
+  return CAMP.students.filter(function(s){ return !stuQuit(s) && (!s.level || /레테|모름|대기|첫날|테스트/.test(s.level)); });
 }
 /* ── 등록생 표 «할인 이유» 칸 ──────────────────────────────────
    표에는 짧게(원생·지인·이전·특별)만 보여 주고, 클릭하면 작은 창에서
@@ -6599,7 +6713,10 @@ function feePrev(){
      '📋 등록 안내 문자 복사</button>'+
      '<button class="btn line" onclick="copySplitMsgForm()" style="padding:6px 11px;font-size:12px" '+
      'title="요청한 가정에만 — 수업료는 성남사랑·결제선생, 식사비·차량비는 계좌 입금으로 나눈 안내 (형제는 함께)">'+
-     '💳 분리 결제 안내 복사</button></div>';
+     '💳 분리 결제 안내 복사</button>'+
+     (isAdmin() ? '<button class="btn line" id="cgBtn" onclick="openCashGuideForm()" style="padding:6px 11px;font-size:12px" '+   /* [4508] */
+       'title="현금(계좌이체)으로만 내고 현금영수증을 요청한 가정에 — 식사비·차량비와 수업료의 20%를 뺀 발행 금액 안내 (형제는 합산)">🧾 현금영수증 안내</button>' : '')+
+     '</div>';
   document.getElementById("feeOut").innerHTML = h;
 }
 /* 항목(수업료·식비·차량비)을 직접 고칠 때 — 총액은 세 항목의 합으로 다시 계산 */
@@ -7025,10 +7142,11 @@ function peAddLine(id){
 function delStu(){
   var f=UI.edit;
   var nm=f.name||"이 캠프생";
-  if(!confirm("["+nm+"] 학적부를 삭제할까요?\n\n등록 정보와 출석·보강 기록이 함께 지워집니다.")) return;
+  if(!confirm("["+nm+"] 학적부를 삭제할까요?\n\n등록 정보와 출석·보강 기록이 함께 지워지고, 차량 노선에서도 빠집니다.")) return;
   if(!confirm("한 번 더 확인합니다.\n\n정말 ["+nm+"] 을(를) 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.")) return;
   CAMP.students = CAMP.students.filter(function(s){ return s.id!==f.id; });
   campDates().forEach(function(d){ if(CAMP.att[d]) delete CAMP.att[d][f.id]; if(CAMP.board[d]) delete CAMP.board[d][f.id]; });
+  busDropSid(f.id);                          /* [4507] 차량 노선에서도 뺌 */
   saveLocal(); closeModal(); render();
 }
 function closeModal(){
@@ -7422,7 +7540,7 @@ function mkCnt(s){ return MK(s).filter(function(d){ return campDates().indexOf(d
 /* 실제 출석 = 배치일 출석 + 보강일 출석 (attState가 1인 모든 날) */
 function actualCnt(s){ var n=0; campDates().forEach(function(d){ if(attState(s.id,d)===1) n++; }); return n; }
 /* 미배치 = 등록 일수 - 배치된 일수 (추가 등록 시 양수가 되어 경고) */
-function unplaced(s){ return (Number(s.days)||0) - plannedCnt(s); }
+function unplaced(s){ return stuQuit(s) ? 0 : (Number(s.days)||0) - plannedCnt(s); }   /* [4507] 그만둔 학생은 배치 경고 없음 */
 /* 보강 필요 = 배치됐지만 결석한 날 (지난 날짜만 집계) */
 /* 결석한 날 수 (명시적 결석 + 지난 날 미체크) */
 function absentCnt(s){
@@ -7451,13 +7569,14 @@ function mkAvailCnt(s){
    ② 남은 배치 가능일이 없으면 0 — 보강이 불가능하므로 그냥 결석으로 처리
       (2026-08-11 방침. 결석 수 자체는 absentCnt 로 따로 표기) */
 function makeupCnt(s){
+  if(stuQuit(s)) return 0;                  /* [4507] 그만둔 학생은 보강 안내 없음 */
   var a=absentCnt(s); if(!a) return 0;
   var served=MK(s).filter(function(d){ return campDates().indexOf(d)>=0 && attState(s.id,d)!==2; }).length;
   var need=a-served; if(need<=0) return 0;
   return mkAvailCnt(s)>0 ? need : 0;
 }
 /* 보강이 불가능한 결석 학생인가 (경고·표에 «결석 N일» 로만 표기) */
-function noMakeupAbs(s){ return absentCnt(s)>0 && makeupCnt(s)===0 &&
+function noMakeupAbs(s){ return !stuQuit(s) && absentCnt(s)>0 && makeupCnt(s)===0 &&
   MK(s).filter(function(d){ return campDates().indexOf(d)>=0 && attState(s.id,d)!==2; }).length < absentCnt(s); }
 /* 출석부 열 접기 버튼 (생일·학교·영레벨·아이디) */
 /* 상단 경고 카드(추가 배치·보강 필요) HTML — 부분 갱신에 재사용 */
@@ -7471,7 +7590,7 @@ function attWarnHtml(){
      반이 정해지지 않은 학생은 A반·B반 표 어디에도 나오지 않아
      출석을 찍을 수도, 이름을 눌러 배치할 수도 없습니다.
      예전에는 이 안내가 거대한 출석부 표 «맨 아래»에 있어 찾기 어려웠습니다. */
-  var noCls=CAMP.students.filter(function(s){ return !(s.cls==="A"||s.cls==="B"); });
+  var noCls=CAMP.students.filter(function(s){ return !(s.cls==="A"||s.cls==="B") && !stuQuit(s); });
   var h='';
   /* 임시 날짜 — 아직 지나지 않고 출결도 찍지 않은 임시 날짜가 있는 학생 (가까운 날 순) */
   var tday=campToday(), tmpL=[];
@@ -7805,7 +7924,7 @@ function vAtt(){
   var warn=CAMP.students.filter(function(s){ return unplaced(s)>0; });
   var over=CAMP.students.filter(function(s){ return unplaced(s)<0; });
   var mk=CAMP.students.filter(function(s){ return makeupCnt(s)>0; });
-  var unassigned=CAMP.students.filter(function(s){ return !(s.cls==="A"||s.cls==="B"); });
+  var unassigned=CAMP.students.filter(function(s){ return !(s.cls==="A"||s.cls==="B") && !stuQuit(s); });
   var folded = !!UI.attTopFold;
 
   /* 검색창 (단축키 ⌘/Ctrl+F) — 일치 학생 행을 강조 */
@@ -8273,7 +8392,7 @@ function clsSheet(c){
   });
   h+='<th class="wk hdrSum" title="배치된 날 / 등록 일수 — 초록 ✓ 이면 맞습니다">배치<div style="font-size:9px;font-weight:600;opacity:.7">/등록</div></th>'+(slim?'':'<th class="hdrSum">출석</th><th class="hdrSum">보강</th>')+'</tr></thead><tbody>';
   list.forEach(function(s,ri){
-    var u=unplaced(s), m=makeupCnt(s), needLv=(!s.level||/레테|모름|대기|첫날|테스트/.test(s.level));
+    var u=unplaced(s), m=makeupCnt(s), needLv=!stuQuit(s) && (!s.level||/레테|모름|대기|첫날|테스트/.test(s.level));
     var lastD=lastDayOf(s);   /* 마지막 참여날 — 그 칸에 주황 테두리 🏁 */
     var _q=(UI.attQ||"").replace(/\s/g,"").toLowerCase();
     var _hit=_q && ((s.name||"")+(s.school||"")+(s.rlid||"")).replace(/\s/g,"").toLowerCase().indexOf(_q)>=0;
@@ -8762,7 +8881,7 @@ function busMismatches(){
   var out={unknown:[], broken:[], notRider:[], wrongDir:[]};
   (ROUTES()||[]).forEach(function(rt){
     (rt.stops||[]).forEach(function(st){
-      if(!st.name) return;                                        /* 구분선(도착 등) */
+      if(!st.name || stopGone(st)) return;                        /* 구분선(도착 등) · [4507] 포기한 학생 */
       if(/도착|탑승|사범|하원차|등원차/.test(st.name)) return;      /* 라벨 행 제외 */
       if(!st.sid){
         /* 이름이 명단과 정확히 일치하면 미연결일 뿐이므로 제외, 명단에 아예 없으면 경고 */
@@ -8794,7 +8913,7 @@ function vBus(){
   var bcol=BUSCOL(), foldN=0;
   ds = ds.filter(function(d){ if(bcol[d]){ foldN++; return false; } return true; });
   if(!ds.length){ ds=allDs.slice(-1); foldN=Math.max(0, allDs.length-1); }   /* 전부 접히면 마지막 하루는 남깁니다 */
-  var riders=CAMP.students.filter(function(s){ return s.bus && (!bDir || busRidesDir(s,bDir)); });   /* [4501] 탭 방향을 타는 학생 */
+  var riders=CAMP.students.filter(function(s){ return s.bus && !stuQuit(s) && (!bDir || busRidesDir(s,bDir)); });   /* [4501] 탭 방향을 타는 학생 */
   var inRoute={}; rts.forEach(function(rt){ rt.stops.forEach(function(st){ if(st.sid) inRoute[st.sid]=1; }); });
   var miss=riders.filter(function(s){ return !inRoute[s.id]; });
   /* 같은 방향(등원/하원) 안에서 한 학생이 여러 정류장에 걸쳐 있으면 '중복(요일별 위치)' 으로 봄 */
@@ -8922,7 +9041,7 @@ function vBus(){
       '<span class="tag" style="background:'+accent+';color:#fff">'+esc(rt.dir)+'</span>'+
       '<span class="tag" style="background:'+(routeDays(rt)?'var(--amber)':'#9A948A')+';color:#fff" '+
         'title="이 코스가 도는 요일입니다">🗓 '+esc(routeDayLabel(rt))+'</span>'+
-      '<span class="small">정류장 '+rt.stops.filter(function(x){return x.name;}).length+'곳</span>'+
+      '<span class="small">정류장 '+rt.stops.filter(function(x){return x.name && !stopGone(x);}).length+'곳</span>'+
       '<span class="tag" style="background:#fff;color:'+accent+';border:1.5px solid '+accent+';font-size:12px">'+
         fmtShort(selDay)+' '+(isGo?'승차':'하차')+' <b>'+routeRideCount(rt,selDay)+'명</b>'+(busRideN(rt,selDay)>busCap()?' <b style="color:var(--red)">정원 초과</b>':'')+'</span>'+
       '<span style="margin-left:auto;display:flex;gap:5px">'+
@@ -8954,7 +9073,7 @@ function vBus(){
     /* ── 시간순으로 정렬해서 표시 (원본 인덱스 si는 수정·삭제용으로 보존) ── */
     var rowIdx=0;
     /* [4503] 같은 정류장에 연달아 배치된 학생은 «승하차 장소» 칸을 하나로 합쳐 보여 줌(정류장 이름 칸만, 시간·이름 등은 그대로) */
-    var _ord=sortedStops(rt), _pk=function(x){ return (x && x.st.name)? String(x.st.place||"").replace(/\s+/g," ").trim() : ""; };
+    var _ord=sortedStops(rt).filter(function(x){ return !stopGone(x.st); }), _pk=function(x){ return (x && x.st.name)? String(x.st.place||"").replace(/\s+/g," ").trim() : ""; };
     var _span=_ord.map(function(x,k){
       var pk=_pk(x); if(!pk) return 1;
       if(k>0 && _pk(_ord[k-1])===pk) return 0;          /* 윗줄과 합쳐짐 */
@@ -9680,6 +9799,7 @@ function bpDraftFromRoutes(fromGo){
       if(!st.name || !st.sid) return;
       var nm=bpNorm(st.place); if(!nm) return;
       if(st.t) lastT=st.t;
+      if(stopGone(st)) return;                       /* [4507] 포기한 학생 — 혼자 타던 정류장도 함께 빠짐 */
       var key=wave+"|"+nm;
       if(!map[key]){ map[key]=bpNewStop(nm); map[key].wave=wave; map[key].t=lastT||bpWin(wave)[0]; order.push(map[key]); }
       var s=bpStuOf(st.sid);
@@ -12331,7 +12451,7 @@ function dupRoute(ri){
   var n=prompt("새 코스 이름을 정해 주세요.\n(정류장과 시간이 그대로 복사됩니다)", rt.name+" (화·목)");
   if(!n||!n.trim()) return;
   var copy={ name:n.trim(), dir:rt.dir, days:(rt.days||[]).slice(),
-    stops:(rt.stops||[]).map(function(st){
+    stops:(rt.stops||[]).filter(function(st){ return !stopGone(st); }).map(function(st){
       var o={}; for(var k in st) if(st.hasOwnProperty(k)) o[k]=st[k];
       delete o.k;                     /* 새 정류장 번호를 받도록 */
       if(o.days) o.days=o.days.slice();
@@ -12388,7 +12508,7 @@ function dowSample(n){
 function busUnassigned(n){
   var d=dowSample(n), out={go:[], back:[]};
   CAMP.students.forEach(function(s){
-    if(!s.bus) return;
+    if(!s.bus || stuQuit(s)) return;
     if(planOf(s).indexOf(d)<0) return;            /* 그 요일에 안 오는 아이는 제외 */
     var hasGo=false, hasBack=false;
     ROUTES().forEach(function(rt){
@@ -13444,6 +13564,7 @@ function exportCSV(){
     R.push(["시간","승하차 장소","학년","이름"].concat(ds.map(fmtD)).concat(["탑승계"]));
     sortedStops(rt).forEach(function(o){
       var st=o.st;
+      if(stopGone(st)) return;                        /* [4507] */
       if(!st.name){ R.push([st.t,st.place]); return; }
       var dl=daysLabel(st);
       var marks=ds.map(function(d){
