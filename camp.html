@@ -1078,7 +1078,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261216.4510";   /* 4510: 영어 레벨테스트 — 시간대에 배치하면 «학생별 테스트 · 결과 기록»의 테스트 일정에 날짜 배지로 또렷이 보이고, 날짜·시간순으로 정렬(날짜 있는 학생 → 미정 → 완료) · 테스트 시간대 표도 날짜순
+var APP_VER = "v20261217.4511";   /* 4511: 영어 레벨테스트 — 레벨이 이미 있는 캠프생도 시간대 [＋ 배정]에서 «다시 테스트»로 고를 수 있음(첫날 예정 학생도 날짜로 옮기기 가능) · 테스트 날까지는 «재테스트» 예약으로 셈, 결과를 넣거나 날짜가 지나면 완료
+   4510: 영어 레벨테스트 — 시간대에 배치하면 «학생별 테스트 · 결과 기록»의 테스트 일정에 날짜 배지로 또렷이 보이고, 날짜·시간순으로 정렬(날짜 있는 학생 → 미정 → 완료) · 테스트 시간대 표도 날짜순
    4509: 동선 도우미 이름 배지 우클릭 메뉴 — 다른 정류장으로 옮기기·정류장에서 빼기·등원/하원에서 삭제(편도 방향 지정)·차량 이용 안 함(차량비가 바뀌면 전후 금액을 보여 주고 확인), 되돌리기(⌘Z) 가능 · 편도인데 방향을 안 정한 학생은 배지에 «편도?» 표시
    4508: 학적부 «🧾 현금영수증 안내» 단추(분리 결제 안내 복사 오른쪽) — 현금(계좌이체)으로만 낸 가정에 발행 금액(총액 − 식사비 − 차량비 − 수업료의 20%) 안내, 형제 합산, 문구 저장(모든 기기 공용)·복사 · 현금영수증 금액에서 지난 캠프 쿠폰 차감분도 뺌(잠긴 캠프는 그대로)
    4507: 캠프를 포기·그만둔(명단에서 지운) 학생은 차량 노선·동선 도우미·카톡 공지·탑승 인원에서 저절로 빠지고, «연결 끊긴 정류장»·미배정·배치·레벨테스트 확인 경고도 안 나옴(혼자 타던 정류장은 노선에서도 빠짐, 정류장 관리 목록은 그대로) · 학적부 삭제 때 노선에서도 뺌
@@ -14155,9 +14156,16 @@ function ltSlotOf(id){                 /* 이 학생이 배정된 시간대 번�
   var r=-1; LT().forEach(function(sl,i){ if((sl.ids||[]).indexOf(id)>=0) r=i; });
   return r;
 }
+function ltHasLv(s){ return !!(s.level && !/레테|모름|대기|첫날|테스트/.test(s.level)); }
+/* [4511] 레벨이 있는데 시간대에 다시 배정한 학생 — 테스트 날까지(그날 결과를 넣기 전까지)는 «재테스트 예약» */
+function ltRetest(s){
+  if(!ltHasLv(s) || campLocked(CAMP)) return false;
+  var i=ltSlotOf(s.id); if(i<0) return false;
+  var w=ltWhen(LT()[i].t); if(!w) return false;
+  return todayStr()<=w.d && String(s.levelAt||"")<w.d;
+}
 function ltStatus(s){                  /* 완료 / 예약 / 첫날 / 대기 */
-  var has=s.level && !/레테|모름|대기|첫날|테스트/.test(s.level);
-  if(has) return "done";
+  if(ltHasLv(s)) return ltRetest(s)? "slot" : "done";
   if(ltSlotOf(s.id)>=0) return "slot";
   if(s.ltFirst) return "first";
   return "wait";
@@ -14497,12 +14505,19 @@ function vLT(embedded){
       var sl=LT()[i];
       var used=(sl.ids||[]).length, left=(Number(sl.cap)||0)-used;
       var pool=all.filter(function(s){ return ltStatus(s)==="wait"; });
+      var cmpN=function(a,b){ return (a.name||"").localeCompare(b.name||"","ko"); };
+      var poolF=all.filter(function(s){ return ltStatus(s)==="first"; }).sort(cmpN);                         /* [4511] 첫날 예정 → 날짜로 */
+      var poolR=campLocked(CAMP)? [] : all.filter(function(s){ return ltHasLv(s) && ltSlotOf(s.id)<0 && !s.ltFirst; }).sort(cmpN);   /* 레벨 있음 → 다시 테스트 */
+      var opt=function(st,sub){ return '<option value="'+st.id+'">'+esc(st.name)+(sub?' ('+esc(sub)+')':'')+'</option>'; };
       h+='<tr><td class="lft" style="font-weight:700">'+esc(sl.t)+'</td><td>'+sl.cap+'</td><td>'+used+'</td>'+
         '<td style="font-weight:800;color:'+(left>0?'var(--green)':'var(--red)')+'">'+(left>0?left:'마감')+'</td>'+
         '<td class="lft"><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">'+
-        (sl.ids||[]).map(function(id){ var st=stuById(id); return st?'<button class="chip on" style="padding:4px 8px;font-size:11.5px" onclick="ltRemove('+i+',\''+id+'\')" title="누르면 배정 취소">'+esc(st.name)+' ×</button>':''; }).join("")+
-        (left>0&&pool.length?'<select class="input" style="width:auto;padding:5px 8px;font-size:11.5px" onchange="ltAssign('+i+',this.value)"><option value="">＋ 배정</option>'+
-          pool.map(function(st){ return '<option value="'+st.id+'">'+esc(st.name)+'</option>'; }).join("")+'</select>':'')+
+        (sl.ids||[]).map(function(id){ var st=stuById(id); if(!st) return ''; var re=ltHasLv(st);
+          return '<button class="chip on" style="padding:4px 8px;font-size:11.5px" onclick="ltRemove('+i+',\''+id+'\')" title="'+(re?'다시 테스트 (지금 레벨 '+esc(st.level)+') · ':'')+'누르면 배정 취소">'+(re?'↻ ':'')+esc(st.name)+' ×</button>'; }).join("")+
+        (left>0&&(pool.length||poolF.length||poolR.length)?'<select class="input" style="width:auto;padding:5px 8px;font-size:11.5px" onchange="ltAssign('+i+',this.value)"><option value="">＋ 배정</option>'+
+          pool.map(function(st){ return opt(st); }).join("")+
+          (poolF.length?'<optgroup label="캠프 첫날 예정 → 이 날짜로">'+poolF.map(function(st){ return opt(st,"첫날"); }).join("")+'</optgroup>':'')+
+          (poolR.length?'<optgroup label="레벨 있음 → 다시 테스트">'+poolR.map(function(st){ return opt(st,"지금 "+st.level); }).join("")+'</optgroup>':'')+'</select>':'')+
         '</div></td>'+
         '<td><button class="btn red" style="padding:4px 7px;font-size:11px" onclick="delLT('+i+')">×</button></td></tr>';
     });
@@ -14511,9 +14526,9 @@ function vLT(embedded){
   h+='</div>';
 
   /* 학생별 목록 */
-  var badge=function(st){
+  var badge=function(st,s){
     if(st==="done")  return '<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:700">완료</span>';
-    if(st==="slot")  return '<span class="tag" style="background:var(--blueSoft);color:var(--blue);font-weight:700">예약</span>';
+    if(st==="slot")  return '<span class="tag" style="background:var(--blueSoft);color:var(--blue);font-weight:700">'+(ltHasLv(s)?'재테스트':'예약')+'</span>';
     if(st==="first") return '<span class="tag" style="background:var(--amberSoft);color:var(--amber);font-weight:700">첫날</span>';
     return '<span class="tag" style="background:var(--redSoft);color:var(--red);font-weight:700">미정</span>';
   };
@@ -14534,7 +14549,7 @@ function vLT(embedded){
     h+='<tr>'+
       '<td class="lft" style="font-weight:700;cursor:pointer" onclick="openStu(\''+s.id+'\')">'+esc(s.name)+'</td>'+
       '<td>'+esc((s.grade||"").replace("초등 ",""))+'</td>'+
-      '<td>'+badge(st)+'</td>'+
+      '<td>'+badge(st,s)+'</td>'+
       '<td class="lft small">'+when+
         (st!=="done"?'<div style="margin-top:3px"><button class="chip'+(s.ltFirst?' on':'')+'" style="padding:3px 8px;font-size:11px" '+
           'onclick="setLtFirst(\''+s.id+'\','+(s.ltFirst?'false':'true')+')">첫날 테스트</button></div>':'')+'</td>'+
@@ -14570,6 +14585,7 @@ function delLT(i){ if(confirm("이 시간대를 삭제할까요?")){ LT().splice
 function ltAssign(i,id){
   if(!id) return; var sl=LT()[i]; if(!sl.ids) sl.ids=[];
   if(sl.ids.length>=(Number(sl.cap)||0)){ alert("이 시간대는 정원이 찼습니다."); render(); return; }
+  var st=stuById(id); if(st && st.ltFirst) delete st.ltFirst;      /* [4511] 첫날 예정 → 날짜 예약으로 */
   if(sl.ids.indexOf(id)<0) sl.ids.push(id); saveLocal(); render();
 }
 function ltRemove(i,id){ var sl=LT()[i]; sl.ids=(sl.ids||[]).filter(function(x){return x!==id;}); saveLocal(); render(); }
