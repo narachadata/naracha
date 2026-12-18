@@ -1078,7 +1078,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261218.4512";   /* 4512: 휴대폰·폴드(태블릿)에서도 [🖥 PC 화면으로 보기] — 화면 폭이 좁으면 PC 폭(1200)으로 그려 화면에 맞게 줄여 보여 줌(두 손가락으로 확대 가능), 선택은 이 기기에 기억 · PC 화면에서 [📱 휴대폰 보기로] 단추로 돌아감
+var APP_VER = "v20261218.4513";   /* 4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
+   4512: 휴대폰·폴드(태블릿)에서도 [🖥 PC 화면으로 보기] — 화면 폭이 좁으면 PC 폭(1200)으로 그려 화면에 맞게 줄여 보여 줌(두 손가락으로 확대 가능), 선택은 이 기기에 기억 · PC 화면에서 [📱 휴대폰 보기로] 단추로 돌아감
    4511: 영어 레벨테스트 — 레벨이 이미 있는 캠프생도 시간대 [＋ 배정]에서 «다시 테스트»로 고를 수 있음(첫날 예정 학생도 날짜로 옮기기 가능) · 테스트 날까지는 «재테스트» 예약으로 셈, 결과를 넣거나 날짜가 지나면 완료
    4510: 영어 레벨테스트 — 시간대에 배치하면 «학생별 테스트 · 결과 기록»의 테스트 일정에 날짜 배지로 또렷이 보이고, 날짜·시간순으로 정렬(날짜 있는 학생 → 미정 → 완료) · 테스트 시간대 표도 날짜순
    4509: 동선 도우미 이름 배지 우클릭 메뉴 — 다른 정류장으로 옮기기·정류장에서 빼기·등원/하원에서 삭제(편도 방향 지정)·차량 이용 안 함(차량비가 바뀌면 전후 금액을 보여 주고 확인), 되돌리기(⌘Z) 가능 · 편도인데 방향을 안 정한 학생은 배지에 «편도?» 표시
@@ -3774,7 +3775,8 @@ function payBtnMenu(ev, id){
   bpMenuShow(ev?ev.clientX:300, ev?ev.clientY:300, [
     { label:"✉️ 등록 확인 문자"+(ks.length>1?" (형제 "+ks.length+"명 함께)":""), fn:function(){ openRegCheckMsg(id); } },
     { label:"💳 납부 창 열기", fn:function(){ togglePaid(id); } },
-    { label:"🗂 학적부 창 열기", fn:function(){ openStu(id); } }
+    { label:"🗂 학적부 창 열기", fn:function(){ openStu(id); } },
+    { label:(todayStr()<((CAMP.set||{}).start||"")?"❌ 신청 취소 · 환불 안내":"🚪 그만둠 · 환불 안내"), red:true, fn:function(){ UI.calcTab="quit"; UI.noticeEdited=false; openAdj(id); setTimeout(quitPreview,0); } }   /* [4513] */
   ]);
   return false;
 }
@@ -3949,7 +3951,9 @@ function quitCalc(s, o){
   var M=mk*mealPer;
   var R=Math.min(T, U+pen+M);                           /* 다시 받을 금액 */
   return { date:date, start:start, days:days, used:used, T:T, P:P, U:U, peBase:peBase, pen:pen, penWhy:penWhy,
-           free7:free7, hasMeal:hasMeal, mealPer:mealPer, mealKeep:mk, M:M, R:R, net:P-R };
+           free7:free7, hasMeal:hasMeal, mealPer:mealPer, mealKeep:mk, M:M, R:R, net:P-R,
+           cancel: !!start && date<start && used===0,           /* [4513] 캠프 시작 전에 알림 = 신청 취소 */
+           d7: start? crShift(start,-7) : "", d3: start? crShift(start,-3) : "" };
 }
 function quitOpts(){
   var g=function(id){ return document.getElementById(id); };
@@ -3959,7 +3963,10 @@ function quitOpts(){
 function quitDateChanged(){
   var s=stuById(UI.adjFor); if(!s) return;
   var u=document.getElementById("qt_used");
-  if(u) u.value=quitUsedAuto(s, (document.getElementById("qt_date")||{}).value||todayStr());
+  var qd=(document.getElementById("qt_date")||{}).value||todayStr();
+  if(u) u.value=quitUsedAuto(s, qd);
+  var qp=document.getElementById("qt_paid"), st=((campOfStu(s)||{}).set||{}).start||"";
+  if(qp) qp.checked=!(st && qd<st);                          /* [4513] 시작 전 취소 = 끔(환불 예정으로) · 시작 뒤 그만둠 = 켬(예전 그대로) */
   quitPreview();
 }
 function quitPreview(){
@@ -3987,6 +3994,8 @@ function quitPreview(){
      '결과적으로 <b>'+(c.net>=0?won(c.net)+'을 돌려 드리는 것':won(-c.net)+'을 더 받는 것')+'</b>과 같습니다. '+
      '영어 수업료에는 위약금이 없습니다(학원법).</div>';
   out.innerHTML=h;
+  var qb=document.getElementById("qt_btn"); if(qb) qb.textContent=c.cancel? "❌ 신청 취소 기록하기" : "🚪 그만둠 환불 기록하기";   /* [4513] */
+  var qk=document.getElementById("qt_kind"); if(qk) qk.innerHTML=quitKindHtml(c);
   if(!UI.noticeEdited) showNotice("quit");
 }
 function addQuit(){
@@ -3997,6 +4006,14 @@ function addQuit(){
   if(!(c.T>0)){ alert("청구된 캠프비가 없습니다."); return; }
   var payBack=!!(document.getElementById("qt_paid")||{}).checked;
   var cutPlan=!!(document.getElementById("qt_plan")||{}).checked;
+  if(c.cancel){                                             /* [4513] 신청 취소 */
+    if(!confirm(s.name+" 학생 신청 취소를 기록할까요?\n\n"+
+       (c.P>0?"· 낸 캠프비 "+won(c.P)+"\n":"")+
+       (c.R>0?"· 규정에 따라 빼는 금액 "+won(c.R)+" (위약금"+(c.M>0?"·식사비":"")+")\n":"· 위약금 없음\n")+
+       (c.P-c.R>0?"· 돌려 드릴 금액 "+won(c.P-c.R)+" → 명단에 «환불 예정»으로 보입니다 (보낸 뒤 «환불함» 체크)\n":"")+
+       (c.P-c.R<0?"· 받을 금액 "+won(c.R-c.P)+" → 명단에 미납으로 보입니다\n":"")+
+       (cutPlan?"· 출석부에서 배치된 날짜를 모두 뺍니다 (차량·출석부에서 빠짐)\n":""))) return;
+  } else
   if(!confirm(s.name+" 학생 그만둠 환불을 기록할까요?\n\n"+
      "· 전액 환불 "+won(c.P)+" (납부하신 방법 그대로)\n"+
      "· 다시 받을 금액 "+won(c.R)+"\n"+
@@ -4005,7 +4022,7 @@ function addQuit(){
   var grp="q"+Date.now(), d=todayStr(), A=ADJ(s);
   var keepDays=Number(s.days)||0, keepBill=(s.billDays===undefined?null:s.billDays);
   var removed=cutPlan ? planOf(s).filter(function(x){ return x>=c.date; }) : [];
-  var first={ t:"환불", n:"그만둠("+fmtD(c.date).replace(/\(.\)/,"")+" 알림) — 캠프비 전액 환불", v:-c.T, d:d, grp:grp,
+  var first={ t:"환불", n:(c.cancel?"신청 취소(":"그만둠(")+fmtD(c.date).replace(/\(.\)/,"")+" 알림) — 캠프비 전액 환불", v:-c.T, d:d, grp:grp,
               quit:c };
   first.undo={ days:keepDays, billDays:keepBill, removedDates:removed, payGrp:payBack?grp:"" };
   A.push(first);
@@ -4021,10 +4038,60 @@ function addQuit(){
   s.paid=(balanceOf(s)<=0);
   UI.noticeEdited=false;
   saveLocal(); render(); renderAdjModal();
-  showToast("🚪 그만둠 환불을 기록했습니다 — 아래 안내 문구를 복사해 보내 주세요");
+  showToast(c.cancel? "❌ 신청 취소를 기록했습니다 — 아래 안내 문구를 복사해 보내 주세요" : "🚪 그만둠 환불을 기록했습니다 — 아래 안내 문구를 복사해 보내 주세요");
+}
+/* [4513] 신청 취소일 때 — 알린 날에 따라 무엇을 빼는지 한눈에 */
+function quitKindHtml(c){
+  if(!c.cancel) return '';
+  var lv = c.date<=c.d7 ? 0 : (c.date<=c.d3 ? 1 : 2);
+  var li=function(i,txt){ return '<div style="padding:2px 6px;border-radius:6px;'+(i===lv?'background:#FFE9E9;font-weight:800;color:var(--red)':'color:var(--sub)')+'">'+(i===lv?'▶ ':'· ')+txt+'</div>'; };
+  return '<div class="small" style="background:#fff;border:1.5px solid #F3C4C4;border-radius:8px;padding:7px 10px;margin-top:8px;line-height:1.6">'+
+    '<b style="color:var(--red)">❌ 캠프 시작 전 신청 취소</b> — 알린 날에 따라 (운영규정 제17조)'+
+    li(0, crDate(c.d7)+'(시작 7일 전)까지 : 위약금 없음 → 낸 금액 전액 환불')+
+    li(1, crDate(c.d3)+'(시작 3일 전)까지 : 위약금 = 체육·레크 수업료의 10%')+
+    li(2, '그 뒤 : 위약금 + 업체에서 취소되지 않는 식사비'+(c.hasMeal?' (위 «취소 안 되는 식사 일수»에 적어 주세요)':''))+
+    (c.P<=0?'<div style="margin-top:4px;color:#8A5A00">※ 아직 낸 돈이 없습니다. 위약금을 받지 않으려면 아래 «위약금 받지 않음»을 켜 주세요.</div>':'')+'</div>';
 }
 function quitRecOf(s){ return ADJ(s).filter(function(a){ return a.quit && a.grp; })[0]||null; }
+function buildCancelNotice(s, c){                         /* [4513] 캠프 시작 전 신청 취소 안내 */
+  var camp=(CAMP.set.name||"방학캠프"), L=[], back=c.P-c.R;
+  L.push("["+camp+"] "+(s.name||"")+" 학부모님");
+  L.push("");
+  L.push("안녕하세요. "+(s.name||"")+" 캠프 신청 취소 말씀 잘 받았습니다.");
+  L.push("이번에는 함께하지 못해 아쉽지만, 다음 기회에 만나겠습니다^^");
+  if(c.P<=0 && c.R<=0){ L.push(""); L.push("- "+camp+" 팀 드림 -"); return L.join("\n"); }
+  L.push("");
+  L.push("▶ 취소 알려 주신 날 : "+crDate(c.date));
+  if(c.P>0) L.push("▶ 내신 캠프비 : "+won(c.P));
+  if(c.R>0){
+    L.push("▶ 운영규정 제17조에 따라 빼는 금액 : "+won(c.R));
+    if(c.pen>0) L.push("   · 위약금(체육·레크레이션 수업료의 10%) : "+won(c.pen));
+    if(c.M>0)   L.push("   · 업체에서 취소되지 않는 식사비 : "+won(c.M)+" ("+c.mealKeep+"일)");
+    if(c.U>0)   L.push("   · 이용한 날 캠프비 : "+won(c.U));
+    L.push("   ※ 캠프 시작 7일 전("+crDate(c.d7)+")까지 알려 주시면 위약금이 없고,");
+    L.push("      그 뒤에는 체육·레크레이션 수업료의 10%를 위약금으로 받습니다.");
+    L.push("      영어 수업료에는 위약금이 없습니다.");
+  } else if(c.P>0){
+    L.push("   → "+(c.penWhy==="개시 7일 전까지 알림" ? "캠프 시작 7일 전("+crDate(c.d7)+")까지 알려 주셔서 위약금 없이" : "위약금 없이")+" 전액 돌려 드립니다.");
+  }
+  L.push("");
+  if(back>0){
+    L.push("▶ 돌려 드릴 금액 : "+won(back));
+    L.push("");
+    L.push("환불받으실 계좌(은행 · 계좌번호 · 예금주)를 알려 주시면");
+    L.push("확인 후 바로 입금해 드리겠습니다.");
+  } else if(back<0){
+    L.push("▶ 입금 부탁드릴 금액 : "+won(-back));
+    L.push("☆ 입금 계좌 — "+(bankInfo()||"(계좌번호를 설정 → 요금 탭에서 넣어 주세요)"));
+  }
+  L.push("");
+  L.push("※ 문의하실 내용이 있으시면 언제든 캠프 카카오톡으로 말씀해 주세요.");
+  L.push("");
+  L.push("- "+camp+" 팀 드림 -");
+  return L.join("\n");
+}
 function buildQuitNotice(s, c){
+  if(c && c.cancel) return buildCancelNotice(s, c);
   var camp=(CAMP.set.name||"방학캠프"), L=[];
   L.push("["+camp+"] "+(s.name||"")+" 학부모님");
   L.push("");
@@ -4747,19 +4814,21 @@ function quitTabHtml(s){
   if(rec){
     var q=rec.quit||{};
     return '<div class="small" style="background:#fff;border-radius:8px;padding:9px 11px;line-height:1.75">'+
-      '✅ <b>'+esc((rec.d||"").slice(5))+'에 그만둠 환불을 기록했습니다.</b> (알린 날 '+esc(q.date?crDate(q.date):"")+')<br>'+
+      '✅ <b>'+esc((rec.d||"").slice(5))+'에 '+(q.cancel?'신청 취소':'그만둠 환불')+'을 기록했습니다.</b> (알린 날 '+esc(q.date?crDate(q.date):"")+')<br>'+
       '전액 환불 <b style="color:var(--red)">'+won(q.P)+'</b> · 다시 받을 금액 <b style="color:var(--navy)">'+won(q.R)+'</b>'+
       ' (이용 '+(q.used||0)+'일 '+won(q.U)+' + 위약금 '+won(q.pen)+(q.M?' + 식사 '+won(q.M):'')+')<br>'+
       '<span style="color:var(--sub)">다시 계산하려면 위 내역표에서 이 내역의 ↩︎를 눌러 지운 뒤 계산해 주세요 (일수·출석부·납부 기록도 함께 되돌립니다).</span></div>'+
       '<div id="quitNotice"></div></div>';
   }
+  var pre=(st && td<st);                                  /* [4513] 캠프 시작 전 = 신청 취소 */
   return '<div class="small" style="background:#fff;border-radius:8px;padding:8px 11px;line-height:1.7;margin-bottom:9px">'+
+      (pre?'<b style="color:var(--red)">캠프 시작 전이면 «신청 취소»</b>로 계산하고 취소 안내 문구(«다음 기회에 만나겠습니다^^»)를 만듭니다.<br>':'')+
       '<b>캠프를 그만둘 때</b> 쓰는 계산입니다 (운영규정 제17조 · 도장 환불 원칙). '+
       '낸 캠프비는 <b>납부한 방법 그대로 전액 환불</b>하고, 이용한 날 캠프비와 위약금(체육·레크 수업료 10%)은 <b>새로 청구</b>해서 다시 받습니다.'+
       (st?' <span style="color:var(--sub)">'+crDate(crShift(st,-7))+'까지 알리면 위약금 없음.</span>':'')+
       '<br><span style="color:var(--sub)">날짜만 줄이는 경우(결석·일정 변경)는 [🧮 환불 계산]을 쓰세요.</span></div>'+
     '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">'+
-      '<div style="flex:0 0 160px"><span class="label">그만둔다고 알린 날</span>'+
+      '<div style="flex:0 0 160px"><span class="label">'+(pre?'취소·그만둔다고 알린 날':'그만둔다고 알린 날')+'</span>'+
       '<input class="input" id="qt_date" type="date" value="'+td+'" onchange="quitDateChanged()"></div>'+
       '<div style="flex:0 0 130px"><span class="label">이용한 일수 <span style="font-weight:400">(자동)</span></span>'+
       '<input class="input" id="qt_used" type="number" min="0" value="'+quitUsedAuto(s,td)+'" oninput="quitPreview()"></div>'+
@@ -4770,16 +4839,18 @@ function quitTabHtml(s){
       (hasMeal?' 식사는 개시 전에 일괄 주문하므로, 업체에서 취소가 안 되는 날이 있으면 적어 주세요.':'')+'</div>'+
     '<label style="display:flex;align-items:center;gap:7px;margin-top:8px;cursor:pointer">'+
       '<input type="checkbox" id="qt_fault" onchange="quitPreview()">'+
-      '<span class="small"><b>캠프팀 사정으로 그만두는 경우</b> — 위약금을 받지 않습니다.</span></label>'+
+      '<span class="small"><b>'+(pre?'위약금 받지 않음':'캠프팀 사정으로 그만두는 경우')+'</b> — 위약금을 받지 않습니다.'+(pre?' (캠프팀 사정·관장님 판단)':'')+'</span></label>'+
+    '<div id="qt_kind"></div>'+
     '<div id="quitOut" style="margin-top:9px;background:#fff;border-radius:8px;padding:9px 11px"></div>'+
     (lock?'<div class="small" style="color:var(--sub);margin-top:9px">지난 캠프는 잠겨 있어 계산만 볼 수 있습니다.</div>':
     '<label style="display:flex;align-items:center;gap:7px;margin-top:9px;cursor:pointer">'+
-      '<input type="checkbox" id="qt_paid" checked>'+
-      '<span class="small"><b>납부 기록에 전액 환불(−)도 남기기</b> — 다시 받을 금액이 명단에 <b>미납</b>으로 보입니다.</span></label>'+
+      '<input type="checkbox" id="qt_paid"'+(pre?'':' checked')+'>'+
+      '<span class="small"><b>납부 기록에 전액 환불(−)도 남기기</b> — 다시 받을 금액이 명단에 <b>미납</b>으로 보입니다.'+
+      (pre?' <span style="color:var(--sub)">(취소는 끈 채로 두시면 돌려 드릴 금액이 «환불 예정»으로 보이고, 보낸 뒤 «환불함»을 체크하면 됩니다)</span>':'')+'</span></label>'+
     '<label style="display:flex;align-items:center;gap:7px;margin-top:6px;cursor:pointer">'+
       '<input type="checkbox" id="qt_plan" checked>'+
       '<span class="small"><b>출석부에서 알린 날부터 남은 날짜 빼기</b> (청구 기준 일수는 그대로)</span></label>'+
-    '<div class="row" style="margin-top:9px"><button class="btn red full" onclick="addQuit()">🚪 그만둠 환불 기록하기</button></div>')+
+    '<div class="row" style="margin-top:9px"><button class="btn red full" id="qt_btn" onclick="addQuit()">'+(pre?'❌ 신청 취소 기록하기':'🚪 그만둠 환불 기록하기')+'</button></div>')+
     '<div id="quitNotice"></div></div>';
 }
 function renderAdjModal(){
@@ -4815,7 +4886,7 @@ function renderAdjModal(){
           (on?'':';background:#fff;color:var(--sub)')+'" onclick="setCalcTab(\''+k+'\')">'+label+'</button>';
       };
       return '<div style="margin-top:12px;border:1.5px solid #CBD8F0;background:var(--blueSoft);border-radius:10px;padding:11px 12px">'+
-      '<div style="display:flex;gap:6px;margin-bottom:10px">'+tb("chg","📅 일정 변경")+tb("ref","🧮 환불 계산")+tb("add","➕ 추가 계산")+tb("quit","🚪 그만둠 환불")+'</div>'+
+      '<div style="display:flex;gap:6px;margin-bottom:10px">'+tb("chg","📅 일정 변경")+tb("ref","🧮 환불 계산")+tb("add","➕ 추가 계산")+tb("quit","❌ 그만둠·취소")+'</div>'+
       /* ① 지금 등록 상태를 창 안에서 바로 확인 */
       '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 10px">'+
         [['등록 일수', (Number(s.days)||0)+'일'],
@@ -5385,7 +5456,7 @@ function render(){
     '</div>'
     : (pcFitOn() ? '<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px">'+   /* [4512] PC 화면에서 휴대폰 보기로 돌아가기 */
         '<span class="small" style="color:var(--sub)">PC 화면 보기 중 (화면에 맞게 줄임 · 두 손가락으로 확대)</span>'+
-        '<button class="btn line" style="padding:7px 14px;font-size:13px" onclick="toggleMobile()">📱 휴대폰 보기로</button></div>' : '');
+        '<button class="btn line" style="padding:7px 14px;font-size:13px'+(function(){ var k=window.innerWidth/Math.max(1,devW()); return k>1.2? ';zoom:'+Math.min(3.5,k).toFixed(2) : ''; })()+'" onclick="toggleMobile()">📱 휴대폰 보기로</button></div>' : '');   /* [4513] 줄여 보기에서도 손가락 크기로 */
   /* 좁은 화면에서는 언제나 휴대폰 보기 (가로로 돌리면 다시 PC 표를 고를 수 있습니다) */
   if(!UI.mobile && !canPCView()){ UI.mobile=true; _mobileLocked=false; }
   var content;
@@ -6273,11 +6344,11 @@ function vStu(){
       var fks=famKidsOf(s), famB=0;
       if(fks.length>1) fks.forEach(function(k){ famB+=Math.max(0,payStateOf(k).bal); });
       var payBtn = (done
-        ? '<button class="payBtn done" onclick="togglePaid(\''+s.id+'\',event)" title="'+(fks.length>1?'형제 함께 납부 창을 엽니다':'납부 창 — 입금 기록 보기·취소')+'">✓ 완납</button>'
+        ? '<button class="payBtn done" onclick="togglePaid(\''+s.id+'\',event)" oncontextmenu="return payBtnMenu(event,\''+s.id+'\')" title="'+(fks.length>1?'형제 함께 납부 창을 엽니다':'납부 창 — 입금 기록 보기·취소')+' · 우클릭 = 메뉴(신청 취소·환불 안내 등)">✓ 완납</button>'
         : pd>0
         ? '<button class="payBtn" style="border-color:var(--amber);color:#8A5A00" onclick="togglePaid(\''+s.id+'\',event)" oncontextmenu="return payBtnMenu(event,\''+s.id+'\')" title="일부만 냈습니다 — 눌러서 입금 기록·남은 금액 · 우클릭 = 등록 확인 문자">◐ 일부</button>'+
           '<div class="small" style="color:#8A5A00;font-weight:700;white-space:nowrap">남은 '+won(bal)+'</div>'
-        : '<button class="payBtn" onclick="togglePaid(\''+s.id+'\',event)" oncontextmenu="return payBtnMenu(event,\''+s.id+'\')" title="'+(fks.length>1?'형제 함께 납부 창을 엽니다':'납부 창 — 전액 완납 또는 일부 입금')+' · 우클릭 = 등록 확인 문자">○ 미납</button>')+
+        : '<button class="payBtn" onclick="togglePaid(\''+s.id+'\',event)" oncontextmenu="return payBtnMenu(event,\''+s.id+'\')" title="'+(fks.length>1?'형제 함께 납부 창을 엽니다':'납부 창 — 전액 완납 또는 일부 입금')+' · 우클릭 = 메뉴(등록 확인 문자·신청 취소)">○ 미납</button>')+
         refundCellHtml(s)+   /* [4493] 환불 예정 ☐ / 환불 완료 ☑ */
         (fks.length>1?'<div class="small" style="color:var(--blue);white-space:nowrap" title="같은 가정 형제 '+fks.length+'명">👪 '+(famB>0?'가정 남은 '+won(famB):'형제 '+fks.length+'명')+'</div>':'');
       h+='<td class="wk" style="text-align:right;font-weight:700">'+won(b.charge)+
@@ -16919,8 +16990,13 @@ document.addEventListener("visibilitychange", function(){
 });
 
 /* 화면 회전·크기 변경 시 모바일/PC 자동 전환 (사용자가 토글로 바꾼 뒤엔 존중) */
+var _rzW=window.innerWidth;
 window.addEventListener("resize", function(){
   pcFitApply();                                             /* [4512] 돌렸을 때 PC 화면 보기 폭 다시 맞춤 */
+  /* [4513] 폭은 그대로이고 높이만 바뀜 = 휴대폰 키보드가 올라오거나 내려감 → 다시 그리지 않음.
+     (예전엔 이때 화면을 새로 그려 접속키·검색 칸이 새것으로 바뀌면서 키보드가 바로 닫혔음) */
+  if(window.innerWidth===_rzW){ if(!UI.mobile && UI.tab==="att") applyAttFit(); return; }
+  _rzW=window.innerWidth;
   /* 화면이 좁아지면 사용자가 PC 표를 골랐더라도 휴대폰 보기로 되돌립니다 */
   if(!UI.mobile && !canPCView()){ UI.mobile=true; _mobileLocked=false; render(); return; }
   if(_mobileLocked){ if(UI.mobile) render(); return; }   /* 안내 문구를 다시 그리기 위해 */
