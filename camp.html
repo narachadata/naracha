@@ -1078,7 +1078,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261217.4511";   /* 4511: 영어 레벨테스트 — 레벨이 이미 있는 캠프생도 시간대 [＋ 배정]에서 «다시 테스트»로 고를 수 있음(첫날 예정 학생도 날짜로 옮기기 가능) · 테스트 날까지는 «재테스트» 예약으로 셈, 결과를 넣거나 날짜가 지나면 완료
+var APP_VER = "v20261218.4512";   /* 4512: 휴대폰·폴드(태블릿)에서도 [🖥 PC 화면으로 보기] — 화면 폭이 좁으면 PC 폭(1200)으로 그려 화면에 맞게 줄여 보여 줌(두 손가락으로 확대 가능), 선택은 이 기기에 기억 · PC 화면에서 [📱 휴대폰 보기로] 단추로 돌아감
+   4511: 영어 레벨테스트 — 레벨이 이미 있는 캠프생도 시간대 [＋ 배정]에서 «다시 테스트»로 고를 수 있음(첫날 예정 학생도 날짜로 옮기기 가능) · 테스트 날까지는 «재테스트» 예약으로 셈, 결과를 넣거나 날짜가 지나면 완료
    4510: 영어 레벨테스트 — 시간대에 배치하면 «학생별 테스트 · 결과 기록»의 테스트 일정에 날짜 배지로 또렷이 보이고, 날짜·시간순으로 정렬(날짜 있는 학생 → 미정 → 완료) · 테스트 시간대 표도 날짜순
    4509: 동선 도우미 이름 배지 우클릭 메뉴 — 다른 정류장으로 옮기기·정류장에서 빼기·등원/하원에서 삭제(편도 방향 지정)·차량 이용 안 함(차량비가 바뀌면 전후 금액을 보여 주고 확인), 되돌리기(⌘Z) 가능 · 편도인데 방향을 안 정한 학생은 배지에 «편도?» 표시
    4508: 학적부 «🧾 현금영수증 안내» 단추(분리 결제 안내 복사 오른쪽) — 현금(계좌이체)으로만 낸 가정에 발행 금액(총액 − 식사비 − 차량비 − 수업료의 20%) 안내, 형제 합산, 문구 저장(모든 기기 공용)·복사 · 현금영수증 금액에서 지난 캠프 쿠폰 차감분도 뺌(잠긴 캠프는 그대로)
@@ -1406,14 +1407,29 @@ var CAMP = DB.camps[0];   /* 현재 보고 있는 캠프 (아래 pickCamp가 지
 var UI = { tab:"att", cls:"A", date:"", edit:null, plan:null, stopEdit:null, syncStatus:"idle",
            attFit:(function(){ try{ return localStorage.getItem("naracha_att_fit")==="1"; }catch(e){ return false; } })(),
            hdrFold:(function(){ try{ return localStorage.getItem("naracha_hdr_fold")==="1"; }catch(e){ return false; } })(),
-           mobile: (typeof window!=="undefined" && window.innerWidth<=640) };
+           mobile: (typeof window!=="undefined" && window.innerWidth<=640 && !pcFitOn()) };
 if(UI.attFit) UI.attTopFold=true;   /* 한 화면 보기로 시작하면 위쪽 영역도 접힌 상태로 */
-var _mobileLocked=false;   /* 사용자가 PC/모바일 토글을 직접 누르면 자동 전환을 멈춤 */
+var _mobileLocked=pcFitOn();   /* 사용자가 PC/모바일 토글을 직접 누르면 자동 전환을 멈춤 */
 /* ══ PC 표는 화면이 충분히 넓을 때만 볼 수 있게 합니다 ══
    좁은 화면에서 PC 표를 열면 글씨가 깨알같이 작아져 오히려 보기 어렵기 때문입니다.
    휴대폰을 가로로 돌리거나 태블릿·PC로 열면 자동으로 버튼이 나타납니다. */
 var PC_MIN_W = 900;
-function canPCView(){ return window.innerWidth >= PC_MIN_W; }
+function canPCView(){ return window.innerWidth >= PC_MIN_W || pcFitOn(); }
+/* [4512] 휴대폰·폴드에서도 PC 화면을 고를 수 있게 — 화면이 좁으면 PC 폭(PC_FIT_W)으로 그려서 화면에 맞게 줄여 보여 줍니다.
+   선택은 이 기기에만 기억(naracha_camp_pcfit, 동기화 안 함). 두 손가락으로 확대해서 볼 수 있습니다. */
+var PC_FIT_W = 1200;
+function pcFitOn(){ try{ return localStorage.getItem("naracha_camp_pcfit")==="1"; }catch(e){ return false; } }
+function devW(){                                            /* 기기 화면의 실제 폭(가로·세로 돌림 반영) — 보기 폭과 무관 */
+  var w=(window.screen&&screen.width)||0, h=(window.screen&&screen.height)||0;
+  var land=window.matchMedia && window.matchMedia("(orientation: landscape)").matches;
+  return (w&&h)? (land? Math.max(w,h) : Math.min(w,h)) : window.innerWidth;
+}
+function pcFitApply(){
+  var m=document.querySelector('meta[name="viewport"]'); if(!m) return;
+  var want=(pcFitOn() && devW()<PC_MIN_W)? "width="+PC_FIT_W : "width=device-width, initial-scale=1.0";
+  if(m.getAttribute("content")!==want) m.setAttribute("content",want);
+}
+pcFitApply();
 var _scrollTopWanted=false; /* 탭 이동 등 일부러 맨 위로 갈 때만 true */
 
 function migrate(o){  /* 예전 단일 캠프 구조 → 새 구조 자동 변환 */
@@ -5365,11 +5381,11 @@ function render(){
     '<span class="small" style="color:var(--amber);font-weight:700">'+(campLocked(CAMP)?'🔒 잠긴 캠프 (조회만 가능, 수정은 저장되지 않습니다): ':'지난 캠프 열람 중: ')+esc(CAMP.set.name)+'</span>'+
     '<button class="btn" style="padding:8px 12px;font-size:13px" onclick="setCur(\''+DB.camps[DB.camps.length-1].id+'\')">최신 캠프로</button></div>';
   var viewToggle = UI.mobile ? '<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px">'+
-    (canPCView()
-      ? '<button class="btn line" style="padding:6px 12px;font-size:12px" onclick="toggleMobile()">🖥 PC 표 보기</button>'
-      : '<span class="small" style="background:#F1EFE9;color:#8A847A;padding:4px 11px;border-radius:99px;font-size:11px">'+
-        '📱 휴대폰 보기 — PC 표는 화면을 가로로 돌리면 볼 수 있습니다</span>')+
-    '</div>' : '';
+      '<button class="btn line" style="padding:6px 12px;font-size:12px" onclick="toggleMobile()" title="'+(window.innerWidth>=PC_MIN_W?'PC 표로 봅니다':'PC 화면을 이 화면에 맞게 줄여 보여 줍니다 — 두 손가락으로 확대할 수 있습니다')+'">🖥 PC 화면으로 보기</button>'+
+    '</div>'
+    : (pcFitOn() ? '<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px">'+   /* [4512] PC 화면에서 휴대폰 보기로 돌아가기 */
+        '<span class="small" style="color:var(--sub)">PC 화면 보기 중 (화면에 맞게 줄임 · 두 손가락으로 확대)</span>'+
+        '<button class="btn line" style="padding:7px 14px;font-size:13px" onclick="toggleMobile()">📱 휴대폰 보기로</button></div>' : '');
   /* 좁은 화면에서는 언제나 휴대폰 보기 (가로로 돌리면 다시 PC 표를 고를 수 있습니다) */
   if(!UI.mobile && !canPCView()){ UI.mobile=true; _mobileLocked=false; }
   var content;
@@ -5529,10 +5545,11 @@ function searchTyped(el, setter, id, redraw){
   if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
 }
 function toggleMobile(){
-  if(UI.mobile && !canPCView()){
-    showToast("📱 화면이 좁아 PC 표를 볼 수 없습니다 — 가로로 돌려 주세요");
-    return;
-  }
+  try{                                                       /* [4512] 좁은 화면이면 PC 폭으로 그려 줄여 보여 줌 · 휴대폰 보기로 돌아가면 해제 */
+    if(UI.mobile && window.innerWidth<PC_MIN_W) localStorage.setItem("naracha_camp_pcfit","1");
+    else if(!UI.mobile) localStorage.removeItem("naracha_camp_pcfit");
+  }catch(e){}
+  pcFitApply();
   UI.mobile=!UI.mobile; _mobileLocked=true; UI.edit=null; _scrollTopWanted=true; render(); window.scrollTo(0,0);
 }
 function go(t){ UI.tab=t; UI.edit=null; _scrollTopWanted=true; render(); window.scrollTo(0,0);
@@ -16903,6 +16920,7 @@ document.addEventListener("visibilitychange", function(){
 
 /* 화면 회전·크기 변경 시 모바일/PC 자동 전환 (사용자가 토글로 바꾼 뒤엔 존중) */
 window.addEventListener("resize", function(){
+  pcFitApply();                                             /* [4512] 돌렸을 때 PC 화면 보기 폭 다시 맞춤 */
   /* 화면이 좁아지면 사용자가 PC 표를 골랐더라도 휴대폰 보기로 되돌립니다 */
   if(!UI.mobile && !canPCView()){ UI.mobile=true; _mobileLocked=false; render(); return; }
   if(_mobileLocked){ if(UI.mobile) render(); return; }   /* 안내 문구를 다시 그리기 위해 */
