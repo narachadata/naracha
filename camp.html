@@ -1083,7 +1083,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261221.4514";   /* 4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
+var APP_VER = "v20261221.4515";   /* 4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
+   4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
    4512: 휴대폰·폴드(태블릿)에서도 [🖥 PC 화면으로 보기] — 화면 폭이 좁으면 PC 폭(1200)으로 그려 화면에 맞게 줄여 보여 줌(두 손가락으로 확대 가능), 선택은 이 기기에 기억 · PC 화면에서 [📱 휴대폰 보기로] 단추로 돌아감
    4511: 영어 레벨테스트 — 레벨이 이미 있는 캠프생도 시간대 [＋ 배정]에서 «다시 테스트»로 고를 수 있음(첫날 예정 학생도 날짜로 옮기기 가능) · 테스트 날까지는 «재테스트» 예약으로 셈, 결과를 넣거나 날짜가 지나면 완료
@@ -8497,7 +8498,7 @@ function clsSheet(c){
     h+='<tr class="cls'+c+(ri%2?' stripe':'')+(_hit?' hitRow':'')+'">'+
        '<td class="idc fx1" style="font-weight:700;color:'+accent+'">'+esc(s.cls||"")+'</td>'+
        '<td class="idc fx2">'+(s.no||"")+'</td>'+
-       '<td class="idc lft nameCell" data-sid="'+s.id+'" style="cursor:pointer;font-weight:700" onclick="openPlan(\''+s.id+'\')">'+
+       '<td class="idc lft nameCell" data-sid="'+s.id+'" style="cursor:pointer;font-weight:700" title="누르면 학부모 전화번호와 날짜 배치" onclick="openPlan(\''+s.id+'\')">'+
        esc(s.name)+busIcon(s)+mealOffIcon(s)+
        (u>0?' <span class="tag" style="background:var(--amberSoft);color:var(--amber)" title="등록보다 '+u+'일 적게 배치됨">+'+u+'</span>':'')+
        (u<0?' <span class="tag" style="background:var(--redSoft);color:var(--red)" title="등록보다 '+(-u)+'일 많이 배치됨 — 환불 후 날짜를 빼지 않으셨는지 확인해 주세요">−'+(-u)+'</span>':'')+'</td>'+
@@ -8696,6 +8697,7 @@ function renderPlan(){
   var ds=campDates(), u=unplaced(s), m=makeupCnt(s), today=campToday();
   var h='<div class="modalBg" onclick="if(event.target===this)closePlan()"><div class="modal">'+
     '<h2>'+esc(s.name)+busIcon(s)+mealOffIcon(s)+' <span class="small">'+esc(s.grade||"")+' · '+(s.cls||"미배치")+'반</span></h2>'+
+    guardTelHtml(s)+
     '<div class="row" style="margin-bottom:12px">'+
     '<div class="card" style="margin:0;padding:11px;text-align:center"><div class="small">등록</div><b>'+s.days+'일</b></div>'+
     '<div class="card" style="margin:0;padding:11px;text-align:center"><div class="small">배치</div><b style="color:'+(u>0?'var(--amber)':'var(--ink)')+'">'+plannedCnt(s)+'일</b></div>'+
@@ -11867,14 +11869,52 @@ function firstPhone(raw){
   var d = String(raw).replace(/[^0-9]/g,"");
   return d.length>=9 ? d : "";
 }
+/* [4515] 글자에서 관계만 뽑음 — 이름 속 «모·부» 글자는 관계로 보지 않음(앞뒤에 한글이 없을 때만) */
+function guardRels(t){
+  var m=String(t||"").match(/할머니|할아버지|(?:^|[^가-힣])(?:이모|고모)(?![가-힣])|엄마|어머니|모친|아빠|아버지|부친|(?:^|[^가-힣])[모부](?![가-힣])/g)||[];
+  return m.map(function(x){ x=x.replace(/[^가-힣]/g,"");
+    return /^(모|엄마|어머니|모친)$/.test(x)?"엄마":/^(부|아빠|아버지|부친)$/.test(x)?"아빠":x; });
+}
+function telPretty(d){ return d.length===11?d.slice(0,3)+"-"+d.slice(3,7)+"-"+d.slice(7):d.length===10?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):d; }
+/* [4515] 학부모 전화번호 목록 — 엄마가 맨 앞, 엄마 표시가 없으면 적힌 순서(1번 먼저). rel 은 확실할 때만 붙임 */
+function guardPhones(s){
+  var raw=String((s&&s.phone)||""), re=/01[0-9][\s.\-]*\d{3,4}[\s.\-]*\d{4}(?!\d)/g, m, hit=[], out=[];
+  while((m=re.exec(raw))) hit.push({a:m.index, b:m.index+m[0].length, tel:m[0].replace(/\D/g,"")});
+  if(!hit.length){ var one=firstPhone(raw); if(!one) return []; hit=[{a:0,b:raw.length,tel:one}]; }
+  var before=guardRels(raw.slice(0,hit[0].a)).length>0;      /* «모/010…» 처럼 관계를 앞에 적었는지, «010…(모)» 처럼 뒤에 적었는지 */
+  var gr=guardRels(s.guardian);
+  hit.forEach(function(x,i){
+    var seg= before ? raw.slice(i?hit[i-1].b:0, x.a) : raw.slice(x.b, i+1<hit.length?hit[i+1].a:raw.length);
+    var r=guardRels(seg)[0]||"";
+    if(!r && gr.length===hit.length) r=gr[i];                 /* 보호자 칸에 적힌 관계와 개수가 같을 때만 짝지음 */
+    else if(!r && i===0 && gr.length===1) r=gr[0];
+    if(!out.some(function(o){ return o.tel===x.tel; })) out.push({tel:x.tel, no:i+1, rel:r});
+  });
+  var mom=out.filter(function(o){ return o.rel==="엄마"; });
+  return mom.concat(out.filter(function(o){ return o.rel!=="엄마"; }));
+}
+function guardLabel(o,n){ return o.rel || (n>1?"학부모 "+o.no+"번":"학부모"); }
+function copyTel(t){ try{ navigator.clipboard.writeText(t).then(function(){ showToast("📋 "+t+" 복사했습니다"); }, function(){ prompt("아래 번호를 복사하세요", t); }); }catch(e){ prompt("아래 번호를 복사하세요", t); } }
+/* 이름을 눌렀을 때 창 맨 위에 보이는 전화번호 줄 (지난 캠프는 예전 화면 그대로) */
+function guardTelHtml(s){
+  if(campLocked(CAMP)) return "";
+  var ps=guardPhones(s), box='<div id="planTel" style="background:var(--blueSoft);border:1px solid #C9D6EE;border-radius:9px;padding:9px 12px;margin-bottom:12px">';
+  if(!ps.length) return box+'<span class="small" style="color:var(--sub)">📞 '+(s.phone?'연락처를 읽을 수 없습니다 : '+esc(s.phone):'등록된 학부모 연락처가 없습니다')+'</span></div>';
+  return box+ps.map(function(o,i){ var t=telPretty(o.tel);
+    return '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap'+(i?';margin-top:6px':'')+'">'+
+      '<span class="small" style="font-weight:700;min-width:44px">📞 '+esc(guardLabel(o,ps.length))+'</span>'+
+      '<a href="tel:'+o.tel+'" title="누르면 전화를 겁니다" style="font-size:'+(i?'15px':'19px')+';font-weight:800;color:var(--blue);text-decoration:none;white-space:nowrap">'+t+'</a>'+
+      '<button class="btn line" style="padding:4px 10px;font-size:12px" onclick="copyTel(\''+t+'\')">복사</button></div>'; }).join("")+'</div>';
+}
 /* 모바일 차량: 이름 탭 → "보호자에게 전화할까요?" 확인 → 예를 누르면 전화 연결 */
 function callGuardian(sid){
   var s = stuById(sid);
   if(!s){ alert("학생 정보를 찾을 수 없습니다."); return; }
-  var tel = firstPhone(s.phone);
+  var gp = campLocked(CAMP) ? null : guardPhones(s)[0];      /* [4515] 엄마 번호 먼저 */
+  var tel = gp ? gp.tel : firstPhone(s.phone);
   if(!tel){ alert(esc(s.name)+" 님의 연락처가 등록되어 있지 않습니다."); return; }
   var pretty = tel.length===11 ? tel.slice(0,3)+"-"+tel.slice(3,7)+"-"+tel.slice(7) : tel;
-  if(confirm(s.name+" 보호자에게 전화할까요?\n\n"+pretty)){
+  if(confirm(s.name+" 보호자에게 전화할까요?\n\n"+(gp&&gp.rel?gp.rel+" ":"")+pretty)){
     location.href = "tel:"+tel;
   }
 }
