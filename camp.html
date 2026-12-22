@@ -1083,7 +1083,8 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261221.4515";   /* 4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
+var APP_VER = "v20261222.4516";   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
+   4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
    4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
    4512: 휴대폰·폴드(태블릿)에서도 [🖥 PC 화면으로 보기] — 화면 폭이 좁으면 PC 폭(1200)으로 그려 화면에 맞게 줄여 보여 줌(두 손가락으로 확대 가능), 선택은 이 기기에 기억 · PC 화면에서 [📱 휴대폰 보기로] 단추로 돌아감
@@ -9000,6 +9001,7 @@ function busMismatches(){
 function busMismatchCount(){ var m=busMismatches(); return m.unknown.length+m.broken.length+m.notRider.length+m.wrongDir.length; }
 
 function vBus(){
+  busBackMigrate();                                          /* [4516] 한 번만 */
   var allDs=campDates(), allRts=ROUTES(), today=campToday();
   /* 요일별 보기 : 그 요일에 도는 코스와 그 요일 날짜만 남깁니다 */
   var dw=UI.busDow||0;
@@ -9478,7 +9480,7 @@ function bpBadgeTxt(w){
 }
 /* ── 동선 후보 ── */
 function bpTour(set){
-  if(bpBack()){ UI.bp.dir="등원"; var r0=bpTour(set); UI.bp.dir="하원"; return r0.reverse(); }   /* [4487] 하원 = 등원 동선을 거꾸로 (도장 → 가까운 곳 → 먼 곳) */
+  if(bpBack()){ UI.bp.dir="등원"; var r0=bpTour(set); UI.bp.dir="하원"; return r0; }   /* [4516] 하원 = 등원 동선과 같은 순서 (예전 4487은 거꾸로) */
   var rest=set.slice(), ord=[];
   rest.sort(function(a,b){ return bpDist(b,bpDojang())-bpDist(a,bpDojang()); });
   var cur=rest.shift(); ord.push(cur);
@@ -9885,7 +9887,7 @@ function bpHelperRoutes(dir){
   return ROUTES().filter(function(r){ return r.dir===dir && String(r.name).indexOf("동선 도우미")>=0; });
 }
 /* [4487] 하원 노선이 아직 없으면 «등원 노선»을 이어받아 초안을 만든다(운영 원칙: 탑승한 장소에서 하원).
-   같은 차수·같은 정류장·같은 탑승자(하원 안 타는 편도는 뺌), 순서는 거꾸로(도장 → 가까운 곳 → 먼 곳), 시간은 하원 출발 기준으로 다시 계산. */
+   같은 차수·같은 정류장·같은 탑승자(하원 안 타는 편도는 뺌), 순서는 등원과 같게 [4516](예전엔 거꾸로), 시간은 하원 출발 기준으로 다시 계산. */
 function bpDraftFromRoutes(fromGo){
   var map={}, order=[], un=[];
   var srcWaves = fromGo ? (CAMP.busPlanWaves||[]) : (CAMP[bpWavesKey()]||[]);
@@ -9907,9 +9909,8 @@ function bpDraftFromRoutes(fromGo){
       if(s && busRidesDir(s,bpDir()) && map[key].riders.indexOf(st.sid)<0) map[key].riders.push(st.sid);
     });
   });
-  if(fromGo){                                        /* 하원은 거꾸로 — 위치가 있는 정류장만 뒤집고, 위치 미지정 정류장은 (등원처럼) 맨 뒤에 둔다 [4488] */
+  if(fromGo){                                        /* [4516] 하원은 등원과 같은 순서·같은 코스(예전 4488은 거꾸로) */
     order=order.filter(function(o){ return o.riders.length; });
-    order=order.filter(function(o){ return o.lat!==null; }).reverse().concat(order.filter(function(o){ return o.lat===null; }));
   }
   var placed={};
   order.forEach(function(o){ o.riders.forEach(function(sid){ placed[sid]=1; }); });
@@ -9932,7 +9933,7 @@ function bpDraftFromRoutes(fromGo){
     } else UI.bp.d.waves.push({w:w,label:w+"호차",s:bpWin(w)[0],e:bpWin(w)[1]});
   });
   UI.bp.d.waves.sort(function(a,b){ return a.w-b.w; });
-  if(fromGo){                                        /* 하원 시간으로 다시 계산 (순서 = 거꾸로 이어받은 순서) */
+  if(fromGo){                                        /* 하원 시간으로 다시 계산 (순서 = 등원과 같은 순서) */
     order.forEach(function(o){ o.seq=(++_bpOrd); });
     UI.bp.d.waves.forEach(function(wm){ var ord=bpWaveStops(wm.w); if(ord.length){ bpTimesFor(ord,bpWin(wm.w)); bpTimesRouted(wm.w); } });
   }
@@ -10332,6 +10333,7 @@ function bpPlan(){
 /* ── 열기 ── */
 function openBusPlan(dir){
   if(!isAdmin() && busLocked(2)){ showToast("🔐 차량표가 전체 잠금입니다"); return; }
+  busBackMigrate();                                          /* [4516] 한 번만 */
   UI.bp={ d:null, keys:[], pick:null, moveSid:null, search:null, dragK:null, hiK:null, menu:null, dir:(dir==="하원"?"하원":"등원") };
   bpDraftLoad();
   renderBusPlan();
@@ -10361,7 +10363,7 @@ function bpSetDir(dir){
   UI.bp.dir=dir; UI.bp.dirty=0; UI.bp.undo=[]; UI.bp.view=0; UI.bp.pick=null; UI.bp.moveSid=null; UI.bp.hiK=null; UI.bp._fitDone=false;
   bpDraftLoad();
   renderBusPlan();
-  if(UI.bp.d.from==="fromGo") showToast("🏠 하원 노선이 아직 없어 등원 노선을 거꾸로 이어받았습니다 — 고친 뒤 [💾 노선 저장]");
+  if(UI.bp.d.from==="fromGo") showToast("🏠 하원 노선이 아직 없어 등원 노선을 같은 순서로 이어받았습니다 — 고친 뒤 [💾 노선 저장]");
 }
 /* ── 표 조작 ── */
 function bpWaveSet(ki,w){
@@ -10924,8 +10926,11 @@ function bpHeadHtml(){
         return '<button class="btn" style="border-radius:0;padding:8px 18px;font-size:14px;font-weight:800;'+(on?'background:'+col+';border-color:'+col+';color:#fff':'background:#fff;color:'+col+';border-color:transparent')+'" '+
           'onclick="bpSetDir(\''+dv+'\')">'+(dv==="등원"?"🚌 등원":"🏠 하원")+(on?' 동선':'')+'</button>'; }).join("")+'</span>'+
     '<span class="small">'+bpWaves().map(function(wm){ return esc(wm.label)+' '+wm.s+'~'+wm.e; }).join(' · ')+
-    (bpBack()?' (도장 출발 → 가까운 곳부터 내림)':' (앞차=먼 곳, 뒷차=도장 근처)')+
-    (UI.bp.d && UI.bp.d.from==="fromGo"?' · <b style="color:var(--green)">등원 노선을 거꾸로 이어받은 초안</b>':'')+
+    (bpBack()?' (도장 출발 → 등원과 같은 순서로 내림)':' (앞차=먼 곳, 뒷차=도장 근처)')+
+    (UI.bp.d && UI.bp.d.from==="fromGo"?' · <b style="color:var(--green)">등원 노선을 같은 순서로 이어받은 초안</b>':'')+
+    (bpBack() && UI.bp.d && UI.bp.d.from!=="fromGo" && bpHelperRoutes("하원").length
+      ? (bpBackManual()?' · <b id="bpBackMode" style="color:#8A5A00" title="하원을 손으로 고쳐서, 등원을 저장해도 하원은 바뀌지 않습니다. 다시 맞추려면 [🔄 등원에 맞추기]">✋ 직접 고친 하원 — 등원을 바꿔도 그대로</b>'
+                        :' · <b id="bpBackMode" style="color:var(--green)" title="등원을 저장하면 하원도 자동으로 다시 맞춥니다">🔄 등원을 자동으로 따라가는 중</b>'):'')+
     (function(){ var n=CAMP.students.filter(busOneUnset).length;
       return n?' · <b style="color:#8A5A00" title="편도인데 등원·하원 중 어느 쪽인지 정하지 않은 학생 — 양쪽 모두에 보입니다. 학적부에서 «편도 방향»을 정해 주세요">⚠ 편도 방향 미정 '+n+'명</b>':''; })()+
     (UI.bp.d && UI.bp.d.from==="routes"?' · <b style="color:var(--blue)">저장된 노선 수정 중</b>':'')+'</span>'+
@@ -10944,7 +10949,7 @@ function bpHeadHtml(){
     '<span style="margin-left:auto;display:flex;gap:6px">'+
     '<button class="btn '+(UI.bp.noticeOpen?'':'line')+'" style="padding:8px 12px;font-size:12.5px" title="그날 탑승 명단으로 카톡 공지 문구·이미지를 만듭니다" onclick="UI.bp.noticeOpen=!UI.bp.noticeOpen;bpRe()">📢 카톡 공지</button>'+
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" title="직전 편집을 취소합니다 (Ctrl+Z)" onclick="bpUndo()">↩ 되돌리기'+((UI.bp.undo&&UI.bp.undo.length)?' <b>'+UI.bp.undo.length+'</b>':'')+'</button>'+
-    (bpBack()?'<button class="btn line" style="padding:8px 12px;font-size:12.5px;color:var(--green)" title="등원 노선(정류장·탑승자)에 맞춰 하원 노선을 다시 만듭니다 — 하원만 타는 학생·따로 정한 하원 장소는 그대로. 등원을 저장할 때도 자동으로 맞춥니다" onclick="bpBackSyncBtn()">🔄 등원에 맞추기</button>':'')+
+    (bpBack()?'<button class="btn line" style="padding:8px 12px;font-size:12.5px;color:var(--green)" title="등원 노선(정류장·탑승자·순서)에 맞춰 하원 노선을 다시 만듭니다 — 하원만 타는 학생·따로 정한 하원 장소는 그대로. 하원을 손으로 고친 뒤에는 이 단추를 눌렀을 때만 맞춥니다" onclick="bpBackSyncBtn()">🔄 등원에 맞추기</button>':'')+
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" title="지난 캠프에 탔던 같은 학생만, 그 정류장·시간으로 아직 배정 안 된 학생을 넣습니다" onclick="bpPrevImport()">📋 지난 캠프 정류장</button>'+   /* 4497 */
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" onclick="bpGeoAll()">🔎 위치 전체 자동 찾기</button>'+
     '<button class="btn line" style="padding:8px 12px;font-size:12.5px" title="거리 기준으로 순서·시간을 다시 계산합니다" onclick="bpAutoBtn()">⟳ 거리순 자동 배치</button>'+
@@ -11483,18 +11488,28 @@ function bpApply(){
   var empt=P.all.filter(function(o){ return !o.riders.length; }).length;
 
   var DIR=bpDir(), BACK=bpBack();
-  var follow=!BACK && bpHelperRoutes("하원").length>0;
+  var follow=!BACK && bpHelperRoutes("하원").length>0 && !bpBackManual();   /* [4516] 손으로 고친 하원은 따라가지 않음 */
+  var backHand=!BACK && bpHelperRoutes("하원").length>0 && !follow;
   if(!confirm("지금 초안대로 «"+DIR+" 노선»을 저장합니다.\n\n"+
       P.waves.map(function(wx){ return "· "+wx.label+" "+wx.win[0]+"~"+wx.win[1]+" — 정류장 "+wx.ord.length+"곳"; }).join("\n")+"\n"+
       (old?"· 이전에 저장한 도우미 노선 "+old+"개는 이걸로 교체됩니다.\n":"")+
       (empt?"· 탑승자 없는 정류장 "+empt+"곳은 노선표에는 안 나오고, 다시 열면 노선에 그대로 있습니다.\n":"")+
       (follow?"· 🏠 하원 노선도 바뀐 정류장·탑승자에 맞춰 자동으로 다시 맞춥니다 (하원만 타는 학생·따로 정한 하원 장소는 그대로).\n"
-             :"· 다른 노선("+(BACK?"등원":"하원")+" 등)은 건드리지 않습니다.\n")+"\n계속할까요?")) return;
+             :backHand?"· 🏠 하원 노선은 손으로 고친 상태라 그대로 둡니다(포기한 학생과 그 학생만 타던 정류장만 뺌). 등원에 맞추려면 하원 동선에서 [🔄 등원에 맞추기]를 눌러 주세요.\n"
+             :"· 다른 노선("+(BACK?"등원":"하원")+" 등)은 건드리지 않습니다.\n")+
+      (BACK&&UI.bp.dirty?"· ✋ 하원을 손으로 고쳤으므로, 앞으로 등원을 바꿔도 하원은 자동으로 바뀌지 않습니다 ([🔄 등원에 맞추기]를 누를 때만).\n":"")+"\n계속할까요?")) return;
   snapSave("동선 도우미 저장 전");
   var oldGo = follow ? bpGoPlaceMap() : null;          /* [4490] 저장 전 등원 배치 — 하원에서 «따로 정한 학생» 가려내기용 */
+  var fromGoDraft=BACK && UI.bp.d.from==="fromGo", wasDraft=fromGoDraft && !UI.bp.dirty;   /* [4516] 등원을 이어받은 하원 초안을 고치지 않고 저장 = 자동 */
   bpSaveCore(P);
+  if(BACK){
+    if(wasDraft) bpBackMarkAuto(); else CAMP.busBackAuto="";
+    if(!wasDraft && (fromGoDraft || !CAMP.busBackGo)) CAMP.busBackGo=bpGoPlaceMap();   /* 하원 초안이 바탕으로 삼은 등원 자리 */
+    saveLocal();
+  }
   UI.bp.d.from="routes"; UI.bp.dirty=0;
   var bs = follow ? bpBackSync(oldGo) : null;
+  if(!BACK && !bs && busPruneGone("하원")) saveLocal();      /* [4516] 손으로 고친 하원도 포기 학생 줄·그 학생만 타던 정류장은 정리 */
   showToast("✅ "+DIR+" 노선을 저장했습니다"+(bs?" · 🏠 하원 노선도 맞췄습니다 ("+bs.riders+"명)":" — 이 창을 다시 열면 이어서 수정할 수 있습니다"));
   bpRe();
 }
@@ -11528,8 +11543,8 @@ function bpSaveCore(P){
   saveLocal();
 }
 /* ══ [4490] 하원 노선 = 등원 노선 따라가기 (2026-12-02 관장님 «정류장·탑승자 픽스되면 하원 동선·시간도 맞춰 변경») ══
-   하원 노선을 한 번이라도 저장한 뒤에는, 등원 노선을 저장할 때마다 하원을 다시 만든다:
-   - 기본: 등원과 같은 차수·같은 정류장(탑승한 곳에서 하원), 순서는 거꾸로(도장 → 가까운 곳), 시간은 하원 차수 시간으로 다시 계산.
+   하원 노선을 한 번이라도 저장한 뒤에는, 등원 노선을 저장할 때마다 하원을 다시 만든다 — [4516] 단, 하원을 손으로 고친 뒤에는 [🔄 등원에 맞추기]를 눌렀을 때만:
+   - 기본: 등원과 같은 차수·같은 정류장(탑승한 곳에서 하원), 순서는 등원과 같게 [4516], 시간은 하원 차수 시간으로 다시 계산.
    - 그대로 두는 학생(«따로 정한 하원»): 하원만 타는 편도, 또는 하원 장소·차수를 등원과 다르게 정해 둔 학생 → 하원에서 정한 정류장·차수 유지,
      자리는 차수 맨 끝이었으면 계속 맨 끝, 아니면 도장에서 가까운 순서(위치 없으면 앞 정류장 뒤).
    - 하원 차수 이름·출발 시간(busPlanWavesBack)은 그대로. 도로 경로를 새로 불러오면 시간만 한 번 더 다듬는다. */
@@ -11549,14 +11564,65 @@ function bpGoPlaceMap(){
   });
   return m;
 }
-function bpBackSync(oldGo, quiet){
+/* [4516] 하원을 손으로 고쳤는가 — 자동으로 맞춘 직후의 하원 «지문»(차량·정류장·순서·탑승자)을 busBackAuto 에 남겨 두고,
+   지금 하원이 그 지문과 다르면(동선 도우미·운행표 어디서 고쳤든) 손으로 고친 것. 지문이 없으면(예전 자료) 손으로 고친 것으로 봄. 시간만 바뀐 건 보지 않음 */
+function bpBackSig(){
+  return JSON.stringify(bpHelperRoutes("하원").map(function(rt){
+    return [String(rt.name), (rt.stops||[]).filter(function(st){ return st.sid; }).map(function(st){ return [bpNorm(st.place), st.sid]; })];
+  }));
+}
+/* 비교할 때는 지금 포기·그만둔 학생을 양쪽에서 똑같이 빼고 비교 — 포기로 줄이 빠진 것은 «손으로 고침»이 아님 */
+function bpBackSigCmp(sig){
+  var a; try{ a=JSON.parse(sig||"[]"); }catch(e){ return "?"; }
+  if(!Array.isArray(a)) return "?";
+  return JSON.stringify(a.map(function(r){ return [r[0], (r[1]||[]).filter(function(x){ var t=stuById(x[1]); return t && !stuQuit(t); })]; }));
+}
+/* [4516] 포기·그만둠·명단 삭제 학생 줄을 노선 자료에서 지움 — 그 학생만 타던 정류장은 노선에서 함께 빠짐(정류장 관리 목록은 그대로).
+   지운 줄에 정류장 시간이 있었으면 같은 정류장 다음 줄로 넘김. 손으로 고친 하원도 순서·자리는 그대로 두고 이 줄만 정리 */
+function busPruneGone(dir){
+  if(campLocked(CAMP)) return 0;
+  var cut=0;
+  bpHelperRoutes(dir).forEach(function(rt){
+    var out=[], st=rt.stops||[];
+    st.forEach(function(x,i){
+      if(x.sid && stopGone(x)){ cut++;
+        var nx=st[i+1]; if(x.t && nx && nx.sid && bpNorm(nx.place)===bpNorm(x.place) && !nx.t) nx.t=x.t;
+        return; }
+      out.push(x);
+    });
+    rt.stops=out;
+  });
+  if(cut) CAMP.routes=ROUTES().filter(function(rt){ return !(rt.dir===dir && String(rt.name).indexOf("동선 도우미")>=0 && !(rt.stops||[]).some(function(x){ return x.sid; })); });
+  return cut;
+}
+/* 손으로 고쳤는가: busBackAuto 가 없으면(4516 이전 자료) 아직 손으로 고치기 전으로 봄(2026-12-22 관장님 «지금은 손으로 고치기 전 자동 배치») ·
+   "" 이면 손으로 고친 것 · 지문이 있으면 지금 하원과 비교 */
+function bpBackManual(){
+  if(!bpHelperRoutes("하원").length) return false;
+  if(CAMP.busBackAuto===undefined) return false;
+  if(!CAMP.busBackAuto) return true;
+  return bpBackSigCmp(CAMP.busBackAuto)!==bpBackSigCmp(bpBackSig());
+}
+function bpBackMarkAuto(){ CAMP.busBackAuto=bpBackSig(); CAMP.busBackGo=bpGoPlaceMap(); }   /* busBackGo = 그때의 등원 자리 — [등원에 맞추기] 때 «따로 정한 하원» 가려내기 기준 */
+/* [4516] 4516 이전에 저장한 하원(거꾸로 순서)을 한 번만 등원과 같은 순서로 맞춤 — 관리자가 차량 화면·동선 도우미를 열 때, 클라우드 자료를 받은 뒤에만.
+   맞추기 전 자료는 스냅샷(설정 › 되돌리기)에 남김. 맞춘 뒤로는 지문이 생겨, 손으로 고치면 그때부터 수동 */
+function busBackMigrate(){
+  if(!isAdmin() || !campPulledOnce || campLocked(CAMP) || CAMP.busBackAuto!==undefined) return false;
+  if(!bpHelperRoutes("하원").length || !bpHelperRoutes("등원").length) return false;
+  snapSave("하원을 등원과 같은 순서로 맞추기 전 (4516)");
+  var r=bpBackSync(bpGoPlaceMap(), false, true);
+  if(r) setTimeout(function(){ showToast("🏠 하원 노선을 등원과 같은 순서로 맞췄습니다 — 이제부터 하원을 손으로 고치면 그대로 유지됩니다"); }, 50);
+  return !!r;
+}
+function bpBackSync(oldGo, quiet, force){
   if(campLocked(CAMP) || !bpHelperRoutes("하원").length || !bpHelperRoutes("등원").length) return null;
+  if(!force && bpBackManual()) return null;                  /* [4516] 손으로 고친 하원은 [🔄 등원에 맞추기]를 눌렀을 때만 */
   oldGo=oldGo||bpGoPlaceMap();
   var keep=UI.bp, res=null;
   try{
     UI.bp={ d:null, keys:[], dir:"하원", undo:[], dirty:0 };
     bpDraftFromRoutes(); var old=UI.bp.d;                    /* 지금 하원 */
-    bpDraftFromRoutes(true); var nd=UI.bp.d;                 /* 새 등원을 거꾸로 */
+    bpDraftFromRoutes(true); var nd=UI.bp.d;                 /* 새 등원과 같은 순서 [4516] */
     /* 따로 정한 하원 학생 가려내기 */
     var ex=[];
     old.waves.forEach(function(wm){
@@ -11583,10 +11649,11 @@ function bpBackSync(oldGo, quiet){
         var o=bpNewStop(x.name); o.wave=x.w; o.riders=x.riders.slice();
         var at;
         if(x.last) at=ord.length;                          /* 맨 끝이었으면 계속 맨 끝 */
-        else if(o.lat!==null){                             /* 위치가 있으면 도장에서 가까운 순서 자리 */
-          var dd=bpDist(o,bpDojang()); at=ord.length;
-          for(var i=0;i<ord.length;i++){ if(ord[i].lat!==null && bpDist(ord[i],bpDojang())>dd){ at=i; break; } }
-        } else { at=ord.length; ord.forEach(function(p,i){ if(x.prev && bpNorm(p.name)===x.prev) at=i+1; }); }
+        else {                                             /* [4516] 앞 정류장 바로 뒤 → 없으면 위치가 가장 가까운 정류장 뒤 → 맨 끝 */
+          at=-1; ord.forEach(function(p,i){ if(x.prev && bpNorm(p.name)===x.prev) at=i+1; });
+          if(at<0 && o.lat!==null){ var best=1e9; ord.forEach(function(p,i){ if(p.lat!==null){ var dd=bpDist(o,p); if(dd<best){ best=dd; at=i+1; } } }); }
+          if(at<0) at=ord.length;
+        }
         ord.splice(at,0,o);
         nd.stops.push(o);
         ord.forEach(function(p){ p.seq=(++_bpOrd); });       /* 그 차수 순서 다시 매김 */
@@ -11596,6 +11663,7 @@ function bpBackSync(oldGo, quiet){
     nd.waves.forEach(function(wm){ var ord=bpWaveStops(wm.w); if(ord.length){ bpTimesFor(ord,bpWin(wm.w)); bpTimesRouted(wm.w); } });
     var P=bpPlan();
     bpSaveCore(P);
+    bpBackMarkAuto(); saveLocal();                           /* [4516] 자동으로 맞춘 하원의 지문 */
     res={ riders:P.all.reduce(function(n,o){ return n+o.riders.length; },0), kept:ex.length,
           lists:nd.waves.map(function(wm){ return bpGeoOrd(wm.w).map(function(o){ return {lat:o.lat,lng:o.lng}; }); }) };
   } finally { UI.bp=keep; }
@@ -11609,7 +11677,7 @@ function bpBackRefine(lists){
   if(!need.length) return;
   Promise.all(need.map(function(l){ return bpFetchLegsP(l,true); })).then(function(){
     if(UI.bp && UI.bp.dir==="하원" && UI.bp.dirty) return;
-    bpBackSync(null, true);
+    bpBackSync(null, true);                                  /* 손으로 고친 하원이면 bpBackSync 가 알아서 건너뜀 */
   });
 }
 function bpSigRaw(list){ return list.map(function(o){ return o.lng.toFixed(5)+","+o.lat.toFixed(5); }).join(";"); }
@@ -11632,11 +11700,11 @@ function bpFetchLegsP(list, back){
 /* 하원 창의 [🔄 등원에 맞추기] */
 function bpBackSyncBtn(){
   if(!bpHelperRoutes("등원").length){ showToast("저장된 등원 노선이 없습니다"); return; }
-  if(!confirm("🏠 하원 노선을 지금 등원 노선에 맞춰 다시 만듭니다.\n\n· 등원과 같은 정류장·차수, 순서는 거꾸로, 시간은 하원 출발 기준으로 다시 계산\n· 하원만 타는 학생·따로 정한 하원 장소는 그대로\n"+
+  if(!confirm("🏠 하원 노선을 지금 등원 노선에 맞춰 다시 만듭니다.\n\n· 등원과 같은 정류장·차수·같은 순서, 시간은 하원 출발 기준으로 다시 계산\n· 하원만 타는 학생·따로 정한 하원 장소는 그대로\n· 이제부터 등원을 저장하면 하원도 다시 자동으로 따라갑니다 (하원을 손으로 고치기 전까지)\n"+
       (UI.bp.dirty?"· 이 창에서 저장 안 한 편집("+UI.bp.dirty+"건)은 사라집니다\n":"")+"\n계속할까요?")) return;
   snapSave("하원 맞추기 전");
-  if(!bpHelperRoutes("하원").length){ bpSaveCore(bpPlan()); }   /* 하원을 처음 저장하는 경우: 지금 초안(등원 거꾸로) 저장 */
-  var r=bpBackSync(bpGoPlaceMap());
+  if(!bpHelperRoutes("하원").length){ bpSaveCore(bpPlan()); }   /* 하원을 처음 저장하는 경우: 지금 초안(등원과 같은 순서) 저장 */
+  var r=bpBackSync(CAMP.busBackGo || bpGoPlaceMap(), false, true);   /* [4516] 마지막으로 맞췄을 때의 등원과 비교 — 그 뒤 등원에서 옮긴 학생은 새 자리로 */
   UI.bp.dirty=0; UI.bp.undo=[]; bpDraftLoad(); renderBusPlan();
   showToast("🔄 하원 노선을 등원에 맞췄습니다"+(r?" ("+r.riders+"명"+(r.kept?" · 따로 정한 곳 "+r.kept+"곳 유지":"")+")":""));
 }
