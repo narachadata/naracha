@@ -1083,7 +1083,7 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261222.4516";   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
+var APP_VER = "v20261224.4517";   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
    4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
    4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
@@ -7409,6 +7409,28 @@ function refreshAttSums(){
 /* 셀 메모: CAMP.notes[날짜][학생id] = "내용" */
 function NOTES(){ if(!CAMP.notes) CAMP.notes={}; return CAMP.notes; }
 function noteOf(sid,d){ var n=NOTES()[d]; return (n&&n[sid])||""; }
+/* [4517] 자동 메모 — 자료(CAMP.notes)에는 쓰지 않고 화면·인쇄에만 붙입니다.
+   «첫날 테스트»로 정한 캠프생 → 그 학생의 첫 출석일(배치·보강 중 가장 이른 날, 휴일 제외)에 «첫날 레벨테스트».
+   시간대로 옮기거나 첫날 테스트를 끄면 사라지고, 그날 전에 이미 레벨을 넣었다면(미리 본 것) 붙이지 않습니다. */
+var LT_FIRST_NOTE="첫날 레벨테스트";
+function firstDayOf(s){
+  var f="";
+  campDates().some(function(d){ if(!isHol(d) && (planOf(s).indexOf(d)>=0 || isMk(s,d))){ f=d; return true; } return false; });
+  return f;
+}
+function autoNoteOf(s,d){
+  if(!s || !s.ltFirst || campLocked(CAMP) || ltSlotOf(s.id)>=0) return "";
+  if(d!==firstDayOf(s)) return "";
+  if(ltHasLv(s) && String(s.levelAt||"")<d) return "";
+  return LT_FIRST_NOTE;
+}
+/* 화면·인쇄에 보일 메모 = 자동 메모 + 손으로 쓴 메모 */
+function noteShow(s,d){
+  var a=autoNoteOf(s,d), m=noteOf(s.id,d);
+  if(!a) return m;
+  if(m.indexOf(a)>=0) return m;
+  return m? a+" · "+m : a;
+}
 /* ══ 영어레벨 기록 (출석부·레벨테스트 공통) ══
    어디에서 넣어도 같은 자리에 저장되고, 가장 최근에 넣은 값이 기준이 됩니다. */
 function LVLOG(s){ if(!s.lvLog) s.lvLog=[]; return s.lvLog; }
@@ -7451,7 +7473,9 @@ function editRlid(sid){
 function editNote(sid,d){
   var s=stuById(sid); if(!s) return;
   var cur=noteOf(sid,d);
-  var v=prompt(s.name+" — "+fmtD(d)+" 메모\n(출석부 ‘비고’란에 인쇄됩니다. 비우면 삭제)", cur);
+  var au=autoNoteOf(s,d);
+  var v=prompt(s.name+" — "+fmtD(d)+" 메모\n(출석부 ‘비고’란에 인쇄됩니다. 비우면 삭제)"+
+    (au?"\n※ «"+au+"»는 레벨테스트 설정에 따라 저절로 붙습니다 — 여기에 다시 쓰지 않아도 됩니다":""), cur);
   if(v===null) return;
   var N=NOTES(); if(!N[d]) N[d]={};
   if(v.trim()) N[d][sid]=v.trim(); else delete N[d][sid];
@@ -8129,7 +8153,7 @@ function daySheetHTML(d){
     body+='<tr class="clsRow"><td colspan="9">'+c+'반 &nbsp;<span style="font-weight:600;font-size:8.5pt">'+
       (c==="A"?"10시 체육 → 11시 영어":"10시 영어 → 11시 체육")+'</span></td></tr>';
     list.forEach(function(s){
-      var st=attState(s.id,d), nt=noteOf(s.id,d);
+      var st=attState(s.id,d), nt=noteShow(s,d);
       var busIco = s.bus ? '<span class="pBus">🚌</span>' : '';
       var isLast = (lastDayOf(s)===d);   /* 오늘이 이 학생의 마지막 참여날 */
       body+='<tr'+(isLast?' class="pLastRow"':'')+'><td>'+esc(s.cls)+'</td><td>'+(s.no||"")+'</td>'+
@@ -8514,7 +8538,7 @@ function clsSheet(c){
     ds.forEach(function(d){
       if(C[d]){ h+='<td class="dcell '+(wstart[d]?'wk ':'')+'cPlan"></td>'; return; }
       if(isHol(d)){ h+='<td class="dcell '+(wstart[d]?'wk ':'')+'cHol'+dmark(d)+'">/</td>'; return; }
-      var planned=planOf(s).indexOf(d)>=0, mkd=isMk(s,d), st=attState(s.id,d), nt=noteOf(s.id,d);
+      var planned=planOf(s).indexOf(d)>=0, mkd=isMk(s,d), st=attState(s.id,d), nt=noteShow(s,d);
       var cls, mark;
       if(st===1){ cls=mkd?'cMkOn':'cOn'; mark='✓'; }
       else if(st===2){ cls='cNo'; mark='✕'; }
@@ -11772,7 +11796,7 @@ function mAtt(){
   todays.forEach(function(s){
     var st=attState(s.id,d);      /* 1 출석 · 2 결석 · 0 아직 체크 안 함 */
     var absent = st===2, waiting = st===0;
-    var nt=noteOf(s.id,d);
+    var nt=noteShow(s,d);
     var lv=s.level||"";
     var needLv=(!lv||/레테|모름|대기|첫날|테스트/.test(lv));
     h+='<div class="mCard'+(absent?" absent":(waiting?" wait":""))+'">'+
