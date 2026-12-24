@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="doc-ver" content="v20261210.0002">
+<meta name="doc-ver" content="v20261224.0001">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>나라차태권도 운영규정</title>
 <meta name="description" content="나라차태권도 분당도장 운영규정 — 제1장 총칙부터 부칙·부록까지 전문 수록 (반응형 웹 문서)">
@@ -23,6 +23,8 @@
 <script>
 /* 나라차태권도 운영규정 문서
    RULES_VER 은 날짜식 버전(camp.html 방식). index.html 의 v13.NN 과 무관.
+   v20261224.0001 — 제23조 ①에 유치부(초등학교 입학 전) 띠 단계 추가: 주황띠 → 줄초띠(7급) → 초록띠 → 줄파띠(6급) → 파란띠
+     (관장님 2026-12-24, 관리앱 R4.934와 같은 기준). 항 번호 이동 없음
    v20261210.0002 — 관장님 지시: 제17조 ③ 단서를 「4회 이하는 항상 1회 25,000원」으로(4회 미만→이하, 일할이 더 적으면 일할 조건 삭제)
    v20261210.0001 — 관장님 지시: 제17조 ③ 단서 신설 — 기본 수련(월 8회) 1·2개월 등록 후 30일 이내에 그만두고 4회 미만(1~3회) 수련이면
      경과분 = 수련 횟수 × 약식수련 1회 수련비(설정값 d1, 25,000원). 일할 금액이 더 적으면 일할(①항 소비자분쟁해결기준과 어긋나지 않게).
@@ -310,7 +312,7 @@ function docDate(){
   return m ? (m[1] + '.' + m[2] + '.' + m[3]) : '';
 }
 var REVISED_DATE = docDate();     // 최종 수정일 = 시행일
-var PREV_REVISED = "2026.11.30";  // 종전 규정 개정일(이력 보존용)
+var PREV_REVISED = "2026.12.10";  // 종전 규정 개정일(이력 보존용)
 
 /* ══════════════════════════════════════════════════════════════
    금액·횟수 설정 (설정 화면에서 바꿀 수 있는 값)
@@ -1642,6 +1644,18 @@ html.forcepc .viewpill{display:block;position:fixed;left:14px;bottom:18px;z-inde
             <div class="belt"><div class="bar" style="background:#d61e2e"></div><div class="nm">빨간띠</div><div class="gp">2급 · 중급반</div></div>
             <div class="belt-arrow">›</div>
             <div class="belt"><div class="bar" style="background:linear-gradient(90deg,#d61e2e 50%,#111 50%)"></div><div class="nm">국기원</div><div class="gp">1급 · 준비반</div></div>
+          </div>
+          <p><b>유치부(초등학교 입학 전) 수련생</b>은 주황띠 다음에 <b>줄초띠(7급)</b>, 초록띠 다음에 <b>줄파띠(6급)</b>를 한 단계씩 더 거치게 됩니다. 줄초띠는 주황띠에 초록색 가운데 줄, 줄파띠는 초록띠에 파란색 가운데 줄이 있는 띠입니다. 그 밖의 단계는 위와 같으며, 초등학교에 입학한 뒤에는 위의 단계를 따릅니다.</p>
+          <div class="belts">
+            <div class="belt"><div class="bar" style="background:#f28c1e"></div><div class="nm">주황띠</div><div class="gp">7급</div></div>
+            <div class="belt-arrow">›</div>
+            <div class="belt"><div class="bar" style="background:linear-gradient(to bottom,#f28c1e 0 32%,#1c8a2e 32% 68%,#f28c1e 68% 100%)"></div><div class="nm">줄초띠</div><div class="gp">7급 · 유치부</div></div>
+            <div class="belt-arrow">›</div>
+            <div class="belt"><div class="bar" style="background:#1c8a2e"></div><div class="nm">초록띠</div><div class="gp">6급</div></div>
+            <div class="belt-arrow">›</div>
+            <div class="belt"><div class="bar" style="background:linear-gradient(to bottom,#1c8a2e 0 32%,#1e5bd6 32% 68%,#1c8a2e 68% 100%)"></div><div class="nm">줄파띠</div><div class="gp">6급 · 유치부</div></div>
+            <div class="belt-arrow">›</div>
+            <div class="belt"><div class="bar" style="background:#1e5bd6"></div><div class="nm">파란띠</div><div class="gp">5급</div></div>
           </div>
           <p><b>② 교과과정 TAPE System</b> — 띠에 TAPE를 모으며 과목별 성취를 확인하실 수 있습니다. TAPE는 띠의 <b>도장 이름 쪽</b>에 붙입니다.</p>
           <div class="tapes">
@@ -3162,6 +3176,10 @@ html.forcepc .viewpill{display:block;position:fixed;left:14px;bottom:18px;z-inde
    이 기기에서 마지막으로 본 버전(localStorage naracha_rules_notes_seen)과 다르면 한 번 띄운다.
    L 의 각 줄 = [쉬운 말 설명, 조문 앵커 id(없으면 '')] */
 var RULES_NOTES = [
+  {v:'v20261224.0001', d:'2026.12.24', t:'유치부 띠 단계 — 줄초띠 · 줄파띠', L:[
+    ['<b>초등학교 입학 전</b> 수련생은 주황띠 다음에 <b>줄초띠</b>(7급 · 주황띠에 초록색 가운데 줄), 초록띠 다음에 <b>줄파띠</b>(6급 · 초록띠에 파란색 가운데 줄)를 거치게 됩니다.', 'jo23'],
+    ['초등학생부터는 종전과 같습니다.', '']
+  ]},
   {v:'v20261210.0002', d:'2026.12.10', t:'환불 — 4회 이하로 수련하신 경우', L:[
     ['<b>기본 수련(월 8회)</b>으로 등록하시고 <b>30일 이내에 4회 이하</b>로 수련하신 뒤 그만두시는 경우, 수련하신 만큼을 <b>1회 25,000원</b>으로 계산합니다.', 'jo17'],
     ['부록 2 <b>환불 예상액 계산기</b>에 「수련하신 횟수」 칸이 생겼습니다.', 'gb2']
