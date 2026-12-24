@@ -73,7 +73,7 @@ function _certFace(ctx,cx,cy,r,D,onDone){
   if(B.type==='bodo'){
     /* [v8.8] 국기원보: 빨강 링 가운데로 검정 선이 도는 형태 (실물 빨+검+빨) */
     ctx.beginPath(); ctx.arc(cx,cy,ringR,0,Math.PI*2);
-    ctx.strokeStyle=B.main; ctx.lineWidth=ringW; ctx.stroke();
+    ctx.strokeStyle=_certOrg(B.main); ctx.lineWidth=ringW; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx,cy,ringR,0,Math.PI*2);
     ctx.strokeStyle=B.sub; ctx.lineWidth=ringW*0.34; ctx.stroke();
   } else if(B.type==='poom'){
@@ -85,14 +85,14 @@ function _certFace(ctx,cx,cy,r,D,onDone){
       ctx.beginPath(); ctx.arc(cx,cy,ringR, a0, a0+aw*(1-ratio));
       ctx.strokeStyle=B.sub; ctx.lineWidth=ringW; ctx.stroke();
       ctx.beginPath(); ctx.arc(cx,cy,ringR, a0+aw*(1-ratio), a0+aw);
-      ctx.strokeStyle=B.main; ctx.lineWidth=ringW; ctx.stroke();
+      ctx.strokeStyle=_certOrg(B.main); ctx.lineWidth=ringW; ctx.stroke();
     }
     /* 검정 구간 가독용 밝은 헤어라인 */
     ctx.beginPath(); ctx.arc(cx,cy,ringR+ringW*0.72,0,Math.PI*2);
     ctx.strokeStyle='rgba(216,222,232,0.5)'; ctx.lineWidth=1.1*SC; ctx.stroke();
   } else {
     ctx.beginPath(); ctx.arc(cx,cy,ringR,0,Math.PI*2);
-    ctx.strokeStyle=B.main; ctx.lineWidth=ringW; ctx.stroke();
+    ctx.strokeStyle=_certOrg(B.main); ctx.lineWidth=ringW; ctx.stroke();
     if(B.type==='black'){
       ctx.beginPath(); ctx.arc(cx,cy,ringR+ringW*0.72,0,Math.PI*2);
       ctx.strokeStyle='rgba(216,222,232,0.85)'; ctx.lineWidth=1.5*SC; ctx.stroke();
@@ -178,11 +178,11 @@ function certDrawFront(cv,D,onDone){
   _certBeltTied(ctx, W/2, H*0.559, 280*SC, B, SC);
 
   /* ⑥ 급수 텍스트 */
-  var beltName = B.type==='black'?'검은띠': B.type==='poom'?'품띠': B.type==='bodo'?'국기원보띠'
+  var beltName = B.nm?B.nm: B.type==='black'?'검은띠': B.type==='poom'?'품띠': B.type==='bodo'?'국기원보띠'
     : B.main==='#E8EAED'?'흰띠': B.main==='#F3C614'?'노란띠': (B.main==='#F08C00'||B.main==='#F08A24')?'주황띠': B.main==='#1E8E3E'?'초록띠'
     : B.main==='#2B5FB8'?'파란띠': (B.main==='#7C3FAE'||B.main==='#7A4CA8')?'보라띠': B.main==='#C8342A'?'빨간띠': B.main==='#6B4A2B'?'밤띠':'띠';
   ctx.fillStyle=B.bright; ctx.font='800 '+(13.5*SC)+'px '+F; LS(1*SC);
-  var _gl=String(D.certGradeLabel||D.gradeLabel||'').split(beltName).join('').replace(/\s+/g,' ').trim();   /* [v8.5] 라벨에 띠 이름이 이미 있으면 제거 */
+  var _gl=String(D.certGradeLabel||D.gradeLabel||'').split(beltName).join('').replace(/\s*줄[초파]띠?/,'').replace(/\s+/g,' ').trim();   /* [v8.5] 라벨에 띠 이름이 이미 있으면 제거 */
   if(D.mode==='r'){ _certRankFront(ctx,W,H,SC,F,D,B,_gl,beltName,LS); }
   else {
   ctx.fillText(_gl+' '+beltName+' 승급', W/2, H*0.672); LS(0);
@@ -223,8 +223,10 @@ function certDrawFront(cv,D,onDone){
     ctx.restore();
   }
 }
+/* 승급증 주황은 더 밝게(관장님 2026-12-24) — 띠 이름은 B.main으로 찾으므로 그릴 때만 바꾼다 */
+function _certOrg(c){ return (c==='#F08C00'||c==='#F08A24')?'#FFA01E':c; }
 function _certBeltTied(ctx,cx,cy,bw,B,SC){
-  var main=B.main;
+  var main=_certOrg(B.main), ORG=main!==B.main;
   function shade(hex,t){ var c=hex.replace('#',''); if(c.length===3)c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
     var r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);
     var f=t>0?function(v){return Math.round(v+(255-v)*t);}:function(v){return Math.round(v*(1+t));};
@@ -233,7 +235,7 @@ function _certBeltTied(ctx,cx,cy,bw,B,SC){
   var isPoom=(B.type==='poom');
   var isBodo=(B.type==='bodo');   /* [v8.8] 유급자 1급 국기원보띠: 빨강+검정+빨강 */
   var pn=isPoom?(B.pn||1):0;
-  var RED='#C8342A', BLK='#16181D';
+  var RED='#C8342A', BLK='#16181D', MID=(!isDark&&!isPoom&&!isBodo&&B.mid)||'';   /* 유치부 줄초·줄파띠: 가운데줄 색 */
   var isLight=(main==='#E8EAED'||main==='#F3C614');
   var band, knotMid, knotDark, knotLight, tailC, tailHi, tipC, ink;
   if(isDark){
@@ -243,7 +245,7 @@ function _certBeltTied(ctx,cx,cy,bw,B,SC){
   } else if(isPoom||isBodo){
     ink='rgba(216,222,232,0.55)';          /* 검정 면적이 커서 밝은 윤곽으로 가독 확보 */
   } else {
-    band=shade(main,-0.30); knotMid=main; knotDark=shade(main,-0.38); knotLight=shade(main,0.24);
+    band=shade(main,ORG?-0.05:-0.30); knotMid=main; knotDark=shade(main,ORG?-0.18:-0.38); knotLight=shade(main,0.24);
     tailC=shade(main,0.06); tailHi=shade(main,0.26); tipC=shade(main,-0.52);
     ink=isLight?'rgba(0,0,0,0.55)':shade(main,-0.68);
   }
@@ -285,6 +287,7 @@ function _certBeltTied(ctx,cx,cy,bw,B,SC){
     poly(q, (isPoom||isBodo)?BLK:band, null);   /* 그림자 겸 바탕 */
     ctx.restore();
     if(isPoom||isBodo) poomFillQuad(q);
+    if(MID) poly(subQuad(q,0.34,0.66), shade(MID,-0.12), null);
     /* 위 하이라이트 살짝 */
     clipFill(q, function(){
       var hi=subQuad(q,0,0.16);
@@ -331,6 +334,7 @@ function _certBeltTied(ctx,cx,cy,bw,B,SC){
         var hi=tailBand(T,0,20,-1,1);
         path(hi); ctx.fillStyle=tailHi; ctx.fill();
       });
+      if(MID) poly(tailBand(T,0,T.L,-0.32,0.32), MID, null);
       if(dir===1){
         clipFill(body, function(){
           var tp=tailBand(T, T.L-17, T.L-5, -0.79, 0.79);
@@ -378,6 +382,7 @@ function _certBeltTied(ctx,cx,cy,bw,B,SC){
       var lp=[[-15,-10],[0,-17],[0,-2],[-10,-1]];
       path(lp); ctx.fillStyle=knotLight; ctx.fill();
     });
+    if(MID) clipFill(sil, function(){ ctx.fillStyle=MID; ctx.fillRect(-16*SC,-2.5*SC,32*SC,9*SC); });
   }
   poly(sil, null, ink);
   ctx.restore();
