@@ -1090,7 +1090,7 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261226.4521";   /* 4521: 일일 출석부 인쇄 — 브라우저가 찍던 맨 위 날짜·제목과 맨 아래 웹주소·쪽수를 없앰(출석부 인쇄 때만 용지 여백 0, 시트 안쪽 여백 위아래 7mm·좌우 9mm) → 출석부 표가 용지를 위아래로 꽉 채움(폭 188→192mm, 높이 271→279mm). 반·번호 칸을 반마다 고유색·굵게(A반 파랑 · B반 주황, 색약 배려로 글자 A/B 그대로), 반 머리줄 왼쪽 색 띠 · 미리보기·JPG·파일 저장도 같은 크기·색   /* 4520: 북마커 라벨지 — 새 라벨지 규격(최상단 여백 1cm · 라벨 1개 세로 3.45cm, 좌우 그대로)으로 기본값 변경. 인쇄 창에서 «최상단 여백»·«라벨 세로»를 cm로 직접 바꿀 수 있음(이 기기에 저장 naracha_camp_bm_spec, [기본값]으로 되돌림), 한 장에 들어가는 줄 수는 크기에 맞춰 자동   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
+var APP_VER = "v20261226.4522";   /* 4522: 차량 [📩 승하차 안내 문자] — 카톡 개별 안내: 맨 위에서 캠프생 이름을 골라(검색 가능) 그 캠프생 한 명의 등원·하원 정류장·시간 문자를 만들고 복사, [다음 이름 ▶](안 보낸 학생으로), 형제는 «형제 함께» 체크로만 묶음(기본 개별). 꼬리말 기본 문구에 «문의 사항이 있으시면 카카오톡으로 남겨 주세요» 추가 — 저장된 공통 문구에 카톡 문구가 없으면 «드림» 줄 앞에 자동으로 넣음   /* 4521: 일일 출석부 인쇄 — 브라우저가 찍던 맨 위 날짜·제목과 맨 아래 웹주소·쪽수를 없앰(출석부 인쇄 때만 용지 여백 0, 시트 안쪽 여백 위아래 7mm·좌우 9mm) → 출석부 표가 용지를 위아래로 꽉 채움(폭 188→192mm, 높이 271→279mm). 반·번호 칸을 반마다 고유색·굵게(A반 파랑 · B반 주황, 색약 배려로 글자 A/B 그대로), 반 머리줄 왼쪽 색 띠 · 미리보기·JPG·파일 저장도 같은 크기·색   /* 4520: 북마커 라벨지 — 새 라벨지 규격(최상단 여백 1cm · 라벨 1개 세로 3.45cm, 좌우 그대로)으로 기본값 변경. 인쇄 창에서 «최상단 여백»·«라벨 세로»를 cm로 직접 바꿀 수 있음(이 기기에 저장 naracha_camp_bm_spec, [기본값]으로 되돌림), 한 장에 들어가는 줄 수는 크기에 맞춰 자동   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
    4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
    4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
@@ -12761,10 +12761,22 @@ function routeDayLabel(rt){
    형제(같은 학부모 코드)는 한 통. 공통 문구(머리말·꼬리말)는 CAMP.busMsgTpl에 저장 — 고치면 모든 문자에 한꺼번에 적용.
    문구만 만들 뿐 노선·학생 자료는 바꾸지 않습니다. */
 var BUSMSG_HEAD0="[{캠프}] 차량 승하차 안내\n\n{이름} 학부모님, 안녕하세요.\n캠프 차량 타는 곳과 내리는 곳, 시간을 안내드립니다.";
-var BUSMSG_FOOT0="※ 차량 시간은 도로 사정에 따라 조금 달라질 수 있습니다.\n※ 혹시 승하차 장소나 시간에 변동이 있으면 미리 말씀해 주세요.\n\n- {캠프} 팀 드림 -";
+var BUSMSG_KAKAO="※ 문의 사항이 있으시면 카카오톡으로 남겨 주세요.";   /* [4522] */
+var BUSMSG_FOOT0="※ 차량 시간은 도로 사정에 따라 조금 달라질 수 있습니다.\n※ 혹시 승하차 장소나 시간에 변동이 있으면 미리 말씀해 주세요.\n"+BUSMSG_KAKAO+"\n\n- {캠프} 팀 드림 -";
+/* [4522] 꼬리말에 카톡 문의 문구가 없으면 «드림» 줄 앞(없으면 맨 뒤)에 넣어 줌 — 저장된 문구는 그대로, 보이는 글만 */
+function busMsgKakao(foot){
+  var f=String(foot||"");
+  if(/카톡|카카오톡/.test(f)) return f;
+  var L=f.split("\n"), i=-1;
+  for(var j=L.length-1;j>=0;j--){ if(/드림/.test(L[j])){ i=j; break; } }
+  if(i<0) return f.replace(/\s+$/,"")+(f.trim()?"\n":"")+BUSMSG_KAKAO;
+  var k=i; while(k>0 && !L[k-1].trim()) k--;             /* 서명 위 빈 줄 앞에 */
+  L.splice(k,0,BUSMSG_KAKAO);
+  return L.join("\n");
+}
 function busMsgTpl(){
   var t=CAMP.busMsgTpl||{};
-  return { head:(typeof t.head==="string")?t.head:BUSMSG_HEAD0, foot:(typeof t.foot==="string")?t.foot:BUSMSG_FOOT0 };
+  return { head:(typeof t.head==="string")?t.head:BUSMSG_HEAD0, foot:busMsgKakao((typeof t.foot==="string")?t.foot:BUSMSG_FOOT0) };
 }
 function busMsgAmPm(t){ var m=String(t||"").match(/(\d{1,2}):(\d{2})/); if(!m) return ""; var h=Number(m[1]); return (h<12?"오전 ":"오후 ")+((h%12)||12)+":"+m[2]; }
 /* 이 학생이 그 방향에서 타는(내리는) 곳들 — [{place, t, days}] (같은 것은 한 번) */
@@ -12832,24 +12844,86 @@ function buildBusMsg(ks, tpl){
 }
 function openBusMsg(){
   if(!isAdmin()) return;
-  UI.busMsg={ done:(UI.busMsg&&UI.busMsg.done)||{} };
+  var o=UI.busMsg||{};
+  UI.busMsg={ done:o.done||{}, sel:o.sel||null, sib:o.sib||{}, q:"" };
   renderBusMsg();
+}
+/* [4522] 차량을 타는 캠프생 한 명씩 (카톡 개별 안내) */
+function busMsgKids(){
+  return CAMP.students.filter(function(s){ return busMsgDirs(s).length; })
+    .sort(function(a,b){ return String(a.name||"").localeCompare(String(b.name||""),"ko"); });
+}
+function busMsgSibs(s){ return famKidsOf(s).filter(function(k){ return k.id!==s.id && busMsgDirs(k).length; }); }
+function busMsgKs(s){ return (UI.busMsg && UI.busMsg.sib[s.id])? [s].concat(busMsgSibs(s)) : [s]; }
+function busMsgKey(ks){ return ks.map(function(k){ return k.id; }).join("_"); }
+function busMsgSent(s){ var D=(UI.busMsg||{}).done||{}; return Object.keys(D).some(function(k){ return k.split("_").indexOf(s.id)>=0; }); }
+function busMsgPick(id){ if(!UI.busMsg) return; UI.busMsg.sel=id; renderBusMsg(); var c=document.getElementById("bm_card_0"); if(c && c.scrollIntoView) c.scrollIntoView({block:"nearest"}); }
+function busMsgSibToggle(id,on){ if(!UI.busMsg) return; if(on) UI.busMsg.sib[id]=1; else delete UI.busMsg.sib[id]; renderBusMsg(); }
+/* 다음 이름 — 아직 복사하지 않은 학생 중 지금 다음 (가나다순, 끝이면 처음부터) */
+function busMsgNext(){
+  var ks=busMsgKids(); if(!ks.length) return;
+  var i=-1; ks.forEach(function(k,j){ if(k.id===UI.busMsg.sel) i=j; });
+  for(var n=1;n<=ks.length;n++){ var k=ks[(i+n)%ks.length]; if(!busMsgSent(k)){ busMsgPick(k.id); return; } }
+  showToast("✔ 모든 캠프생에게 복사했습니다");
+}
+/* 이름 찾기 — 다시 그리지 않고 단추만 숨김(한글 입력 중 끊김 방지) */
+function busMsgFilter(v){
+  var q=String(v||"").replace(/\s/g,""); if(UI.busMsg) UI.busMsg.q=v;
+  [].slice.call(document.querySelectorAll("#bm_kids [data-nm]")).forEach(function(b){
+    b.style.display=(!q || b.getAttribute("data-nm").indexOf(q)>=0)? "" : "none";
+  });
 }
 function renderBusMsg(){
   if(!UI.busMsg) return;
-  var fams=busMsgFams(), tp=busMsgTpl(), lock=campLocked(CAMP), done=UI.busMsg.done;
-  UI.busMsg.keys=fams.map(function(f){ return f.key; });
-  var ready=fams.filter(function(f){ return !f.issues.length; }).length;
+  var kids=busMsgKids(), tp=busMsgTpl(), lock=campLocked(CAMP), done=UI.busMsg.done;
+  var sel=null; kids.forEach(function(k){ if(k.id===UI.busMsg.sel) sel=k; });
+  var ready=kids.filter(function(k){ return !busMsgIssues(k).length; }).length, sent=kids.filter(busMsgSent).length;
   var h='<div class="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:860px">'+
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'+
-      '<h2 style="margin:0">📩 학부모 승하차 안내 문자</h2>'+
-      '<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:800">준비 완료 '+ready+'가정</span>'+
-      (fams.length-ready?'<span class="tag" style="background:var(--amberSoft);color:var(--amber);font-weight:800">확인 필요 '+(fams.length-ready)+'가정</span>':'')+
+      '<h2 style="margin:0">📩 학부모 승하차 안내 (카톡 개별)</h2>'+
+      '<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:800">준비 완료 '+ready+'명</span>'+
+      (kids.length-ready?'<span class="tag" style="background:var(--amberSoft);color:var(--amber);font-weight:800">⚠ 확인 필요 '+(kids.length-ready)+'명</span>':'')+
+      '<span class="tag" style="font-weight:800">복사 '+sent+' / '+kids.length+'명</span>'+
       '<button class="btn line" style="margin-left:auto;padding:5px 11px;font-size:12px" onclick="closeModal()">닫기</button></div>'+
-    '<div class="small" style="color:var(--sub);line-height:1.6;margin-bottom:8px">저장된 노선(운행표·동선 도우미)에서 정류장과 시간을 읽어 만듭니다. 형제는 한 통으로 묶었습니다. '+
-      '가정마다 <b>[📋 복사]</b>를 눌러 카카오톡·문자에 붙여 넣으세요. 칸 안의 글은 그 가정만 따로 고쳐서 복사할 수도 있습니다.</div>'+
-    /* 공통 문구 */
-    '<div class="card" style="padding:10px 12px;margin-bottom:10px;background:#FBFAF7">'+
+    '<div class="small" style="color:var(--sub);line-height:1.6;margin-bottom:8px">저장된 노선(운행표·동선 도우미)에서 정류장과 시간을 읽어 만듭니다. '+
+      '<b>이름을 고르면</b> 그 캠프생의 등원·하원 정류장과 시간 문자가 나옵니다. <b>[📋 복사]</b> 뒤 카카오톡 개인 대화에 붙여 넣으세요.</div>';
+  /* 이름 고르기 */
+  h+='<div class="card" style="padding:10px 12px;margin-bottom:10px">'+
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px"><b style="font-size:13px">👤 이름 선택</b>'+
+      '<input class="input" id="bm_q" placeholder="🔍 이름 찾기" style="max-width:180px;padding:6px 9px;font-size:13px" value="'+esc(UI.busMsg.q||"")+'" oninput="busMsgFilter(this.value)">'+
+      '<span class="small" style="color:var(--sub)">✓ = 복사함 · ⚠ = 정류장·시간 확인 필요</span></div>'+
+    '<div id="bm_kids" style="display:flex;flex-wrap:wrap;gap:5px;max-height:190px;overflow:auto">'+
+    (kids.length? kids.map(function(k){
+      var on=sel&&sel.id===k.id, iss=busMsgIssues(k).length, sn=busMsgSent(k);
+      return '<button class="btn'+(on?'':' line')+'" data-nm="'+esc(String(k.name||"").replace(/\s/g,""))+'" id="bm_kid_'+k.id+'" style="padding:5px 10px;font-size:12.5px'+(iss&&!on?';border-color:var(--amber);color:#8A5A00':'')+'" onclick="busMsgPick(\''+k.id+'\')">'+
+        (sn?'✓ ':'')+(iss?'⚠ ':'')+esc(k.name||"")+(k.cls?' <span style="opacity:.7;font-size:11px">'+esc(k.cls)+'-'+esc(String(k.no||""))+'</span>':'')+'</button>';
+    }).join("") : '<span class="small">차량을 이용하는 캠프생이 없습니다.</span>')+
+    '</div></div>';
+  /* 고른 캠프생의 문자 */
+  if(sel){
+    var ks=busMsgKs(sel), key=busMsgKey(ks), sibs=busMsgSibs(sel), msg=buildBusMsg(ks,tp);
+    var iss=[]; ks.forEach(function(k){ busMsgIssues(k).forEach(function(x){ iss.push((ks.length>1?k.name+" ":"")+x); }); });
+    var k0=ks.filter(function(k){ return guardPhones(k).length; })[0], ph=k0? guardPhones(k0)[0] : null;
+    UI.busMsg.keys=[key];
+    h+='<div class="card" id="bm_card_0" style="padding:10px 12px;margin-bottom:10px;border:2px solid '+(iss.length?'var(--amber)':'var(--blue)')+'">'+
+      '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px">'+
+        '<b style="font-size:15px">'+esc(ks.map(function(k){ return k.name; }).join(" · "))+'</b>'+
+        (ph?'<span class="small">'+esc(guardLabel(ph,guardPhones(k0).length))+' <a href="tel:'+String(ph.tel).replace(/\D/g,"")+'">'+esc(telPretty(String(ph.tel).replace(/\D/g,"")))+'</a></span>':'<span class="small" style="color:var(--red)">연락처 없음</span>')+
+        (iss.length?'<span class="tag" style="background:var(--amberSoft);color:var(--amber);font-weight:800">⚠ '+esc(iss.join(" · "))+'</span>':'<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:700">✔ 준비 완료</span>')+
+        '<span style="margin-left:auto;display:flex;gap:6px">'+
+        '<button class="btn'+(done[key]?' line':'')+'" id="bm_btn_0" style="padding:5px 13px;font-size:12.5px" onclick="busMsgCopy(0)">'+(done[key]?'✓ 복사함':'📋 복사')+'</button>'+
+        '<button class="btn line" style="padding:5px 11px;font-size:12.5px" onclick="busMsgNext()" title="아직 복사하지 않은 다음 캠프생">다음 이름 ▶</button></span>'+
+      '</div>'+
+      (sibs.length?'<label class="small" style="display:inline-flex;align-items:center;gap:5px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="bm_sib"'+(UI.busMsg.sib[sel.id]?' checked':'')+' onchange="busMsgSibToggle(\''+sel.id+'\',this.checked)"> 형제 함께 한 통으로 ('+esc(sibs.map(function(k){ return k.name; }).join(" · "))+')</label>':'')+
+      '<textarea class="input" id="bm_msg_0" rows="'+Math.min(20, msg.split("\n").length+1)+'" style="font-size:12.5px;line-height:1.65">'+esc(msg)+'</textarea>'+
+      '<div class="small" style="color:var(--sub);margin-top:4px">칸 안의 글은 이 학생만 따로 고쳐서 복사할 수 있습니다.</div>'+
+    '</div>';
+  } else {
+    UI.busMsg.keys=[];
+    h+='<div class="card" style="padding:16px;margin-bottom:10px;text-align:center;color:var(--sub)">위에서 <b>이름</b>을 고르면 그 캠프생의 승하차 안내 문자가 나옵니다.</div>';
+  }
+  /* 공통 문구 */
+  h+='<div class="card" style="padding:10px 12px;margin-bottom:4px;background:#FBFAF7">'+
       '<b style="font-size:13px">✏️ 공통 문구</b> <span class="small" style="color:var(--sub)">— 모든 문자의 위·아래에 들어갑니다. <b>{캠프}</b>·<b>{이름}</b>은 저절로 캠프 이름·학생 이름으로 바뀝니다.</span>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+
         '<div style="flex:1;min-width:260px"><span class="label">머리말</span><textarea class="input" id="bm_head" rows="5" style="font-size:12.5px;line-height:1.6"'+(lock?' disabled':'')+'>'+esc(tp.head)+'</textarea></div>'+
@@ -12859,24 +12933,11 @@ function renderBusMsg(){
       '<div class="row" style="margin-top:8px;gap:6px">'+
         '<button class="btn" style="padding:7px 14px;font-size:12.5px" onclick="busMsgApply()">✔ 모든 문자에 적용</button>'+
         '<button class="btn line" style="padding:7px 12px;font-size:12.5px" onclick="busMsgReset()">↺ 기본 문구로</button>'+
-        '<span class="small" style="color:var(--sub);align-self:center">적용하면 이 캠프에 저장되고, 아래 문자가 모두 새 문구로 다시 만들어집니다(가정별로 고친 글도 새로 만들어짐).</span></div>')+
+        '<span class="small" style="color:var(--sub);align-self:center">적용하면 이 캠프에 저장되고, 모든 캠프생 문자에 새 문구가 들어갑니다.</span></div>')+
     '</div>';
-  if(!fams.length) h+='<div class="small" style="padding:18px;text-align:center">차량을 이용하는 캠프생이 없습니다.</div>';
-  fams.forEach(function(f,i){
-    var k0=f.ks.filter(function(k){ return guardPhones(k).length; })[0], ph=k0? guardPhones(k0)[0] : null;
-    h+='<div class="card" id="bm_card_'+i+'" style="padding:10px 12px;margin-bottom:8px;border:1.5px solid '+(f.issues.length?'var(--amber)':'var(--line)')+'">'+
-      '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px">'+
-        '<b style="font-size:14px">'+esc(f.ks.map(function(k){ return k.name; }).join(" · "))+'</b>'+
-        (f.ks.length>1?'<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:700">형제 '+f.ks.length+'명</span>':'')+
-        (ph?'<span class="small">'+esc(guardLabel(ph,guardPhones(k0).length))+' <a href="tel:'+String(ph.tel).replace(/\D/g,"")+'">'+esc(telPretty(String(ph.tel).replace(/\D/g,"")))+'</a></span>':'<span class="small" style="color:var(--red)">연락처 없음</span>')+
-        (f.issues.length?'<span class="tag" style="background:var(--amberSoft);color:var(--amber);font-weight:800">⚠ '+esc(f.issues.join(" · "))+'</span>':'<span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:700">✔ 준비 완료</span>')+
-        '<button class="btn'+(done[f.key]?' line':'')+'" id="bm_btn_'+i+'" style="margin-left:auto;padding:5px 13px;font-size:12.5px" onclick="busMsgCopy('+i+')">'+(done[f.key]?'✓ 복사함':'📋 복사')+'</button>'+
-      '</div>'+
-      '<textarea class="input" id="bm_msg_'+i+'" rows="'+Math.min(18, buildBusMsg(f.ks,tp).split("\n").length+1)+'" style="font-size:12.5px;line-height:1.65">'+esc(buildBusMsg(f.ks,tp))+'</textarea>'+
-    '</div>';
-  });
   h+='</div></div>';
   document.getElementById("modalHost").innerHTML=h;
+  if(UI.busMsg.q) busMsgFilter(UI.busMsg.q);
 }
 function busMsgTplIn(){
   var he=document.getElementById("bm_head"), fe=document.getElementById("bm_foot");
