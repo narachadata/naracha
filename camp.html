@@ -1083,7 +1083,7 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261224.4518";   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
+var APP_VER = "v20261226.4519";   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
    4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
    4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
@@ -8632,10 +8632,12 @@ function fmtShort(d){ var x=new Date(d+"T00:00:00"); return (x.getMonth()+1)+"/"
 function setCls(c){ UI.cls=c; render(); }
 function setStuCls(id,c){
   var s=stuById(id); if(!s) return;
+  var oldCls=s.cls||"";
   s.cls=c;
   /* 번호가 없거나 그 반에서 이미 쓰는 번호면 «빈 번호»를 줍니다
-     (예전에는 «인원+1»을 주어, 중간이 빈 반에서는 번호가 겹쳤습니다) */
-  if(c && (!Number(s.no) || usedNos(c, id)[Number(s.no)])) s.no=nextNo(c, id);
+     (예전에는 «인원+1»을 주어, 중간이 빈 반에서는 번호가 겹쳤습니다)
+     [4519] 다른 반으로 옮기면 원래 번호를 가져가지 않고 새 반의 빈 번호(중간 빈칸 먼저)부터 */
+  if(c && (oldCls!==c || !Number(s.no) || usedNos(c, id)[Number(s.no)])) s.no=nextNo(c, id);
   saveLocal(); render(); if(UI.plan) renderPlan();
 }
 
@@ -14432,7 +14434,7 @@ function vOps(){
   var bar='<h2 style="margin:0 0 10px">운영</h2><div class="opsSubBar">'+
     (sub!=="ops"?'<button class="opsBack" onclick="setOpsSub(\'ops\')" title="운영 첫 화면으로 돌아갑니다">← 뒤로</button>':'')+
     '<button class="opsSubBtn'+(sub==="ops"?" on":"")+'" onclick="setOpsSub(\'ops\')">📋 캠프 준비'+
-      '<span class="cnt">'+done+'/'+td.length+'</span></button>'+
+      '<span class="cnt">'+done+'/'+td.length+'</span>'+(prWarnCnt()?'<span class="cnt warn" title="다시 출력할 이름표·홀더·북마커가 있습니다">🖨 '+prWarnCnt()+'</span>':'')+'</button>'+
     '<button class="opsSubBtn'+(sub==="coupon"?" on":"")+'" onclick="setOpsSub(\'coupon\')">🎟 쿠폰 발행'+
       (Object.keys(CAMP.coupons||{}).length?'<span class="cnt">'+Object.keys(CAMP.coupons||{}).length+'</span>':'')+'</button>'+
     '<button class="opsSubBtn'+(sub==="lt"?" on":"")+'" onclick="setOpsSub(\'lt\')">📖 영어 레벨테스트'+
@@ -14476,6 +14478,7 @@ function vOps(){
       '</div></div>';
   });
   L+='</div>';
+  L=prCard()+L;                                    /* [4519] 맨 위: 출력 확인 */
 
   /* [좌] 캠프생 홀더(표지) 인쇄 */
   var reg=CAMP.students.filter(function(s){ return s.cls==="A"||s.cls==="B"; }).length;
@@ -14486,11 +14489,11 @@ function vOps(){
      '<b>반-번호 · 이름 · 아이디(옆에 영어레벨)</b>가 크게, 무지개 색 띠와 하단 <b>로고 + '+esc(CAMP.set.name)+'</b> 문구가 들어갑니다. '+
      '인쇄창에서 PDF로 저장할 수 있어요. <b>중간에 들어온 학생·반이 바뀐 학생만 따로 뽑을 수도 있습니다.</b></div></div>';
 
-  /* [좌] 이름표(명찰) 인쇄 — A4 한 장에 10명(2열×5행) */
+  /* [좌] 이름표(명찰) 인쇄 — A4 한 장에 8명(2열×4행) · [4519] 한 칸 세로 61mm */
   L+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">'+
      '<h2 style="font-size:15px;margin:0">🏷 이름표(명찰) 인쇄</h2>'+
      '<button class="btn" style="padding:7px 12px;font-size:12.5px" onclick="openPrintPick(\'tag\')">A4 이름표 만들기 · 인쇄/PDF</button></div>'+
-     '<div class="small" style="line-height:1.7">반 배치된 <b>'+reg+'명</b>의 이름표를 <b>A4 한 장에 10명(2열×5행)</b>으로 만듭니다. '+
+     '<div class="small" style="line-height:1.7">반 배치된 <b>'+reg+'명</b>의 이름표를 <b>A4 한 장에 8명(2열×4행)</b>으로 만듭니다(한 칸 약 97×61mm). '+
      '각 칸에 <b>반-번호 · 이름 · 학년</b>이 들어가며, 잘라서 명찰로 쓸 수 있게 점선 안내가 표시됩니다.</div></div>';
 
   /* [좌] 북마커 라벨지 — 학생당 4개, 규격 고정(2열, 96pt 간격) */
@@ -14997,6 +15000,116 @@ function pickedList(picked){
   });
 }
 var PP_TITLE = { holder:"캠프생 홀더(표지)", tag:"이름표(명찰)", bm:"북마커 라벨지" };
+/* ══ [4519] 출력 확인 — 이름표·홀더·북마커 ══
+   [✓ 출력함]을 누른 때의 명단(반·번호·이름 …)을 CAMP.printDone[종류][학생id]에 남기고,
+   그 뒤 새로 배치되거나 출력물에 찍히는 내용이 바뀐 캠프생을 «다시 출력할 것»으로 알려 줍니다. */
+var PRINT_KINDS=[["tag","🏷 이름표"],["holder","📄 홀더(표지)"],["bm","🔖 북마커"]];
+function prPlaced(){ return CAMP.students.filter(function(s){ return s.cls==="A"||s.cls==="B"; }); }
+function prSig(kind,s){
+  var base=(s.cls||"")+"-"+(Number(s.no)||0)+"|"+String(s.name||"").trim();
+  if(kind==="tag") return base+"|"+String(s.grade||"").trim();
+  if(kind==="holder") return base+"|"+String(s.rlid||"").trim()+"|"+String(s.level||"").trim();
+  return base;
+}
+/* 다시 출력할 캠프생 — 기록이 아예 없으면 null */
+function prNeed(kind){
+  var D=(CAMP.printDone||{})[kind]; if(!D) return null;
+  var nd=prPlaced().filter(function(s){ return D[s.id]!==prSig(kind,s); });
+  return nd.length? pickedList(nd) : [];          /* pickedList([])는 «전체»를 돌려주므로 빈 목록은 그대로 */
+}
+function prWhy(kind,s){
+  var old=((CAMP.printDone||{})[kind]||{})[s.id]; if(!old) return "새로 배치";
+  var o=old.split("|"), n=prSig(kind,s).split("|"), w=[];
+  if(o[0]!==n[0]) w.push("반·번호 "+o[0]+"→"+n[0]);
+  if(o[1]!==n[1]) w.push("이름");
+  if(kind==="tag" && o[2]!==n[2]) w.push("학년");
+  if(kind==="holder"){ if(o[2]!==n[2]) w.push("아이디"); if(o[3]!==n[3]) w.push("레벨"); }
+  return w.join("·")||"바뀜";
+}
+function prWarnCnt(){
+  if(campLocked(CAMP) || !prPlaced().length) return 0;
+  return PRINT_KINDS.filter(function(k){ var nd=prNeed(k[0]); return nd===null || nd.length; }).length;
+}
+function prCheck(kind){
+  if(campLocked(CAMP)) return;
+  var P=CAMP.printDone||(CAMP.printDone={}), D={};
+  prPlaced().forEach(function(s){ D[s.id]=prSig(kind,s); });
+  P[kind]=D; P._t=Date.now();
+  saveLocal(); render();
+  showToast("✓ "+((PRINT_KINDS.filter(function(k){ return k[0]===kind; })[0]||["",""])[1])+" 출력 확인 — 지금 명단을 기준으로 삼습니다");
+}
+function prPrint(kind){
+  if(prNeed(kind)===null) prBeforePrint();         /* [4519] 첫 출력이면 빈 번호부터 채울지 */
+  var nd=prNeed(kind), list=(nd===null)? pickedList(prPlaced()) : nd;
+  if(!list.length){ showToast("다시 뽑을 캠프생이 없습니다"); return; }
+  if(kind==="holder") printHolders(list); else if(kind==="tag") printTags(list); else printBookmarks(list);
+}
+/* 반마다 비어 있는 번호 (맨 뒤 새 번호 제외) */
+function prGaps(){
+  return ["A","B"].map(function(c){ var f=freeNos(c, null, 99); f.pop(); return {c:c, f:f}; }).filter(function(x){ return x.f.length; });
+}
+function prCard(){
+  if(campLocked(CAMP) || !prPlaced().length) return "";
+  var warn=prWarnCnt(), gaps=prGaps();
+  var h='<div class="card" style="border:2px solid '+(warn?'var(--amber)':'var(--line)')+';'+(warn?'background:#FFFBF0;':'')+'">'+
+    '<h2 style="font-size:15px;margin:0 0 6px">🖨 출력 확인'+(warn?' <span class="tag" style="background:var(--amberSoft);color:#8A5A00;font-weight:800">⚠ 확인 '+warn+'건</span>':' <span class="tag" style="background:var(--greenSoft);color:var(--green);font-weight:800">✓ 모두 출력함</span>')+'</h2>'+
+    '<div class="small" style="color:var(--sub);margin-bottom:6px;line-height:1.6">새로 배치되거나 반·번호·이름 등이 바뀐 캠프생을 알려 드립니다. 뽑은 뒤 <b>[✓ 출력함]</b>을 누르면 경고가 사라집니다.</div>';
+  PRINT_KINDS.forEach(function(k){
+    var nd=prNeed(k[0]);
+    h+='<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap">'+
+      '<b style="min-width:96px;font-size:13px">'+k[1]+'</b><div style="flex:1;min-width:180px;font-size:12.5px;line-height:1.6">';
+    if(nd===null) h+='<span style="color:#8A5A00;font-weight:700">⚠ 출력 기록 없음</span> <span class="small">— 이미 뽑으셨으면 [✓ 출력함]을 눌러 주세요 (전체 '+prPlaced().length+'명)</span>';
+    else if(!nd.length) h+='<span style="color:var(--green);font-weight:700">✓ 다시 뽑을 캠프생 없음</span>';
+    else h+='<span style="color:#8A5A00;font-weight:800">⚠ '+nd.length+'명 다시 출력</span> · '+nd.map(function(s){ return '<b>'+esc((s.cls||"")+"-"+(s.no||""))+' '+esc(s.name||"")+'</b> <span class="small">('+esc(prWhy(k[0],s))+')</span>'; }).join(", ");
+    h+='</div><div style="display:flex;gap:5px">'+
+      ((nd===null||nd.length)?'<button class="btn line" style="padding:5px 10px;font-size:12px" onclick="prPrint(\''+k[0]+'\')">🖨 '+(nd===null?'전체':'이 학생만')+' 인쇄</button>'+
+        '<button class="btn" style="padding:5px 10px;font-size:12px" onclick="prCheck(\''+k[0]+'\')">✓ 출력함</button>':'')+
+      '</div></div>';
+  });
+  if(gaps.length) h+='<div class="small" style="padding-top:7px;border-top:1px solid var(--line);line-height:1.6">빈 번호: '+gaps.map(function(g){ return '<b>'+g.c+'반 '+g.f.join("·")+'번</b>'; }).join(" / ")+' — 새로 배치하거나 반을 옮기면 이 번호부터 채웁니다. '+
+    '<button class="btn line" style="padding:3px 9px;font-size:11.5px;margin-left:4px" onclick="noCompactBtn()">🔢 빈 번호 당겨 채우기</button></div>';
+  return h+'</div>';
+}
+/* [4519] 빈 번호 당겨 채우기 — 반마다 지금 번호 순서 그대로 1번부터 다시 매김 (번호 없는 학생은 맨 뒤) */
+function noCompactPlan(){
+  var mv=[];
+  ["A","B"].forEach(function(c){
+    CAMP.students.filter(function(s){ return (s.cls||"")===c; })
+      .sort(function(a,b){ return (Number(a.no)||9999)-(Number(b.no)||9999); })
+      .forEach(function(s,i){ if((Number(s.no)||0)!==i+1) mv.push({s:s, cls:c, from:Number(s.no)||0, to:i+1}); });
+  });
+  return mv;
+}
+function noCompactText(mv){
+  var L=mv.slice(0,14).map(function(m){ return "  "+m.cls+"반 "+(m.from||"번호 없음")+" → "+m.to+"번  "+(m.s.name||""); });
+  if(mv.length>14) L.push("  … 외 "+(mv.length-14)+"명");
+  return L.join("\n");
+}
+function noCompactApply(mv){ mv.forEach(function(m){ m.s.no=m.to; }); saveLocal(); }
+/* 그 캠프에서 아직 한 번도 출력 확인을 안 했는가 */
+var NO_COMPACT_FROM="2027-02-01";                 /* 2027 겨울 캠프는 이미 출력함 → 그대로 두고 다음 캠프부터 */
+function prFirst(){
+  if(campStartOf(CAMP)<NO_COMPACT_FROM) return false;
+  var P=CAMP.printDone||{}; return !PRINT_KINDS.some(function(k){ return P[k[0]]; });
+}
+/* 인쇄 직전: 첫 출력인데 빈 번호가 있으면 먼저 당겨 채울지 물음 */
+function prBeforePrint(){
+  if(campLocked(CAMP) || !isAdmin() || !prFirst()) return;
+  var mv=noCompactPlan(); if(!mv.length) return;
+  if(confirm("🔢 처음 출력입니다 — 반 번호 중간에 빈 번호가 있습니다.\n\n번호를 당겨 빈칸 없이 채운 뒤 인쇄할까요? (반마다 지금 순서 그대로)\n\n"+
+             noCompactText(mv)+"\n\n[확인] 번호 채우고 인쇄 · [취소] 지금 번호 그대로 인쇄")){
+    noCompactApply(mv); render();
+    showToast("✅ "+mv.length+"명 번호를 당겨 채웠습니다");
+  }
+}
+function noCompactBtn(){
+  if(campLocked(CAMP)) return;
+  var mv=noCompactPlan(); if(!mv.length){ showToast("빈 번호가 없습니다"); return; }
+  if(!confirm("🔢 빈 번호를 당겨 채웁니다 (반마다 지금 순서 그대로 1번부터)\n\n"+noCompactText(mv)+
+      (prFirst()?"":"\n\n⚠ 이미 출력한 이름표·홀더·북마커는 번호가 바뀐 학생만 «다시 출력»으로 표시됩니다.")+"\n\n계속할까요?")) return;
+  noCompactApply(mv); render(); if(UI.plan) renderPlan();
+  showToast("✅ "+mv.length+"명 번호를 당겨 채웠습니다");
+}
 function openPrintPick(kind){
   PP.kind=kind; PP.mode="all"; PP.sel={}; PP.manual=[];
   renderPrintPick();
@@ -15028,6 +15141,7 @@ function ppGo(){
   if(!list.length){ alert("먼저 대상을 고르거나 직접 넣어 주세요."); return; }
   var kind=PP.kind;
   closeModal();
+  if(PP.mode!=="manual") prBeforePrint();         /* [4519] 첫 출력이면 빈 번호부터 채울지 */
   if(kind==="holder") printHolders(list);
   else if(kind==="tag") printTags(list);
   else printBookmarks(list);
@@ -15099,14 +15213,40 @@ function holderLogoSVG(){
 function narachaLogoIMG(){
   return '<img src="'+NARACHA_LOGO+'" alt="나라차태권도" style="display:block;height:100%;width:auto">';
 }
+/* [4519] 레벨 색 — 0-1 빨강 · 1-2 주황 · 2-3 노랑 · 3-4 초록 · 4-5 파랑 · 5-6 남색 · 6-7 보라 · 7-8 갈색 */
+var LV_COLORS=[
+  {c:"#D0021B", n:"빨강", dark:false}, {c:"#F5A623", n:"주황", dark:true}, {c:"#F8D147", n:"노랑", dark:true},
+  {c:"#0B8043", n:"초록", dark:false}, {c:"#1E6FD9", n:"파랑", dark:false}, {c:"#1F2D7A", n:"남색", dark:false},
+  {c:"#8E24AA", n:"보라", dark:false}, {c:"#8D4A2F", n:"갈색", dark:false} ];
+/* 레벨 글자(«1.6-2.6»·«2.5 - 3.5»·«sr 6.9»)에서 구간 번호 [낮은 쪽, 높은 쪽] — 숫자가 없으면 null.
+   구간 = 정수 부분(1.0은 1-2). 범위의 끝이 딱 정수면(2.0-3.0) 그 아래 구간으로 봄. 8 이상은 갈색 */
+function lvBands(lv){
+  var m=String(lv||"").match(/\d+(?:\.\d+)?/g); if(!m) return null;
+  var nums=m.map(Number).filter(function(x){ return x>=0 && x<20; }); if(!nums.length) return null;
+  var lo=nums[0], hi=nums.length>1? nums[nums.length-1] : lo;
+  if(hi<lo){ var t=lo; lo=hi; hi=t; }
+  var bi=function(x){ return Math.max(0, Math.min(7, Math.floor(x))); };
+  var a=bi(lo), b=(hi>lo && hi===Math.floor(hi))? bi(hi-0.001) : bi(hi);
+  if(b<a) b=a;
+  return [a,b];
+}
+/* 레벨 단추 꾸밈 — 한 구간이면 그 색, 두 구간 이상 걸치면 반은 낮은 쪽 색·반은 높은 쪽 색 */
+function lvBtnStyle(lv){
+  var b=lvBands(lv); if(!b) return "";
+  var A=LV_COLORS[b[0]], B=LV_COLORS[b[1]];
+  var bg = b[0]===b[1] ? A.c : "linear-gradient(90deg,"+A.c+" 0 50%,"+B.c+" 50% 100%)";
+  var dark = A.dark && B.dark;
+  return "background:"+bg+";color:"+(dark?"#1D2433":"#fff")+";"+(dark?"":"text-shadow:0 0 3px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45);");
+}
 function printHolders(picked){
   var list=pickedList(picked);
   if(!list.length){ alert("만들 대상이 없습니다.\n\n반이 배치된 캠프생이 없거나, 고른 학생이 없습니다.\n출석부의 «🧩 반 배치»에서 반을 정해 주세요."); return; }
-  var band=["#D0021B","#F5A623","#F8D147","#0B8043","#5BC8F5","#2E4A9E","#9C27B0","#8D4A2F"]; /* 무지개 8색 띠 */
   var campName=esc(CAMP.set.name||"");
   var pages=list.map(function(s){
     var cls=esc(s.cls||""), no=String(s.no||"").padStart(2,"0");
-    var bands=band.map(function(c){ return '<span style="background:'+c+'"></span>'; }).join("");
+    var lb=lvBands(s.level&&!/레테|모름|대기|첫날|테스트/.test(s.level)? s.level : "");   /* [4519] 레벨 범위에 드는 색 칸에 ✓ */
+    var bands=LV_COLORS.map(function(c,i){ var on=!!(lb && i>=lb[0] && i<=lb[1]);
+      return '<span class="'+(on?'on':'')+'" style="background:'+c.c+';color:'+(c.dark?'#1D2433':'#fff')+'" title="'+i+'-'+(i+1)+' '+c.n+'">'+(on?'✓':'')+'</span>'; }).join("");
     var lv=(s.level&&!/레테|모름|대기|첫날|테스트/.test(s.level))?esc(s.level):"";
     var nm=s.name||"";
     /* 이름이 길면 글자 크기를 단계적으로 줄여 페이지를 넘지 않게 */
@@ -15123,8 +15263,8 @@ function printHolders(picked){
       /* 중앙: 이름(대형) + ID·레벨 */
       '<div class="hmid">'+
         '<div class="hname" style="font-size:'+nameSize+'">'+esc(s.name||"")+'</div>'+
-        '<div class="hidbox"><span class="hidlabel">I.D</span><span class="hidval">'+esc(s.rlid||"")+'</span>'+
-          (lv?'<span class="hlv">'+lv+'</span>':'')+'</div>'+
+        '<div class="hidbox"><span class="hidlabel">I.D</span><span class="hidval">'+esc(s.rlid||"")+'</span>'+   /* [4519] 두 줄: I.D / LEVEL */
+          (lv?'<span class="hidlabel">LEVEL</span><span><span class="hlv" style="'+lvBtnStyle(s.level)+'">'+lv+'</span></span>':'')+'</div>'+
       '</div>'+
       /* 하단: 구분선 + 로고 + 캠프명 */
       '<div class="hfoot"><span class="hfootlogo">'+narachaLogoIMG()+'</span>'+
@@ -15144,17 +15284,18 @@ function printHolders(picked){
     '.hcode{font-size:26px;font-weight:800;letter-spacing:1px;color:#fff;background:#1D2B58;'+
       'padding:8px 22px;border-radius:999px;box-shadow:0 3px 10px rgba(29,43,88,.25)}'+
     /* 무지개 얇은 띠 (둥근 모서리) */
-    '.hbands{display:flex;gap:0;margin:20px 0 0;height:12px;border-radius:6px;overflow:hidden;width:180px}'+
-    '.hbands span{flex:1;display:block}'+
+    '.hbands{display:flex;gap:0;margin:20px 0 0;height:34px;border-radius:9px;overflow:hidden;width:330px}'+
+    '.hbands span{flex:1;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;line-height:1}'+
+    '.hbands span.on{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}'+
     /* 중앙 이름 영역 — 페이지의 주인공, 아주 크게 */
     '.hmid{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;margin-top:-20px}'+
     '.hname{font-size:150px;font-weight:900;line-height:1;letter-spacing:-4px;color:#141B2E;text-align:center}'+
     /* ID·레벨 카드 */
-    '.hidbox{display:inline-flex;align-items:center;gap:14px;background:#F4F6FA;border:1.5px solid #E4E8F0;'+
-      'border-radius:14px;padding:12px 24px}'+
-    '.hidlabel{font-size:16px;font-weight:800;color:#8A93A6;letter-spacing:2px}'+
-    '.hidval{font-size:32px;font-weight:800;color:#1D2433;font-family:"Consolas",monospace}'+
-    '.hlv{font-size:22px;font-weight:800;color:#fff;background:#2E4A9E;padding:5px 15px;border-radius:999px}'+
+    '.hidbox{display:inline-grid;grid-template-columns:auto auto;align-items:center;column-gap:26px;row-gap:20px;background:#F4F6FA;border:1.5px solid #E4E8F0;'+
+      'border-radius:20px;padding:24px 40px}'+
+    '.hidlabel{font-size:24px;font-weight:800;color:#8A93A6;letter-spacing:2px;text-align:right}'+
+    '.hidval{font-size:52px;font-weight:800;color:#1D2433;font-family:"Consolas",monospace;line-height:1.1}'+
+    '.hlv{display:inline-block;font-size:46px;font-weight:900;color:#fff;background:#2E4A9E;padding:8px 34px;border-radius:999px;line-height:1.15;border:2px solid rgba(0,0,0,.12)}'+
     /* 하단: 구분선 + 로고 + 캠프명 */
     '.hfoot{position:absolute;left:20mm;right:20mm;bottom:20mm;padding-top:14px;border-top:1.5px solid #E4E8F0;'+
       'display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px;font-weight:800;color:#3A4256}'+
@@ -15167,17 +15308,19 @@ function printHolders(picked){
   w.document.close();
 }
 
-/* ══ 이름표(명찰) 인쇄: A4 한 장에 10명(2열×5행) ══ */
+/* ══ 이름표(명찰) 인쇄: A4 한 장에 8명(2열×4행) — [4519] 세로 53→61mm(5줄은 A4에 안 들어감) ══ */
 function printTags(picked){
   var list=pickedList(picked);
   if(!list.length){ alert("만들 대상이 없습니다.\n\n반이 배치된 캠프생이 없거나, 고른 학생이 없습니다.\n출석부의 «🧩 반 배치»에서 반을 정해 주세요."); return; }
   /* 반별로 색을 달리해 시인성 강화 (A=파랑, B=초록) */
+  var TAG_PER=8;                                  /* [4519] 한 장 8칸 */
   var cells=list.map(function(s){
     var accent = s.cls==="A" ? "#2B5FB8" : "#1E7B3C";
     var soft   = s.cls==="A" ? "#EAF1FC" : "#E9F5EC";
-    /* 학년: "초등 3학년"·"초등3학년"·"8월 1학년입학" 등에서 숫자만 뽑아 "초N"으로 */
-    var gm=(s.grade||"").match(/([1-6])\s*학년/);
-    var grade = gm ? "초"+gm[1] : esc((s.grade||"").replace("초등 ","초").slice(0,6));
+    /* 학년: "초등 3학년"·"초등3학년"·"8월 1학년입학" 등에서 숫자만 뽑아 "초N"으로 · [4519] 중학생 "중N", 고등학생 "고N" */
+    var gs=String(s.grade||""), gm=gs.match(/([1-6])\s*학년/);
+    var sch=/중/.test(gs)? "중" : (/고등|고교|고\s*[1-3]/.test(gs)? "고" : "초");
+    var grade = gm ? sch+gm[1] : esc(gs.replace("초등 ","초").replace(/중(?:학교|등)\s*/,"중").slice(0,6));
     return '<div class="tag" style="--ac:'+accent+';--sf:'+soft+'">'+
       '<div class="tagBand">'+esc(s.cls||"")+'반 · '+esc(String(s.no||""))+'번</div>'+
       '<div class="tagBody">'+
@@ -15185,12 +15328,14 @@ function printTags(picked){
         '<div class="tagGrade">'+grade+'</div>'+
       '</div>'+
     '</div>';
-  }).join("");
-  /* 10개 단위로 페이지 나눔은 CSS grid + page-break로 처리 */
+  });
+  var sheets=[]; for(var i=0;i<cells.length;i+=TAG_PER) sheets.push('<div class="sheet">'+cells.slice(i,i+TAG_PER).join("")+'</div>');
+  /* 8개씩 장(.sheet)으로 나눠 장마다 페이지 나눔 */
   var css='@page{size:A4 portrait;margin:8mm}'+
     '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
     'body{margin:0;font-family:"Malgun Gothic","맑은 고딕",sans-serif}'+
-    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:53mm;gap:0}'+
+    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:61mm;gap:0;page-break-after:always;break-after:page}'+
+    '.sheet:last-child{page-break-after:auto;break-after:auto}'+
     '.tag{border:1px dashed #C7C2B8;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff}'+
     /* 상단 굵은 띠: 반-번호를 흰 글씨로 확실히 중앙에 표기 */
     '.tagBand{background:var(--ac);color:#fff;font-size:15pt;font-weight:800;letter-spacing:.5px;'+
@@ -15199,13 +15344,11 @@ function printTags(picked){
     '.tagBody{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3mm 5mm 5mm;gap:5mm}'+
     '.tagName{font-size:40pt;font-weight:900;color:#1a1a1a;line-height:1;letter-spacing:-1pt}'+
     '.tagGrade{font-size:15pt;font-weight:700;color:var(--ac);background:var(--sf);padding:1.5mm 6mm;border-radius:99px}'+
-    /* 한 페이지 10칸(2×5)마다 페이지 나눔 */
-    '.tag:nth-child(10n){page-break-after:always}'+
-    '@media screen{body{background:#eee;padding:10px}.sheet{background:#fff;max-width:210mm;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.15)}}';
+    '@media screen{body{background:#eee;padding:10px}.sheet{background:#fff;max-width:210mm;margin:0 auto 10px;box-shadow:0 2px 12px rgba(0,0,0,.15)}}';
   var w=window.open("","nametags");
   if(!w){ alert("팝업이 차단되었습니다. 팝업을 허용해 주세요."); return; }
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(fileName("이름표"))+'</title><style>'+css+'</style></head>'+
-    '<body><div class="sheet">'+cells+'</div>'+
+    '<body>'+sheets.join("")+
     '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300);}</scr'+'ipt></body></html>');
   w.document.close();
 }
