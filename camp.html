@@ -846,6 +846,13 @@
   .pNm { font-weight:700; font-size:var(--nm,10pt); flex:1 1 auto; white-space:nowrap; }
   .pBus { flex:0 0 auto; margin-left:6px; font-size:calc(var(--nm,10pt) - 0.5pt); }
   .pTbl .clsRow td { background:#F5F5F5; font-weight:800; text-align:left; padding:3px 6px; border-top:1.6px solid #000; }
+  /* [4521] 반·번호 고유색 — A반 파랑 · B반 주황(색약 배려: 파랑↔주황, 글자도 그대로) */
+  .pTbl td.pC { font-weight:900; font-size:calc(var(--nm,10pt) + 1pt); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .pTbl td.pC.cA { color:#1450C8; } .pTbl td.pC.cB { color:#D35400; }
+  .pTbl .clsRow td.cA { border-left:6px solid #1450C8; color:#1450C8; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .pTbl .clsRow td.cB { border-left:6px solid #D35400; color:#D35400; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  /* [4521] 출석부 인쇄 때만: 용지 여백 0(브라우저 머리말·꼬리말 없음) + 시트 안쪽 여백 */
+  @media print { body.pDayMode .pSheet { padding:7mm 9mm; box-sizing:border-box; } }
   /* 마지막 참여날 — 화면·인쇄 모두 주황으로 구분 (print-color-adjust 로 인쇄 시에도 색 유지) */
   .pTbl tr.pLastRow td { background:#FFF1E5; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   /* «마» 한 글자 배지 — 이름을 가리지 않도록 최소 크기 (뜻은 하단 범례에) */
@@ -1083,7 +1090,7 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261226.4520";   /* 4520: 북마커 라벨지 — 새 라벨지 규격(최상단 여백 1cm · 라벨 1개 세로 3.45cm, 좌우 그대로)으로 기본값 변경. 인쇄 창에서 «최상단 여백»·«라벨 세로»를 cm로 직접 바꿀 수 있음(이 기기에 저장 naracha_camp_bm_spec, [기본값]으로 되돌림), 한 장에 들어가는 줄 수는 크기에 맞춰 자동   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
+var APP_VER = "v20261226.4521";   /* 4521: 일일 출석부 인쇄 — 브라우저가 찍던 맨 위 날짜·제목과 맨 아래 웹주소·쪽수를 없앰(출석부 인쇄 때만 용지 여백 0, 시트 안쪽 여백 위아래 7mm·좌우 9mm) → 출석부 표가 용지를 위아래로 꽉 채움(폭 188→192mm, 높이 271→279mm). 반·번호 칸을 반마다 고유색·굵게(A반 파랑 · B반 주황, 색약 배려로 글자 A/B 그대로), 반 머리줄 왼쪽 색 띠 · 미리보기·JPG·파일 저장도 같은 크기·색   /* 4520: 북마커 라벨지 — 새 라벨지 규격(최상단 여백 1cm · 라벨 1개 세로 3.45cm, 좌우 그대로)으로 기본값 변경. 인쇄 창에서 «최상단 여백»·«라벨 세로»를 cm로 직접 바꿀 수 있음(이 기기에 저장 naracha_camp_bm_spec, [기본값]으로 되돌림), 한 장에 들어가는 줄 수는 크기에 맞춰 자동   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
    4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
    4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
@@ -8150,13 +8157,14 @@ function daySheetHTML(d){
       });
     if(!list.length) return;
     total+=list.length; subs.push(c+"반 "+list.length+"명");
-    body+='<tr class="clsRow"><td colspan="9">'+c+'반 &nbsp;<span style="font-weight:600;font-size:8.5pt">'+
+    body+='<tr class="clsRow"><td colspan="9" class="c'+c+'">'+c+'반 &nbsp;<span style="font-weight:600;font-size:8.5pt">'+
       (c==="A"?"10시 체육 → 11시 영어":"10시 영어 → 11시 체육")+'</span></td></tr>';
     list.forEach(function(s){
       var st=attState(s.id,d), nt=noteShow(s,d);
       var busIco = s.bus ? '<span class="pBus">🚌</span>' : '';
       var isLast = (lastDayOf(s)===d);   /* 오늘이 이 학생의 마지막 참여날 */
-      body+='<tr'+(isLast?' class="pLastRow"':'')+'><td>'+esc(s.cls)+'</td><td>'+(s.no||"")+'</td>'+
+      var cc=(s.cls==="A"||s.cls==="B")? ' class="pC c'+s.cls+'"' : ' class="pC"';   /* [4521] 반·번호 고유색·굵게 */
+      body+='<tr'+(isLast?' class="pLastRow"':'')+'><td'+cc+'>'+esc(s.cls)+'</td><td'+cc+'>'+(s.no||"")+'</td>'+
         '<td class="l pName"><span class="pNm">'+esc(s.name)+'</span>'+
         (isLast?'<span class="pLast" title="마지막 참여날">마</span>':'')+
         (clsOvrOn(s,d)?'<span class="pLast" style="color:#2B5FB8;border-color:#2B5FB8" title="소속은 '+esc(s.cls)+'반 — 오늘만 이 반에서 수업">'+esc(s.cls)+'반→</span>':'')+busIco+'</td>'+
@@ -8204,7 +8212,7 @@ function fitSheet(sheet){
   /* A4 세로 297mm − 위아래 여백 10mm씩 = 277mm.
      여기에 6mm 여유를 둡니다. 화면에서 잰 높이와 실제 인쇄 높이가 아주 조금 달라서
      딱 맞추면 1mm 차이로도 2장째가 나오기 때문입니다. (브라우저 머리말·꼬리말도 이 여유로 흡수) */
-  var TARGET = 271*3.7795;
+  var TARGET = 279*3.7795;          /* [4521] 297 − 안쪽 여백 7mm×2 = 283mm, 4mm 여유 */
   var setK=function(k){             /* k = 행 높이(px). 글자·여백도 함께 커지고 작아짐 */
     var fs=Math.min(11.5, Math.max(6.4, 6.2+(k-5.6)*0.19));
     sheet.style.setProperty("--row", k.toFixed(2)+"px");
@@ -8225,7 +8233,7 @@ function fitSheets(host){
   /* 실제 인쇄 폭(A4 210mm − 좌우 여백 11mm씩 = 188mm)과 같은 폭에서 재야
      줄바꿈이 인쇄물과 똑같아져 높이 계산이 정확해집니다. */
   var prevW=el.style.width;
-  if(el.id==="printArea") el.style.width="188mm";
+  if(el.id==="printArea") el.style.width="192mm";   /* [4521] 210 − 9mm×2 */
   Array.prototype.forEach.call(el.querySelectorAll(".pSheet"), fitSheet);
   if(el.id==="printArea") el.style.width=prevW;
 }
@@ -8245,7 +8253,7 @@ function previewDay(d){
 
     '<button class="btn gray" style="padding:8px 12px;font-size:13px" onclick="closeModal()">닫기</button></span></div>'+
     '<div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;max-height:66vh;overflow:auto">'+
-    '<div id="prevSheetBox" style="width:188mm;margin:0 auto">'+body+'</div></div></div></div>';
+    '<div id="prevSheetBox" style="width:192mm;margin:0 auto">'+body+'</div></div></div></div>';
   fitSheets("prevSheetBox");     /* 미리보기 = 실제 인쇄물과 같은 모습 */
 }
 /* 인쇄 (브라우저 인쇄창 → PDF 저장 가능) */
@@ -8255,6 +8263,7 @@ function printDay(d){
   if(!body){ alert(fmtD(d)+"에 배치된 캠프생이 없습니다."); return; }
   document.getElementById("printArea").innerHTML=body;
   fitSheets("printArea");                       /* A4 한 장에 꽉 차게 행 간격 조절 */
+  pDayMode(true);                               /* [4521] 브라우저 머리말·꼬리말 없앰 */
   printWithName(fileName("출석부", d));
 }
 function printRange(){
@@ -8267,14 +8276,27 @@ function printRange(){
   });
   document.getElementById("printArea").innerHTML=all;
   fitSheets("printArea");                       /* 날짜별로 각각 A4에 꽉 차게 */
+  pDayMode(true);                               /* [4521] */
   printWithName(campTag()+"_전체출석부_"+CAMP.set.start+"~"+CAMP.set.end);
 }
 /* 인쇄 창에서 'PDF로 저장'을 하면 파일 이름이 '페이지 제목'으로 정해집니다.
    그래서 인쇄 직전에 제목을 바꿨다가, 끝나면 원래대로 되돌립니다. */
 var _titleOrig=document.title;
+/* [4521] 출석부 인쇄 모드 — 용지 여백 0이면 브라우저가 날짜·주소·쪽수를 찍을 자리가 없어 안 나옵니다.
+   다른 인쇄물(식사 기록 등)은 그대로 두려고 출석부 인쇄 때만 켰다가 인쇄가 끝나면 끕니다. */
+function pDayMode(on){
+  var st=document.getElementById("pDayPageCss");
+  if(on){
+    if(!st){ st=document.createElement("style"); st.id="pDayPageCss"; st.textContent="@media print{@page{size:A4 portrait;margin:0}}"; document.head.appendChild(st); }
+    document.body.classList.add("pDayMode");
+  } else {
+    if(st) st.parentNode.removeChild(st);
+    document.body.classList.remove("pDayMode");
+  }
+}
 function printWithName(name){
   document.title=name;
-  var back=function(){ document.title=_titleOrig; window.removeEventListener("afterprint", back); };
+  var back=function(){ document.title=_titleOrig; pDayMode(false); window.removeEventListener("afterprint", back); };
   window.addEventListener("afterprint", back);
   setTimeout(function(){ window.print(); }, 60);
   setTimeout(back, 60000);            /* 혹시 afterprint 가 안 오면 1분 뒤 복구 */
@@ -8319,7 +8341,7 @@ function jpgDay(d){
     var box=document.createElement("div");
     /* 종이 한 장(A4 210×297mm)과 똑같은 크기로 만들어 사진을 찍습니다 */
     box.style.cssText="position:fixed;left:-99999px;top:0;box-sizing:border-box;"+
-      "width:210mm;height:297mm;padding:10mm 11mm;background:#fff;z-index:-1;overflow:hidden";
+      "width:210mm;height:297mm;padding:7mm 9mm;background:#fff;z-index:-1;overflow:hidden";   /* [4521] */
     box.innerHTML=body;
     document.body.appendChild(box);
     Array.prototype.forEach.call(box.querySelectorAll(".pSheet"), fitSheet);
@@ -8356,8 +8378,10 @@ function downloadRange(){
 }
 function saveSheetFile(body, filename){
   var css=''+
-    '@page{size:A4 portrait;margin:10mm 11mm}'+
-    'body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#000;margin:0;padding:0}'+
+    '@page{size:A4 portrait;margin:7mm 9mm}'+
+    'body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#000;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.pTbl td.pC{font-weight:900;font-size:calc(var(--nm,10pt) + 1pt)}.pTbl td.pC.cA{color:#1450C8}.pTbl td.pC.cB{color:#D35400}'+
+    '.pTbl .clsRow td.cA{border-left:6px solid #1450C8;color:#1450C8}.pTbl .clsRow td.cB{border-left:6px solid #D35400;color:#D35400}'+
     '.pHead{text-align:center;border-bottom:2.5px solid #000;padding-bottom:6px;margin-bottom:4px}'+
     '.pTitle{font-size:15pt;font-weight:800}.pOrg{font-size:9pt;color:#333;margin-top:3px}'+
     '.pMeta{display:flex;justify-content:space-between;align-items:flex-end;margin:7px 0 5px;font-size:10.5pt}'+
