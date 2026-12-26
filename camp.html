@@ -1090,7 +1090,7 @@
 <script>
 /* ================= 기본 설정 ================= */
 /* ── 앱 버전: 새 파일을 만들 때마다 자동 갱신됨. 기기들이 이 값을 비교해 새 버전을 감지 ── */
-var APP_VER = "v20261226.4524";   /* 4524: 승하차 안내 문자 — 차량 타는 형제는 기본으로 한 통에 함께(누구 이름을 골라도 같은 순서), 따로 보낼 때만 «형제 함께» 체크를 끔(UI.busMsg.sep, 형제 모두에 적용) — 안내 창·동선 도우미 우클릭 복사 공통   /* 4523: 동선 도우미 — 이름 배지 오른쪽 버튼(우클릭) 메뉴 맨 위에 «📋 승하차 안내 문자 복사»(누르면 바로 복사 — 카톡에 붙여 넣기)·«📩 문자 보기·고치기»(도우미 위에 작은 창, 고쳐서 복사·형제 함께). 저장된 노선 기준이라 저장 안 한 변경이 있으면 먼저 알림, 정류장·시간 미정이면 알림. 복사한 학생은 [📩 승하차 안내 문자] 창에도 ✓ (관리자만)   /* 4522: 차량 [📩 승하차 안내 문자] — 카톡 개별 안내: 맨 위에서 캠프생 이름을 골라(검색 가능) 그 캠프생 한 명의 등원·하원 정류장·시간 문자를 만들고 복사, [다음 이름 ▶](안 보낸 학생으로), 형제는 «형제 함께» 체크로만 묶음(기본 개별). 꼬리말 기본 문구에 «문의 사항이 있으시면 카카오톡으로 남겨 주세요» 추가 — 저장된 공통 문구에 카톡 문구가 없으면 «드림» 줄 앞에 자동으로 넣음   /* 4521: 일일 출석부 인쇄 — 브라우저가 찍던 맨 위 날짜·제목과 맨 아래 웹주소·쪽수를 없앰(출석부 인쇄 때만 용지 여백 0, 시트 안쪽 여백 위아래 7mm·좌우 9mm) → 출석부 표가 용지를 위아래로 꽉 채움(폭 188→192mm, 높이 271→279mm). 반·번호 칸을 반마다 고유색·굵게(A반 파랑 · B반 주황, 색약 배려로 글자 A/B 그대로), 반 머리줄 왼쪽 색 띠 · 미리보기·JPG·파일 저장도 같은 크기·색   /* 4520: 북마커 라벨지 — 새 라벨지 규격(최상단 여백 1cm · 라벨 1개 세로 3.45cm, 좌우 그대로)으로 기본값 변경. 인쇄 창에서 «최상단 여백»·«라벨 세로»를 cm로 직접 바꿀 수 있음(이 기기에 저장 naracha_camp_bm_spec, [기본값]으로 되돌림), 한 장에 들어가는 줄 수는 크기에 맞춰 자동   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
+var APP_VER = "v20261226.4525";   /* 4525: 형제 환불 한꺼번에 — ① 환불·추가 내역 › 📅 일정 변경: 형제가 함께 등록돼 있으면 «형제도 같은 날짜로 함께 변경»(기본 켬, 그만둔 형제 제외, 형제에게 없는 날·출결 있는 날은 건너뜀) — 미리보기에 형제별 변경·금액과 합계, 저장하면 형제마다 내역 한 줄씩(되돌리기 각각), 학부모 안내 문구는 한 통(형제별 일정·캠프비 + 합계 환불/추가 금액) ② 환불 체크: 형제도 환불할 금액이 있으면 «형제 함께 환불 완료»(합계)를 먼저 물음 — 취소하면 이 학생만   /* 4524: 승하차 안내 문자 — 차량 타는 형제는 기본으로 한 통에 함께(누구 이름을 골라도 같은 순서), 따로 보낼 때만 «형제 함께» 체크를 끔(UI.busMsg.sep, 형제 모두에 적용) — 안내 창·동선 도우미 우클릭 복사 공통   /* 4523: 동선 도우미 — 이름 배지 오른쪽 버튼(우클릭) 메뉴 맨 위에 «📋 승하차 안내 문자 복사»(누르면 바로 복사 — 카톡에 붙여 넣기)·«📩 문자 보기·고치기»(도우미 위에 작은 창, 고쳐서 복사·형제 함께). 저장된 노선 기준이라 저장 안 한 변경이 있으면 먼저 알림, 정류장·시간 미정이면 알림. 복사한 학생은 [📩 승하차 안내 문자] 창에도 ✓ (관리자만)   /* 4522: 차량 [📩 승하차 안내 문자] — 카톡 개별 안내: 맨 위에서 캠프생 이름을 골라(검색 가능) 그 캠프생 한 명의 등원·하원 정류장·시간 문자를 만들고 복사, [다음 이름 ▶](안 보낸 학생으로), 형제는 «형제 함께» 체크로만 묶음(기본 개별). 꼬리말 기본 문구에 «문의 사항이 있으시면 카카오톡으로 남겨 주세요» 추가 — 저장된 공통 문구에 카톡 문구가 없으면 «드림» 줄 앞에 자동으로 넣음   /* 4521: 일일 출석부 인쇄 — 브라우저가 찍던 맨 위 날짜·제목과 맨 아래 웹주소·쪽수를 없앰(출석부 인쇄 때만 용지 여백 0, 시트 안쪽 여백 위아래 7mm·좌우 9mm) → 출석부 표가 용지를 위아래로 꽉 채움(폭 188→192mm, 높이 271→279mm). 반·번호 칸을 반마다 고유색·굵게(A반 파랑 · B반 주황, 색약 배려로 글자 A/B 그대로), 반 머리줄 왼쪽 색 띠 · 미리보기·JPG·파일 저장도 같은 크기·색   /* 4520: 북마커 라벨지 — 새 라벨지 규격(최상단 여백 1cm · 라벨 1개 세로 3.45cm, 좌우 그대로)으로 기본값 변경. 인쇄 창에서 «최상단 여백»·«라벨 세로»를 cm로 직접 바꿀 수 있음(이 기기에 저장 naracha_camp_bm_spec, [기본값]으로 되돌림), 한 장에 들어가는 줄 수는 크기에 맞춰 자동   /* 4519: 운영 › 이름표(명찰) 인쇄 — 한 칸 세로 53mm → 61mm(+8mm, 가로 그대로). A4 세로에 5줄이 안 들어가므로 한 장에 8명(2열×4줄), 8명씩 장을 나눔 · 이름표 학년이 중학생도 «초1»로 나오던 것 → «중학교 1학년»·«중등 1학년»은 «중1»(고등학생은 «고N») · 캠프생 홀더(표지): I.D와 레벨을 두 줄로 크게, 레벨 단추 배경 = 레벨 색(0-1 빨강·1-2 주황·2-3 노랑·3-4 초록·4-5 파랑·5-6 남색·6-7 보라·7-8 갈색), 범위가 두 구간에 걸치면 단추 반반(낮은 쪽 왼쪽·높은 쪽 오른쪽) · 왼쪽 위 8색 띠를 같은 레벨 색으로 맞추고 크게, 레벨 범위에 드는 색 칸에 ✓ · 반을 옮긴 캠프생은 새 반의 빈 번호부터(예전엔 원래 번호가 비어 있으면 그대로 가져가 22·26번 같은 빈칸이 남음) · 운영 › 캠프 준비 맨 위 «🖨 출력 확인»: 마지막 «✓ 출력함» 체크 뒤 새로 배치되거나 반·번호·이름(이름표는 학년, 홀더는 아이디·레벨)이 바뀐 캠프생을 이름표·홀더·북마커별로 알려 주고 [🖨 이 학생만 인쇄]·[✓ 출력함](CAMP.printDone), 반별 빈 번호도 표시, 캠프 준비 단추에 경고 수 · 그 캠프의 첫 출력(이름표·홀더·북마커 기록이 하나도 없을 때)에 반 번호 중간이 비어 있으면 «번호를 당겨 채운 뒤 인쇄»를 먼저 물음(반마다 지금 순서 그대로 1번부터), 출력 확인 카드에 [🔢 빈 번호 당겨 채우기] — 이미 이름표를 뽑은 2027 겨울 캠프는 묻지 않음(2027-02-01 이후 시작 캠프부터)   /* 4518: ① 동선 도우미에서 정류장 시간을 바꾸면 그 차수 뒤 정류장 시간도 같은 만큼 함께 옮김(순서는 그대로 — 앞 정류장보다 이르면 알림) ② 도우미를 다시 열 때 도로 경로 계산이 저장된(손으로 고친) 시간을 덮던 것 막음 — 순서를 바꿔 새로 어림한 차수만 도로 시간으로 다시 매김 ③ 동선 도우미 차수(호차)를 4개 → 10개까지 늘림(5~10호차 색 추가, 노선 이름 «N호차» 숫자로 차수 읽기) ④ 차량 화면 [📩 승하차 안내 문자]: 형제를 한 통으로 묶은 학부모 문자(등원 타는 곳·하원 내리는 곳·시간·요일·탑승 기간), 정류장·시간이 안 정해진 가정은 «확인 필요»로 먼저, 공통 문구(머리말·꼬리말, {캠프}·{이름})를 고쳐 모든 문자에 한꺼번에 적용(CAMP.busMsgTpl), 가정마다 [📋 복사]   /* 4517: 영어 레벨테스트를 «첫날 테스트»로 정한 캠프생은 그 학생의 첫 출석일 칸에 «첫날 레벨테스트» 메모가 저절로 보이고 일일 출석부 인쇄 비고에도 찍힘(자료에 쓰지 않는 자동 표시 — 시간대로 옮기거나 첫날 테스트를 끄면 사라짐, 손으로 쓴 메모는 뒤에 이어 붙임, 잠긴 캠프 제외)   /* 4516(+busBackGo = 마지막으로 맞췄을 때의 등원 자리): 하원 동선 = 등원과 같은 순서(예전엔 거꾸로) — 처음 하원 초안·[🔄 등원에 맞추기]·거리순 자동 배치 모두. 하원을 손으로 고쳐 저장하면(동선 도우미·운행표 어디서든) 등원을 저장해도 하원은 그대로(포기 학생 줄·그 학생만 타던 정류장만 정리), 4516 이전에 저장한 하원은 관리자가 차량 화면을 열 때 한 번 같은 순서로 맞춤(스냅샷 남김), [🔄 등원에 맞추기]를 눌렀을 때만 다시 맞춤(새 칸 busBackAuto = 자동으로 맞춘 하원의 지문)
    4515: 출석부에서 이름을 누르면 창 맨 위에 학부모 전화번호(엄마 먼저, 없으면 1번 번호) — 번호를 누르면 전화, [복사]. 휴대폰 «이름 = 전화»도 엄마 번호 먼저
    4514: 차량 동선 도우미를 팝업 대신 전체 화면으로 — 테두리·어두운 바탕·둥근 모서리 없이 화면을 꽉 채움(예전엔 높이가 화면의 88%까지만이었음), 뒤 화면 스크롤바 숨김
    4513: ① 휴대폰에서 접속키·검색 칸을 누르면 키보드가 바로 닫히던 문제 — 키보드가 올라와 높이만 바뀔 때는 화면을 다시 그리지 않음 ② 캠프 신청 취소 — 납부 단추 우클릭·환불 창 [❌ 그만둠·취소]: 캠프 시작 전에 알리면 «신청 취소»로 계산(운영규정 제17조: 7일 전까지 위약금 없음 · 그 뒤 체육·레크 수업료 10% · 취소 안 되는 식사비), «다음 기회에 만나겠습니다^^» 취소·환불 안내 문구(계좌 알려 주시면 입금), 기록하면 «환불 예정»으로 보임 ③ PC 화면 보기 중 [📱 휴대폰 보기로] 단추를 손가락 크기로
@@ -4341,6 +4341,22 @@ function schedCalcNow(){
   if(!UI.chgPlan) UI.chgPlan=schedPlanBase(s);
   return schedCalc(s, UI.chgPlan, UI.chgElig!==false);
 }
+/* [4525] 형제 함께 일정 변경 — 같은 날짜를 형제에게도 (그만둔 형제 제외) */
+function schedSibs(s){
+  return famKidsOf(s).filter(function(k){ return k.id!==s.id && !quitRecOf(k) && schedPlanBase(k).length; });
+}
+function schedSibCalcs(c){
+  var s=stuById(UI.adjFor); if(!s || !c || !c.changed || UI.chgSib===false) return [];
+  var op=campOpDays(), out=[];
+  schedSibs(s).forEach(function(k){
+    var base=schedPlanBase(k);
+    var np=base.filter(function(d){ return c.removed.indexOf(d)<0 || attState(k.id,d)!==0; });   /* 출결 있는 날은 그대로 */
+    c.added.forEach(function(d){ if(np.indexOf(d)<0 && op.indexOf(d)>=0) np.push(d); });
+    var sc=schedCalc(k, np.sort(), UI.chgElig!==false);
+    if(sc.changed) out.push({ s:k, c:sc });
+  });
+  return out;
+}
 function schedPct(a){ return a ? Math.round(a*100)+"% 할인" : "할인 없음"; }
 /* 할인 설명 한두 줄 (미리보기·안내 문자 공용) */
 function schedDiscLines(c){
@@ -4391,6 +4407,7 @@ function chgTabHtml(s){
     '<div id="chgSum" class="small" style="background:#fff;border-radius:7px;padding:5px 9px;margin-bottom:5px"></div>'+
     '<div id="chgCalBox">'+schedCalHtml(s)+'</div>'+
     '<div id="chgElig"></div>'+
+    '<div id="chgSib"></div>'+                                     /* [4525] 형제 함께 */
     '<div id="chgOut" style="margin-top:9px;background:#fff;border-radius:8px;padding:9px 11px"></div>'+
     (lock?'<div class="small" style="color:var(--sub);margin-top:9px">지난 캠프는 잠겨 있어 계산만 볼 수 있습니다.</div>':
     '<div class="row" style="margin-top:9px"><button class="btn full" id="chgSaveBtn" onclick="schedSave()">📅 일정 변경 저장 — 출석부·캠프비에 반영</button></div>')+
@@ -4428,6 +4445,7 @@ function schedRange(on){
   schedRedraw();
 }
 function schedReset(){ UI.chgPlan=null; UI.chgElig=true; schedRedraw(); }
+function schedSibSet(v){ UI.chgSib=!!v; UI.noticeEdited=false; schedPreview(); }
 function schedEligSet(v){ UI.chgElig=!!v; schedPreview(); }
 function schedRedraw(){
   var s=stuById(UI.adjFor); if(!s) return;
@@ -4455,6 +4473,23 @@ function schedPreview(){
       '<br>할인 대상이면 등록생 표의 «할인 이유»에서 할인을 먼저 정한 뒤 다시 계산해 주세요.</div>';
     else el.innerHTML='';
   }
+  var sbx=document.getElementById("chgSib"), sibK=schedSibs(s);
+  if(sbx){
+    if(!sibK.length) sbx.innerHTML="";
+    else {
+      var sc2=c.changed? schedSibCalcs(c) : [];
+      sbx.innerHTML='<div style="margin-top:8px;background:#EEF4FF;border:1.5px solid var(--blue);border-radius:8px;padding:8px 11px">'+
+        '<label class="small" style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:800"><input type="checkbox" id="sc_sib"'+(UI.chgSib!==false?' checked':'')+' onchange="schedSibSet(this.checked)"> '+
+          '형제 '+esc(sibK.map(function(k){ return k.name; }).join(" · "))+'도 같은 날짜로 함께 변경 — 안내 문자 한 통·환불 합계</label>'+
+        (UI.chgSib===false? '' : !c.changed? '<div class="small" style="color:var(--sub);margin-top:4px">날짜를 빼거나 더하면 형제에게도 같은 날짜로 계산합니다.</div>' :
+          (sc2.length? sc2.map(function(x){ var q=x.c;
+              return '<div class="small" style="margin-top:4px;line-height:1.55">● <b>'+esc(x.s.name)+'</b> : '+q.curDays+'일 → <b>'+q.newDays+'일</b>'+
+                (q.removed.length?' · 빠짐 '+q.removed.length+'일':'')+(q.added.length?' · 추가 '+q.added.length+'일':'')+
+                ' · 캠프비 '+won(q.oldTotal)+' → <b>'+won(q.newTotal)+'</b>'+(q.paid>0? (q.due<0?' · <b style="color:var(--red)">환불 '+won(-q.due)+'</b>':(q.due>0?' · 추가 '+won(q.due):'')) : '')+'</div>'; }).join("")
+           : '<div class="small" style="color:#8A5A00;margin-top:4px">형제에게는 해당하는 날짜가 없어 바뀌는 것이 없습니다.</div>'))+
+      '</div>';
+    }
+  }
   if(!c.changed){
     out.innerHTML='<span class="small" style="color:var(--sub)">날짜를 빼거나 더하면 금액이 자동으로 계산됩니다.</span>';
     if(!UI.noticeData){ var nh=document.getElementById("chgNotice"); if(nh) nh.innerHTML=""; }
@@ -4479,6 +4514,14 @@ function schedPreview(){
   if(c.bus) h+='<div class="small" style="color:var(--sub);margin-top:6px;line-height:1.5">※ 차량비는 캠프 1회 정액이라 처음 금액 그대로입니다.</div>';
   if(c.manual) h+='<div class="small" style="color:#8A5A00;margin-top:6px;line-height:1.5">※ 이 학생은 금액을 <b>직접 지정</b>해 두었습니다. 자동 계산한 변경 후 금액이 맞는지 확인해 주세요.</div>';
   if(c.started && c.removed.length) h+='<div class="small" style="color:#8A5A00;margin-top:6px;line-height:1.5">※ 캠프가 이미 시작되었습니다. 남은 날을 모두 그만두는 경우라면 [🚪 그만둠 환불](제17조)을 써 주세요.</div>';
+  var sibC=schedSibCalcs(c);                        /* [4525] 형제 합계 */
+  if(sibC.length){
+    var all=[{s:s,c:c}].concat(sibC), tP=0, tN=0, tD=0;
+    all.forEach(function(x){ tP+=x.c.paid; tN+=x.c.newTotal; tD+=x.c.due; });
+    h+='<div style="border-top:2px solid var(--blue);margin-top:7px;padding-top:6px"><div class="small" style="font-weight:800;color:var(--blue);margin-bottom:2px">형제 합계 ('+esc(all.map(function(x){ return x.s.name; }).join(" · "))+')</div>'+
+       row('변경 후 캠프비 합계', tN, 'var(--blue)')+row('낸 금액 합계', tP)+
+       (tP>0? row(tD<0?'환불할 금액 합계':(tD>0?'추가로 받을 금액 합계':'추가·환불 없음'), Math.abs(tD), tD<0?'var(--red)':'var(--navy)', true) : row('입금받을 금액 합계 (아직 미납)', tN, 'var(--navy)', true))+'</div>';
+  }
   out.innerHTML=h;
   if(!UI.noticeEdited) showNotice("chg");
 }
@@ -4488,6 +4531,7 @@ function schedSave(){
   if(campLocked(campOfStu(s))){ alert("지난 캠프는 잠겨 있어 바꿀 수 없습니다."); return; }
   var c=schedCalcNow();
   if(!c || !c.changed){ alert("바뀐 날짜가 없습니다.\n달력에서 날짜를 눌러 빼거나 더해 주세요."); return; }
+  var sibC=schedSibCalcs(c);                        /* [4525] 형제 함께 */
   var dd=function(a){ return a.map(function(d){ return fmtD(d).replace(/\(.\)/,""); }).join(", "); };
   if(!confirm(s.name+" 학생의 일정을 바꿀까요?\n\n"+
      "· "+c.curDays+"일 → "+c.newDays+"일\n"+
@@ -4496,7 +4540,19 @@ function schedSave(){
      (c.useElig?"· 할인 적용 : "+c.elig.label+"\n":"")+
      "· 캠프비 "+won(c.oldTotal)+" → "+won(c.newTotal)+"\n"+
      (c.paid>0?(c.due<0?"· 환불할 금액 "+won(-c.due)+"\n":(c.due>0?"· 추가로 받을 금액 "+won(c.due)+"\n":"")):"")+
+     (sibC.length? "\n👨‍👧 형제 함께 변경\n"+sibC.map(function(x){ var q=x.c; return "· "+x.s.name+" : "+q.curDays+"일 → "+q.newDays+"일 · 캠프비 "+won(q.oldTotal)+" → "+won(q.newTotal)+
+        (q.paid>0?(q.due<0?" · 환불 "+won(-q.due):(q.due>0?" · 추가 "+won(q.due):"")):""); }).join("\n")+"\n" : "")+
      "\n출석부 배치와 캠프비 내역에 함께 반영됩니다. (내역의 ↩︎로 되돌릴 수 있습니다)")) return;
+  schedApplyOne(s, c, sibC.length?" · 형제 함께":"");
+  sibC.forEach(function(x){ schedApplyOne(x.s, x.c, " · 형제 함께"); });
+  UI.chgPlan=null; UI.chgElig=true; UI.noticeEdited=false;
+  var keep={ calc:c, sibs:sibC };
+  saveLocal(); render(); renderAdjModal();
+  showNotice("chg", keep);
+  showToast("📅 일정 변경을 저장했습니다 — 아래 안내 문구를 복사해 보내 주세요");
+}
+/* [4525] 한 학생에게 일정 변경 적용 (형제 함께 저장에서도 같은 방식) */
+function schedApplyOne(s, c, note){
   var u={ days:Number(s.days)||0, billDays:(s.billDays===undefined?null:s.billDays),
           addedDates:c.added.slice(), removedDates:c.removed.slice(),
           removedTmp:(s.planTmp||[]).filter(function(d){ return c.removed.indexOf(d)>=0; }) };
@@ -4513,13 +4569,9 @@ function schedSave(){
             n:"일정 변경 "+c.curDays+"일 → "+c.newDays+"일"+(c.removed.length?" ("+c.removed.length+"일 빠짐)":"")+
               (c.added.length?" ("+c.added.length+"일 추가)":"")+tag,
             v:v, d:todayStr(), sched:1, undo:u };
+  if(note) rec.n+=note;
   ADJ(s).push(rec);
   s.paid=(balanceOf(s)<=0);
-  UI.chgPlan=null; UI.chgElig=true; UI.noticeEdited=false;
-  var keep={ calc:c };
-  saveLocal(); render(); renderAdjModal();
-  showNotice("chg", keep);
-  showToast("📅 일정 변경을 저장했습니다 — 아래 안내 문구를 복사해 보내 주세요");
 }
 /* 학부모 안내 문자 */
 function buildSchedMsg(s, c){
@@ -4557,6 +4609,49 @@ function buildSchedMsg(s, c){
   L.push(""); L.push("- "+camp+" 팀 드림 -");
   return L.join("\n");
 }
+/* [4525] 형제 함께 일정 변경 안내 — 한 통 */
+function buildSchedMsgFam(all){
+  if(all.length>1){ var fo=famKidsOf(all[0].s); all=all.slice().sort(function(p,q){ return fo.indexOf(p.s)-fo.indexOf(q.s); }); }   /* 형제 순서(첫째부터) */
+  var camp=(CAMP.set.name||"방학캠프"), L=[], tO=0, tN=0, tP=0, tD=0, bus=false;
+  all.forEach(function(x){ tO+=x.c.oldTotal; tN+=x.c.newTotal; tP+=x.c.paid; tD+=x.c.due; if(x.c.bus) bus=true; });
+  L.push("["+camp+"] 일정 변경 안내"); L.push("");
+  L.push(all.map(function(x){ return (x.s.name||"").trim(); }).join(" · ")+" 학부모님, 안녕하세요.");
+  L.push("요청하신 일정 변경을 반영하여 캠프비를 다시 계산해 안내해 드립니다."); L.push("");
+  L.push("< 변경된 일정 >");
+  all.forEach(function(x){ var c=x.c;
+    L.push("● "+(x.s.name||"")+" : "+c.curDays+"일 → "+c.newDays+"일 (전체 "+c.opTotal+"일 중)");
+    if(c.removed.length) L.push("   빠지는 날 : "+calRanges(c.removed)+" ("+c.removed.length+"일)");
+    if(c.added.length) L.push("   더하는 날 : "+calRanges(c.added)+" ("+c.added.length+"일)");
+  });
+  L.push(""); L.push("< 캠프비 >");
+  all.forEach(function(x){ var c=x.c;
+    L.push("● "+(x.s.name||"")+" : "+won(c.oldTotal)+" → "+won(c.newTotal)+" ("+schedPct(c.newApplied)+")");
+    schedDiscLines(c).forEach(function(t){ L.push("   ※ "+t); });
+  });
+  L.push("● 합계 : "+won(tO)+" → "+won(tN));
+  if(bus) L.push("   (차량비는 처음 금액 그대로입니다)");
+  if(tP>0) L.push("● 납부하신 금액 : "+won(tP));
+  L.push("--------------------------");
+  var acct="☆ 입금 계좌 — "+(bankInfo()||"(계좌번호를 설정 → 요금 탭에서 넣어 주세요)");
+  var each=function(sign){ var p=all.filter(function(x){ return x.c.paid>0 && sign*x.c.due>0; }); return p.length>1? " ("+p.map(function(x){ return x.s.name+" "+won(Math.abs(x.c.due)); }).join(" · ")+")" : ""; };
+  if(tP>0 && tD<0){
+    L.push("환불해 드릴 금액 : "+won(-tD)+each(-1)); L.push("");
+    L.push("환불은 계좌이체로 한 번에 보내 드립니다.");
+    L.push("※ 환불받으실 계좌(은행 · 계좌번호 · 예금주)를");
+    L.push("   캠프 카카오톡으로 알려 주세요.");
+    L.push("   확인하는 대로 바로 보내 드리겠습니다.");
+  } else if(tP>0 && tD>0){
+    L.push("추가로 입금하실 금액 : "+won(tD)+each(1)); L.push(""); L.push(acct);
+    L.push(""); L.push("※ 입금하신 뒤 캠프 카카오톡으로 말씀해 주시면 확인해 드리겠습니다.");
+  } else if(tP>0){
+    L.push("추가 입금이나 환불은 없습니다.");
+  } else {
+    L.push("입금하실 금액 : "+won(tN)); L.push(""); L.push(acct);
+  }
+  L.push(""); L.push("※ 문의하실 내용이 있으시면 언제든 캠프 카카오톡으로 말씀해 주세요.");
+  L.push(""); L.push("- "+camp+" 팀 드림 -");
+  return L.join("\n");
+}
 /* [4493] 환불 예정·환불 완료
    환불 예정 = 낸 금액 − 최종 청구 (더 낸 만큼). 환불을 보내면 납부 기록에 −금액(refund:1)으로 남겨 0이 됩니다. */
 function isRefundPay(p){ return (Number(p.v)||0)<0 && (p.refund || /환불/.test(p.n||"")); }
@@ -4571,6 +4666,19 @@ function toggleRefund(id, ev){
   var s=stuById(id); if(!s) return;
   if(campLocked(campOfStu(s))){ alert("지난 캠프는 잠겨 있어 바꿀 수 없습니다."); return; }
   var due=refundDueOf(s);
+  /* [4525] 형제도 환불할 금액이 있으면 함께 체크할지 먼저 묻습니다 (한 번에 이체) */
+  var rsib=due>0? famKidsOf(s).filter(function(k){ return k.id!==s.id && refundDueOf(k)>0; }) : [];
+  if(rsib.length){
+    var grp=[s].concat(rsib), tot=0; grp.forEach(function(k){ tot+=refundDueOf(k); });
+    if(confirm("👨‍👧 형제 함께 환불 완료로 체크할까요?\n\n"+grp.map(function(k){ return "· "+k.name+" : "+won(refundDueOf(k)); }).join("\n")+
+       "\n· 합계 "+won(tot)+"\n\n[확인] 형제 모두 체크 · [취소] "+s.name+" 학생만 따로")){
+      var g="r"+Date.now().toString(36);
+      grp.forEach(function(k){ var v=refundDueOf(k); PAYS(k).push({ d:todayStr(), v:-v, n:"환불 완료 (형제 함께 "+won(tot)+")", refund:1, grp:g }); k.paid=(balanceOf(k)<=0); });
+      saveLocal(); render();
+      showToast("↩︎ "+grp.map(function(k){ return k.name; }).join("·")+" — 합계 "+won(tot)+" 환불 완료로 체크했습니다");
+      return;
+    }
+  }
   if(due>0){
     if(!confirm(s.name+" 학생에게 "+won(due)+"을 환불해 드렸다고 체크할까요?\n\n· 캠프비 "+won(billOf(s).total)+" · 낸 금액 "+won(paidTotalOf(s))+
        "\n· 납부 기록에 «환불 완료 −"+won(due)+"»으로 남습니다 (다시 누르면 취소)")) return;
@@ -4658,7 +4766,9 @@ function buildNotice(mode, data){
   }
   if(mode==="chg"){   /* [4492] 일정 변경 */
     var sc=(data&&data.calc) || schedCalcNow();
-    return (sc && sc.changed) ? buildSchedMsg(s, sc) : "__NOAMT__";
+    if(!(sc && sc.changed)) return "__NOAMT__";
+    var sb=data ? (data.sibs||[]) : schedSibCalcs(sc);          /* [4525] 형제 함께면 한 통 */
+    return sb.length ? buildSchedMsgFam([{s:s,c:sc}].concat(sb)) : buildSchedMsg(s, sc);
   }
   var camp=(CAMP.set.name||"방학캠프");
   var reason, amt;
@@ -4819,7 +4929,7 @@ function openAdj(id){
   if(!isAdmin()) return;
   var s=stuById(id); if(!s) return;
   UI.adjFor=id; UI.refDates=[]; UI.addDates=[];   /* 지난번 고른 날짜는 지우고 새로 시작 */
-  UI.chgPlan=null; UI.chgElig=true;               /* [4492] 일정 변경 달력도 새로 */
+  UI.chgPlan=null; UI.chgElig=true; UI.chgSib=true;   /* [4492] 일정 변경 달력도 새로 · [4525] 형제 함께 기본 */
   renderAdjModal();
 }
 function quitTabHtml(s){
